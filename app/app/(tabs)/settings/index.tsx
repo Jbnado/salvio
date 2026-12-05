@@ -1,23 +1,46 @@
-import { SettingsUiCluster } from '@/components/settings/settings-ui-cluster'
-import { AppText } from '@/components/app-text'
-import { SettingsAppConfig } from '@/components/settings/settings-app-config'
-import { SettingsUiAccount } from '@/components/settings/settings-ui-account'
+import { Alert, Linking } from 'react-native'
+import { CoinGeckoAttribution } from '@/src/components/CoinGeckoAttribution'
+import { t, useLocale } from '@/src/lib/i18n'
+import { useProgress } from '@/src/state/ProgressProvider'
+import { Body, Button, Card, Row, Screen, Small, Title } from '@/src/ui/kit'
 
-import { AppPage } from '@/components/app-page'
+export default function SettingsScreen() {
+  const [locale, setLocale] = useLocale()
+  const { reset } = useProgress()
 
-export default function TabSettingsScreen() {
   return (
-    <AppPage>
-      <SettingsUiAccount />
-      <SettingsAppConfig />
-      <SettingsUiCluster />
-      <AppText type="default" style={{ opacity: 0.5, fontSize: 14 }}>
-        Configure app info and clusters in{' '}
-        <AppText type="defaultSemiBold" style={{ fontSize: 14 }}>
-          constants/app-config.tsx
-        </AppText>
-        .
-      </AppText>
-    </AppPage>
+    <Screen>
+      <Title>{t('settings.title')}</Title>
+
+      <Card>
+        <Body style={{ fontWeight: '700' }}>{t('settings.language')}</Body>
+        <Row>
+          <Button kind={locale === 'en' ? 'primary' : 'secondary'} label="English" onPress={() => setLocale('en')} style={{ flex: 1 }} />
+          <Button kind={locale === 'pt' ? 'primary' : 'secondary'} label="Português" onPress={() => setLocale('pt')} style={{ flex: 1 }} />
+        </Row>
+      </Card>
+
+      <Card>
+        <Body style={{ fontWeight: '700' }}>{t('settings.progress')}</Body>
+        <Button
+          kind="secondary"
+          label={t('settings.reset')}
+          onPress={() =>
+            Alert.alert(t('settings.reset'), t('settings.resetConfirm'), [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('settings.reset'), style: 'destructive', onPress: reset },
+            ])
+          }
+        />
+      </Card>
+
+      <Card>
+        <Body style={{ fontWeight: '700' }}>{t('settings.about')}</Body>
+        <Body muted>{t('settings.aboutBody')}</Body>
+        <Button kind="ghost" label={t('settings.source')} onPress={() => Linking.openURL('https://github.com/Jbnado/lumo')} />
+        <Small>{t('settings.disclaimer')}</Small>
+        <CoinGeckoAttribution />
+      </Card>
+    </Screen>
   )
 }

@@ -1,20 +1,13 @@
 import { PropsWithChildren } from 'react'
-import { DarkTheme as AppThemeDark, DefaultTheme as AppThemeLight, ThemeProvider } from 'expo-router'
-import { useColorScheme } from 'react-native'
+import { DefaultTheme, ThemeProvider } from 'expo-router'
+import { colors } from '@/src/ui/theme'
 
-export function useAppTheme() {
-  const colorScheme = useColorScheme()
-  const isDark = colorScheme === 'dark'
-  const theme = isDark ? AppThemeDark : AppThemeLight
-  return {
-    colorScheme,
-    isDark,
-    theme,
-  }
+// Lumo is light-only by design (no "dark crypto" look).
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.bg, card: colors.surface, primary: colors.primary, text: colors.text, border: colors.border },
 }
 
 export function AppTheme({ children }: PropsWithChildren) {
-  const { theme } = useAppTheme()
-
   return <ThemeProvider value={theme}>{children}</ThemeProvider>
 }

@@ -1,33 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MobileWalletProvider } from '@wallet-ui/react-native-web3js'
 import { PropsWithChildren } from 'react'
-import { AuthProvider } from '@/components/auth/auth-provider'
-import { ClusterProvider, useCluster } from '@/components/cluster/cluster-provider'
 import { AppTheme } from '@/components/app-theme'
+import { ProgressProvider } from '@/src/state/ProgressProvider'
 
-const identity = { name: 'App' }
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } })
+
+// Wallet providers are per tab (devnet for Learn, mainnet for Wallet): see src/wallet/WalletProviders.tsx.
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <AppTheme>
       <QueryClientProvider client={queryClient}>
-        <ClusterProvider>
-          <SolanaProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </SolanaProvider>
-        </ClusterProvider>
+        <ProgressProvider>{children}</ProgressProvider>
       </QueryClientProvider>
     </AppTheme>
-  )
-}
-
-// We have this SolanaProvider because of the network switching logic.
-// If you only connect to a single network, use MobileWalletProvider directly.
-function SolanaProvider({ children }: PropsWithChildren) {
-  const { selectedCluster } = useCluster()
-  return (
-    <MobileWalletProvider chain={selectedCluster.id} endpoint={selectedCluster.endpoint} identity={identity}>
-      {children}
-    </MobileWalletProvider>
   )
 }

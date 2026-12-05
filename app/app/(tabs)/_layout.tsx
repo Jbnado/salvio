@@ -1,33 +1,24 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Tabs } from 'expo-router'
 import React from 'react'
-import { UiIconSymbol } from '@/components/ui/ui-icon-symbol'
+import type { ColorValue } from 'react-native'
+import { t, useLocale } from '@/src/lib/i18n'
+import { colors } from '@/src/ui/theme'
+
+type IconName = React.ComponentProps<typeof MaterialIcons>['name']
+const icon =
+  (name: IconName) =>
+  ({ color }: { color: ColorValue }) => <MaterialIcons name={name} size={26} color={color as string} />
 
 export default function TabLayout() {
+  useLocale() // re-render labels when the language changes
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
-      {/* The index redirects to the account screen */}
-      <Tabs.Screen name="index" options={{ tabBarItemStyle: { display: 'none' } }} />
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: 'Account',
-          tabBarIcon: ({ color }) => <UiIconSymbol size={28} name="wallet.pass.fill" color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          tabBarIcon: ({ color }) => <UiIconSymbol size={28} name="gearshape.fill" color={color as string} />,
-        }}
-      />
-      <Tabs.Screen
-        name="demo"
-        options={{
-          title: 'Demo',
-          tabBarIcon: ({ color }) => <UiIconSymbol size={28} name="ladybug.fill" color={color as string} />,
-        }}
-      />
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarStyle: { backgroundColor: colors.surface } }}>
+      <Tabs.Screen name="index" options={{ href: null }} />
+      <Tabs.Screen name="learn" options={{ title: t('tab.learn'), tabBarIcon: icon('school') }} />
+      <Tabs.Screen name="scanner" options={{ title: t('tab.scan'), tabBarIcon: icon('qr-code-scanner') }} />
+      <Tabs.Screen name="wallet" options={{ title: t('tab.wallet'), tabBarIcon: icon('account-balance-wallet') }} />
+      <Tabs.Screen name="settings" options={{ title: t('tab.settings'), tabBarIcon: icon('settings') }} />
     </Tabs>
   )
 }

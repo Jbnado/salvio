@@ -1,0 +1,103 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useQuery } from '@tanstack/react-query';
+import { useMobileWallet } from '@wallet-ui/react-native-web3js';
+import { router } from 'expo-router';
+import { Alert, StyleSheet, View } from 'react-native';
+import { LESSONS, REQUIRED_IDS } from '../../lessons';
+import { getSeeker } from '../../lib/api';
+import { t, useLocale } from '../../lib/i18n';
+import type { Lesson } from '../../lib/lessonEngine';
+import { isLessonUnlocked, type Progress } from '../../lib/progress';
+import { useProgress } from '../../state/ProgressProvider';
+import { Banner, Body, Button, Card, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
+import { colors } from '../../ui/theme';
+
+export function HomeScreen() {
+  useLocale();
+  const { progress, skipToReal } = useProgress();
+  const { account } = useMobileWallet();
+  const owner = account?.address.toBase58();
+  const seeker = useQuery({ queryKey: ['seeker', owner], queryFn: () => getSeeker(owner!), enabled: !!owner, staleTime: 3_600_000 });
+  const isSeeker = seeker.data?.genesis === true;
+
+  const requiredDone = REQUIRED_IDS.filter((id) => progress.completed.includes(id)).length;
+  // Seeker owners get the SKR lesson at the top; everyone else sees it at the end as optional.
+  const ordered = isSeeker ? [...LESSONS].sort((a, b) => Number(!!b.seekerFeatured) - Number(!!a.seekerFeatured)) : LESSONS;
+
+  const confirmSkip = () =>
+    Alert.alert(t('learn.skip'), t('learn.skipConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('learn.skipYes'), onPress: () => { skipToReal(); router.push('/wallet'); } },
+    ]);
+
+  return (
+    <Screen>
+      <Title>{t('learn.title')}</Title>
+      <Body muted>{t('learn.subtitle')}</Body>
+      {isSeeker && <Banner tone="success">{t('seeker.welcome')}</Banner>}
+
+      <Card>
+        <Row style={styles.between}>
+          <Body style={styles.bold}>{t('learn.progress', { done: requiredDone, total: REQUIRED_IDS.length })}</Body>
+          <Body style={styles.xp}>{t('learn.xp', { xp: progress.xp })}</Body>
+        </Row>
+        <ProgressBar value={requiredDone / REQUIRED_IDS.length} />
+      </Card>
+
+      {ordered.map((lesson) => (
+        <LessonRow key={lesson.id} lesson={lesson} featured={isSeeker && !!lesson.seekerFeatured} progress={progress} />
+      ))}
+
+      <Card style={progress.realModeUnlocked ? styles.realOpen : undefined}>
+        <Row>
+          <MaterialIcons name={progress.realModeUnlocked ? 'lock-open' : 'lock'} size={22} color={colors.realMoney} />
+          <Body style={styles.bold}>{t('learn.realMode.title')}</Body>
+        </Row>
+        <Body muted>{progress.realModeUnlocked ? t('learn.realMode.unlocked') : t('learn.realMode.locked')}</Body>
+        {progress.realModeUnlocked ? (
+          <Button label={t('learn.realMode.open')} onPress={() => router.push('/wallet')} />
+        ) : (
+          <Button kind="ghost" label={t('learn.skip')} onPress={confirmSkip} />
+        )}
+      </Card>
+    </Screen>
+  );
+
+}
+
+function LessonRow({ lesson, featured, progress }: { lesson: Lesson; featured: boolean; progress: Progress }) {
+  const done = progress.completed.includes(lesson.id);
+  const unlocked = isLessonUnlocked(progress, REQUIRED_IDS, lesson.id);
+  const iconName = done ? 'check-circle' : unlocked ? 'play-circle-filled' : 'lock';
+  const iconColor = done ? colors.success : unlocked ? colors.primary : colors.textSubtle;
+  return (
+    <Card
+      onPress={unlocked ? () => router.push({ pathname: '/learn/lesson/[id]', params: { id: lesson.id } }) : undefined}
+      style={[!unlocked && styles.locked, featured && styles.featured]}
+    >
+      <Row>
+        <MaterialIcons name={iconName} size={28} color={iconColor} />
+        <View style={styles.flex}>
+          <Body style={styles.bold}>
+            {lesson.required ? `${REQUIRED_IDS.indexOf(lesson.id) + 1}. ` : ''}
+            {t(lesson.titleKey)}
+          </Body>
+          <Small>
+            {!lesson.required ? `${t('learn.optional')} · ` : ''}
+            {done ? t('learn.done') : unlocked ? t('learn.xp', { xp: lesson.xp }) : t('learn.locked')}
+          </Small>
+        </View>
+      </Row>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  between: { justifyContent: 'space-between' },
+  bold: { fontWeight: '700' },
+  xp: { fontWeight: '800', color: colors.primary },
+  flex: { flex: 1, gap: 2 },
+  locked: { opacity: 0.55 },
+  featured: { borderColor: colors.success, borderWidth: 2 },
+  realOpen: { borderColor: colors.realMoney },
+});
