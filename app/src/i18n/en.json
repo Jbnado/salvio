@@ -22,5 +22,18 @@
   "risk.reason.very_low_liquidity": "Almost no money in the pool: you may lose a lot trading it.",
   "risk.reason.new_pool": "Its market is less than a week old.",
   "risk.reason.low_trust_score": "Low trust score on GeckoTerminal.",
-  "risk.reason.not_enough_data": "Not enough data to judge this token."
+  "risk.reason.not_enough_data": "Not enough data to judge this token.",
+  "common.cancel": "Cancel",
+  "scanner.title": "Token scanner",
+  "scanner.subtitle": "Paste or scan a token address to see if it looks risky.",
+  "scanner.placeholder": "Token address (mint)",
+  "scanner.check": "Check risk",
+  "scanner.scanQr": "Scan QR",
+  "scanner.notAddress": "Not a valid address",
+  "scanner.unavailable": "Couldn't check right now. Try again in a minute.",
+  "scanner.unknownToken": "Unknown token",
+  "scanner.disclaimer": "This is a quick check, not financial advice. Green doesn't mean it will go up.",
+  "scanner.cameraPermission": "Lumo needs the camera to read QR codes.",
+  "scanner.allowCamera": "Allow camera",
+  "scanner.pointAtQr": "Point at a QR code"
 }

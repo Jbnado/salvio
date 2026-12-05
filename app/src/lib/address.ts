@@ -1,0 +1,36 @@
+const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/** Decoded byte length of a base58 string (no web3.js: keeps this module pure for jest and the widget task). */
+function base58ByteLength(s: string): number {
+  const bytes: number[] = [];
+  for (const ch of s) {
+    let carry = ALPHABET.indexOf(ch);
+    for (let i = 0; i < bytes.length; i++) {
+      carry += bytes[i] * 58;
+      bytes[i] = carry & 0xff;
+      carry >>= 8;
+    }
+    while (carry > 0) {
+      bytes.push(carry & 0xff);
+      carry >>= 8;
+    }
+  }
+  let leadingZeros = 0;
+  while (s[leadingZeros] === '1') leadingZeros++;
+  return bytes.length + leadingZeros;
+}
+
+export function isValidSolanaAddress(s: string): boolean {
+  return BASE58.test(s) && base58ByteLength(s) === 32;
+}
+
+export function parseScannedAddress(raw: string): { address: string; amount?: number } | null {
+  const s = raw.trim();
+  if (isValidSolanaAddress(s)) return { address: s };
+  const m = /^solana:([^?]+)(?:\?(.*))?$/i.exec(s);
+  if (!m || !isValidSolanaAddress(m[1])) return null;
+  const amountStr = new URLSearchParams(m[2] ?? '').get('amount');
+  const amount = amountStr !== null && /^\d+(\.\d+)?$/.test(amountStr) ? Number(amountStr) : undefined;
+  return amount !== undefined && amount > 0 ? { address: m[1], amount } : { address: m[1] };
+}
