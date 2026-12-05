@@ -41,4 +41,5 @@ export type Env = {
   JUPITER_API_KEY: string;
   FAUCET_SECRET_KEY: string;
   DEVNET_RPC_URL: string;
+  MAINNET_RPC_URL: string;
 };

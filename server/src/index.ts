@@ -4,6 +4,7 @@ import { cached, UpstreamError } from './cache';
 import { fetchRisk, fetchTokens } from './coingecko';
 import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
+import { handleSeeker, realSeekerDeps } from './seeker';
 import { buildSwapTx, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
 import type { Env } from './types';
 
@@ -80,6 +81,11 @@ app.post('/v1/swap/tx', async (c) => {
     const f = jupiterFailure(e);
     return c.json(f.body, f.status);
   }
+});
+
+app.get('/v1/seeker/:address', async (c) => {
+  const r = await handleSeeker(c.env, c.req.param('address'), realSeekerDeps(c.env));
+  return c.json(r.body, r.status);
 });
 
 export default app;

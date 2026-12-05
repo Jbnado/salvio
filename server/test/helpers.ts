@@ -18,6 +18,7 @@ export function makeEnv(over: Partial<Env> = {}): Env {
     JUPITER_API_KEY: 'test-jup-key',
     FAUCET_SECRET_KEY: '[]',
     DEVNET_RPC_URL: 'https://api.devnet.solana.com',
+    MAINNET_RPC_URL: 'https://api.mainnet-beta.solana.com',
     ...over,
   };
 }

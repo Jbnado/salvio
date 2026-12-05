@@ -14,3 +14,4 @@ id = "REPLACE_WITH_FAUCET_ID"
 
 [vars]
 DEVNET_RPC_URL = "https://api.devnet.solana.com"
+MAINNET_RPC_URL = "https://api.mainnet-beta.solana.com"

@@ -35,6 +35,17 @@ export async function getRisk(address: string): Promise<TokenRiskInput | null> {
   }
 }
 
+export type SeekerInfo = { genesis: boolean; skr: number | null };
+
+/** Cosmetic (banner + featured SKR lesson): any failure just means "show the normal app". */
+export async function getSeeker(owner: string): Promise<SeekerInfo> {
+  try {
+    return await call<SeekerInfo>(`/v1/seeker/${owner}`);
+  } catch {
+    return { genesis: false, skr: null };
+  }
+}
+
 export type FaucetResult =
   | { ok: true; signature: string }
   | { ok: false; reason: 'rate_limited' | 'empty' | 'error'; retryAfterSec?: number };

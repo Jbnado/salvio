@@ -1,4 +1,4 @@
-import { getRisk, getTokens, requestFaucet } from './api';
+import { getRisk, getSeeker, getTokens, requestFaucet } from './api';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 
@@ -26,6 +26,17 @@ describe('api client', () => {
     const spy = mockFetch(200, { address: BONK, symbol: 'BONK' });
     expect(await getRisk(BONK)).toMatchObject({ symbol: 'BONK' });
     expect(spy.mock.calls[0][0]).toBe(`https://api.test/v1/risk/${BONK}`);
+  });
+
+  it('getSeeker returns genesis + skr', async () => {
+    const spy = mockFetch(200, { genesis: true, skr: 12 });
+    expect(await getSeeker(BONK)).toEqual({ genesis: true, skr: 12 });
+    expect(spy.mock.calls[0][0]).toBe(`https://api.test/v1/seeker/${BONK}`);
+  });
+
+  it('getSeeker degrades to a normal wallet on failure', async () => {
+    mockFetch(503, { error: 'rpc_unavailable' });
+    expect(await getSeeker(BONK)).toEqual({ genesis: false, skr: null });
   });
 
   it('getTokens returns [] for empty input without calling the server', async () => {
