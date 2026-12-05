@@ -4,6 +4,7 @@ import { cached, UpstreamError } from './cache';
 import { fetchRisk, fetchTokens } from './coingecko';
 import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
+import { buildSwapTx, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
 import type { Env } from './types';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -46,6 +47,39 @@ app.post('/v1/faucet', async (c) => {
   const body = await c.req.json<{ address?: string }>().catch(() => ({}) as { address?: string });
   const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env));
   return c.json(r.body, r.status);
+});
+
+function jupiterFailure(e: unknown) {
+  if (e instanceof JupiterError && e.status === 400) return { status: 422 as const, body: { error: 'no_route' } };
+  return { status: 502 as const, body: { error: 'upstream_unavailable' } };
+}
+
+app.get('/v1/swap/quote', async (c) => {
+  const inputMint = c.req.query('inputMint') ?? '';
+  const outputMint = c.req.query('outputMint') ?? '';
+  const amount = c.req.query('amount') ?? '';
+  const slippageBps = Number(c.req.query('slippageBps') ?? 50);
+  if (!BASE58_ADDRESS.test(inputMint) || !BASE58_ADDRESS.test(outputMint) || !/^[0-9]+$/.test(amount))
+    return c.json({ error: 'invalid_params' }, 400);
+  if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > MAX_SLIPPAGE_BPS)
+    return c.json({ error: 'slippage_too_high' }, 400);
+  try {
+    return c.json(await fetchQuote({ inputMint, outputMint, amount, slippageBps }, c.env.JUPITER_API_KEY));
+  } catch (e) {
+    const f = jupiterFailure(e);
+    return c.json(f.body, f.status);
+  }
+});
+
+app.post('/v1/swap/tx', async (c) => {
+  const body = await c.req.json<{ quote?: unknown; userPublicKey?: string }>().catch(() => ({}) as { quote?: unknown; userPublicKey?: string });
+  if (!body.quote || !BASE58_ADDRESS.test(body.userPublicKey ?? '')) return c.json({ error: 'invalid_params' }, 400);
+  try {
+    return c.json({ txBase64: await buildSwapTx(body.quote, body.userPublicKey!, c.env.JUPITER_API_KEY) });
+  } catch (e) {
+    const f = jupiterFailure(e);
+    return c.json(f.body, f.status);
+  }
 });
 
 export default app;
