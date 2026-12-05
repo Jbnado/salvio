@@ -53,5 +53,14 @@
   "spam.reason.red_risk": "High-risk token",
   "spam.reason.url_in_name": "Has a link in its name (common scam)",
   "spam.reason.dust_from_lookalike": "Tiny transfer from a lookalike address",
-  "real.banner": "REAL MONEY · Mainnet"
+  "real.banner": "REAL MONEY · Mainnet",
+  "daily.wallet.up": "Your wallet is up today",
+  "daily.wallet.down": "Your wallet is down today",
+  "daily.wallet.flat": "Your wallet today",
+  "daily.wallet.body": "{total} ({change}) · biggest move: {top}",
+  "daily.watchlist": "Your watchlist today",
+  "daily.watchlist.body": "Biggest move: {top}",
+  "alert.bigMove.title": "{symbol} moved {change} in 24h",
+  "alert.bigMove.body": "Tap to check its risk before acting.",
+  "widget.scan": "Scan token"
 }

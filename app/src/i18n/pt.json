@@ -53,5 +53,14 @@
   "spam.reason.red_risk": "Token de alto risco",
   "spam.reason.url_in_name": "Tem um link no nome (golpe comum)",
   "spam.reason.dust_from_lookalike": "Transferência minúscula de endereço parecido",
-  "real.banner": "DINHEIRO REAL · Mainnet"
+  "real.banner": "DINHEIRO REAL · Mainnet",
+  "daily.wallet.up": "Sua carteira subiu hoje",
+  "daily.wallet.down": "Sua carteira caiu hoje",
+  "daily.wallet.flat": "Sua carteira hoje",
+  "daily.wallet.body": "{total} ({change}) · maior variação: {top}",
+  "daily.watchlist": "Sua watchlist hoje",
+  "daily.watchlist.body": "Maior variação: {top}",
+  "alert.bigMove.title": "{symbol} variou {change} em 24h",
+  "alert.bigMove.body": "Toque para ver o risco antes de agir.",
+  "widget.scan": "Escanear token"
 }
