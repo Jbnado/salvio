@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Alert, StyleSheet, View } from 'react-native';
 import { LESSONS, REQUIRED_IDS } from '../../lessons';
 import { getSeeker } from '../../lib/api';
+import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import type { Lesson } from '../../lib/lessonEngine';
 import { isLessonUnlocked, type Progress } from '../../lib/progress';
@@ -35,6 +36,7 @@ export function HomeScreen() {
       <Title>{t('learn.title')}</Title>
       <Body muted>{t('learn.subtitle')}</Body>
       {isSeeker && <Banner tone="success">{t('seeker.welcome')}</Banner>}
+      {seeker.data?.skr != null && <Small>{t('seeker.skrBalance', { amount: formatAmount(seeker.data.skr) })}</Small>}
 
       <Card>
         <Row style={styles.between}>

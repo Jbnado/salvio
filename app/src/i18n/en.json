@@ -224,5 +224,6 @@
   "swap.needSol": "You need SOL for this.",
   "swap.noRoute": "No market found for this token.",
   "swap.quoteError": "Couldn't get a quote. Try again.",
-  "swap.done": "Swap confirmed!"
+  "swap.done": "Swap confirmed!",
+  "seeker.skrBalance": "Your SKR balance: {amount} SKR"
 }
