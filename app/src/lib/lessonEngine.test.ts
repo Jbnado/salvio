@@ -1,0 +1,53 @@
+import { initialLessonState, lessonReducer, type Lesson } from './lessonEngine';
+
+const lesson: Lesson = {
+  id: 'send',
+  titleKey: 'lesson.send.title',
+  xp: 20,
+  required: true,
+  cards: [
+    { kind: 'learn', textKey: 'a' },
+    { kind: 'quiz', questionKey: 'q', optionKeys: ['o1', 'o2'], correctIndex: 1, explainKey: 'e' },
+    { kind: 'do', action: 'send_sol', promptKey: 'p' },
+  ],
+};
+
+describe('lessonReducer', () => {
+  it('NEXT advances a learn card', () => {
+    expect(lessonReducer(lesson, initialLessonState, { type: 'NEXT' })).toEqual({ cardIndex: 1, status: 'idle' });
+  });
+
+  it('wrong ANSWER keeps cardIndex and sets wrong', () => {
+    const s = lessonReducer(lesson, { cardIndex: 1, status: 'idle' }, { type: 'ANSWER', index: 0 });
+    expect(s).toEqual({ cardIndex: 1, status: 'wrong' });
+  });
+
+  it('right ANSWER advances', () => {
+    const s = lessonReducer(lesson, { cardIndex: 1, status: 'wrong' }, { type: 'ANSWER', index: 1 });
+    expect(s).toEqual({ cardIndex: 2, status: 'idle' });
+  });
+
+  it('NEXT does not skip a quiz or do card', () => {
+    expect(lessonReducer(lesson, { cardIndex: 1, status: 'idle' }, { type: 'NEXT' })).toEqual({ cardIndex: 1, status: 'idle' });
+    expect(lessonReducer(lesson, { cardIndex: 2, status: 'idle' }, { type: 'NEXT' })).toEqual({ cardIndex: 2, status: 'idle' });
+  });
+
+  it('ACTION_START sets acting', () => {
+    expect(lessonReducer(lesson, { cardIndex: 2, status: 'idle' }, { type: 'ACTION_START' })).toEqual({ cardIndex: 2, status: 'acting' });
+  });
+
+  it('ACTION_FAILED keeps cardIndex and records the error', () => {
+    const s = lessonReducer(lesson, { cardIndex: 2, status: 'acting' }, { type: 'ACTION_FAILED', error: 'user_rejected' });
+    expect(s).toEqual({ cardIndex: 2, status: 'action_failed', lastError: 'user_rejected' });
+  });
+
+  it('ACTION_OK on the last card finishes with signature', () => {
+    const s = lessonReducer(lesson, { cardIndex: 2, status: 'acting' }, { type: 'ACTION_OK', signature: 'sig' });
+    expect(s).toEqual({ cardIndex: 2, status: 'done', signature: 'sig' });
+  });
+
+  it('NEXT on the last learn card finishes the lesson', () => {
+    const short: Lesson = { ...lesson, cards: [{ kind: 'learn', textKey: 'a' }] };
+    expect(lessonReducer(short, initialLessonState, { type: 'NEXT' })).toEqual({ cardIndex: 0, status: 'done' });
+  });
+});
