@@ -1,0 +1,270 @@
+[
+  {
+    "id": "wallet",
+    "titleKey": "lesson.wallet.title",
+    "xp": 10,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.wallet.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.wallet.c2"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.wallet.c3.q",
+        "optionKeys": [
+          "lesson.wallet.c3.o0",
+          "lesson.wallet.c3.o1",
+          "lesson.wallet.c3.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.wallet.c3.explain"
+      },
+      {
+        "kind": "do",
+        "action": "connect_wallet",
+        "promptKey": "lesson.wallet.c4"
+      }
+    ]
+  },
+  {
+    "id": "prices",
+    "titleKey": "lesson.prices.title",
+    "xp": 10,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.prices.c1",
+        "tokenAddress": "So11111111111111111111111111111111111111112"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.prices.c2",
+        "tokenAddress": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.prices.c3",
+        "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.prices.c4.q",
+        "optionKeys": [
+          "lesson.prices.c4.o0",
+          "lesson.prices.c4.o1",
+          "lesson.prices.c4.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.prices.c4.explain"
+      }
+    ]
+  },
+  {
+    "id": "receive",
+    "titleKey": "lesson.receive.title",
+    "xp": 15,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.receive.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.receive.c2"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.receive.c3"
+      },
+      {
+        "kind": "do",
+        "action": "receive_faucet",
+        "promptKey": "lesson.receive.c4"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.receive.c5.q",
+        "optionKeys": [
+          "lesson.receive.c5.o0",
+          "lesson.receive.c5.o1",
+          "lesson.receive.c5.o2"
+        ],
+        "correctIndex": 0,
+        "explainKey": "lesson.receive.c5.explain"
+      }
+    ]
+  },
+  {
+    "id": "risk",
+    "titleKey": "lesson.risk.title",
+    "xp": 15,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.risk.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.risk.c2"
+      },
+      {
+        "kind": "do",
+        "action": "scan_token",
+        "promptKey": "lesson.risk.c3"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.risk.c4.q",
+        "optionKeys": [
+          "lesson.risk.c4.o0",
+          "lesson.risk.c4.o1",
+          "lesson.risk.c4.o2"
+        ],
+        "correctIndex": 2,
+        "explainKey": "lesson.risk.c4.explain"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.risk.c5"
+      }
+    ]
+  },
+  {
+    "id": "send",
+    "titleKey": "lesson.send.title",
+    "xp": 20,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.send.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.send.c2"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.send.c3.q",
+        "optionKeys": [
+          "lesson.send.c3.o0",
+          "lesson.send.c3.o1",
+          "lesson.send.c3.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.send.c3.explain"
+      },
+      {
+        "kind": "do",
+        "action": "send_sol",
+        "promptKey": "lesson.send.c4"
+      }
+    ]
+  },
+  {
+    "id": "swap",
+    "titleKey": "lesson.swap.title",
+    "xp": 20,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.swap.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.swap.c2"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.swap.c3.q",
+        "optionKeys": [
+          "lesson.swap.c3.o0",
+          "lesson.swap.c3.o1",
+          "lesson.swap.c3.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.swap.c3.explain"
+      },
+      {
+        "kind": "do",
+        "action": "swap_sim_memo",
+        "promptKey": "lesson.swap.c4"
+      }
+    ]
+  },
+  {
+    "id": "stablecoins",
+    "titleKey": "lesson.stablecoins.title",
+    "xp": 20,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.stablecoins.c1",
+        "tokenAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.stablecoins.c2"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.stablecoins.c3.q",
+        "optionKeys": [
+          "lesson.stablecoins.c3.o0",
+          "lesson.stablecoins.c3.o1",
+          "lesson.stablecoins.c3.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.stablecoins.c3.explain"
+      },
+      {
+        "kind": "do",
+        "action": "stable_sim_memo",
+        "promptKey": "lesson.stablecoins.c4"
+      }
+    ]
+  },
+  {
+    "id": "skr",
+    "titleKey": "lesson.skr.title",
+    "xp": 10,
+    "required": false,
+    "seekerFeatured": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.skr.c1",
+        "tokenAddress": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.skr.c2"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.skr.c3"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.skr.c4.q",
+        "optionKeys": [
+          "lesson.skr.c4.o0",
+          "lesson.skr.c4.o1",
+          "lesson.skr.c4.o2"
+        ],
+        "correctIndex": 1,
+        "explainKey": "lesson.skr.c4.explain"
+      }
+    ]
+  }
+]
