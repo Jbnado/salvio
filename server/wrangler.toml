@@ -1,0 +1,16 @@
+name = "lumo-server"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# IDs are filled in at deploy time (Task 12): wrangler kv namespace create CACHE / FAUCET
+[[kv_namespaces]]
+binding = "CACHE"
+id = "REPLACE_WITH_CACHE_ID"
+
+[[kv_namespaces]]
+binding = "FAUCET"
+id = "REPLACE_WITH_FAUCET_ID"
+
+[vars]
+DEVNET_RPC_URL = "https://api.devnet.solana.com"

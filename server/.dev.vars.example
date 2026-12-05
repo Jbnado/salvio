@@ -1,0 +1,4 @@
+COINGECKO_API_KEY=
+JUPITER_API_KEY=
+# JSON array of 64 bytes, e.g. contents of a solana-keygen keypair file (devnet only)
+FAUCET_SECRET_KEY=
