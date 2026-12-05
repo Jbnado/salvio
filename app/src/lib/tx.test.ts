@@ -1,5 +1,6 @@
 import { Keypair, PublicKey, SystemProgram } from '@solana/web3.js';
-import { buildMemoTx, buildTransferTx, MEMO_PROGRAM_ID, swapSimMemo, simulateSwap, stableSimMemo } from './tx';
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
+import { buildMemoTx, buildSplTransferTx, buildTransferTx, MEMO_PROGRAM_ID, swapSimMemo, simulateSwap, stableSimMemo, toRawAmount } from './tx';
 
 const from = Keypair.generate().publicKey;
 const to = Keypair.generate().publicKey;
@@ -42,5 +43,32 @@ describe('swap simulation', () => {
   it('builds memo texts', () => {
     expect(swapSimMemo(0.01, 1.35)).toBe('lumo:swap-sim:SOL->USDC:0.01:1.35');
     expect(stableSimMemo(0.01, 1.35)).toBe('lumo:stable-sim:0.01:1.35');
+  });
+});
+
+describe('toRawAmount', () => {
+  it('converts UI amounts to base units without float error', () => {
+    expect(toRawAmount('0.1', 6)).toBe(100_000n);
+    expect(toRawAmount('1.000001', 6)).toBe(1_000_001n);
+    expect(toRawAmount('0.3', 9)).toBe(300_000_000n);
+    expect(toRawAmount('12', 0)).toBe(12n);
+  });
+  it('rejects too many decimals and junk', () => {
+    expect(toRawAmount('0.0000001', 6)).toBeNull();
+    expect(toRawAmount('abc', 6)).toBeNull();
+    expect(toRawAmount('0', 6)).toBeNull();
+    expect(toRawAmount('1,5', 6)).toBe(1_500_000n);
+  });
+});
+
+describe('buildSplTransferTx', () => {
+  it('creates the destination token account idempotently, then transferChecked', async () => {
+    const mint = Keypair.generate().publicKey;
+    const { transaction } = await buildSplTransferTx(connection, from, to, mint, 5_000_000n, 6, TOKEN_PROGRAM_ID);
+    const msg = transaction.message;
+    const programs = msg.compiledInstructions.map((ix) => msg.staticAccountKeys[ix.programIdIndex].toBase58());
+    expect(programs).toEqual([ASSOCIATED_TOKEN_PROGRAM_ID.toBase58(), TOKEN_PROGRAM_ID.toBase58()]);
+    // transferChecked = instruction 12
+    expect(msg.compiledInstructions[1].data[0]).toBe(12);
   });
 });

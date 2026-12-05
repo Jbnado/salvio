@@ -1,5 +1,10 @@
 import { Buffer } from 'buffer';
 import {
+  createAssociatedTokenAccountIdempotentInstruction,
+  createTransferCheckedInstruction,
+  getAssociatedTokenAddressSync,
+} from '@solana/spl-token';
+import {
   Connection,
   PublicKey,
   SystemProgram,
@@ -48,3 +53,31 @@ export function simulateSwap(amountSol: number, solPriceUsd: number, slippageBps
 
 export const swapSimMemo = (amountSol: number, outUsdc: number) => `lumo:swap-sim:SOL->USDC:${amountSol}:${round(outUsdc, 2)}`;
 export const stableSimMemo = (amountSol: number, outUsdc: number) => `lumo:stable-sim:${amountSol}:${round(outUsdc, 2)}`;
+
+/** "1.5" / "1,5" → base units as bigint. null for junk, zero, or more decimals than the mint supports. */
+export function toRawAmount(ui: string, decimals: number): bigint | null {
+  const m = /^(\d+)(?:[.,](\d+))?$/.exec(ui.trim());
+  if (!m) return null;
+  const frac = m[2] ?? '';
+  if (frac.length > decimals) return null;
+  const raw = BigInt(m[1] + frac.padEnd(decimals, '0'));
+  return raw > 0n ? raw : null;
+}
+
+/** SPL / Token-2022 transfer. Creates the receiver's token account if missing (that is the ~0.002 SOL rent deposit). */
+export function buildSplTransferTx(
+  connection: Connection,
+  owner: PublicKey,
+  dest: PublicKey,
+  mint: PublicKey,
+  amount: bigint,
+  decimals: number,
+  tokenProgram: PublicKey,
+): Promise<BuiltTx> {
+  const fromAta = getAssociatedTokenAddressSync(mint, owner, false, tokenProgram);
+  const toAta = getAssociatedTokenAddressSync(mint, dest, true, tokenProgram);
+  return build(connection, owner, [
+    createAssociatedTokenAccountIdempotentInstruction(owner, toAta, dest, mint, tokenProgram),
+    createTransferCheckedInstruction(fromAta, mint, toAta, owner, amount, decimals, [], tokenProgram),
+  ]);
+}
