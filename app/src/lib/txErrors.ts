@@ -1,4 +1,6 @@
 export type TxErrorKind = 'user_rejected' | 'no_wallet' | 'wrong_network' | 'insufficient_funds' | 'network' | 'unknown';
+/** Everything a lesson action can fail with: wallet/RPC errors plus the practice faucet's limits. */
+export type ActionErrorKind = TxErrorKind | 'faucet_rate_limited' | 'faucet_empty';
 
 // MWA protocol error codes (spec): -1 ERROR_AUTHORIZATION_FAILED, -3 ERROR_NOT_SIGNED
 const REJECT_CODES = new Set<string | number>([-1, -3, 'ERROR_AUTHORIZATION_FAILED', 'ERROR_NOT_SIGNED', 'ERROR_SESSION_CLOSED']);

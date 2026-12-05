@@ -104,6 +104,9 @@
     ],
     "setupFiles": [
       "<rootDir>/test/jest.setup.ts"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^uuid$": "<rootDir>/test/uuid-mock.js"
+    }
   }
 }

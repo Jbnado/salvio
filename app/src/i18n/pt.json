@@ -136,5 +136,7 @@
   "lesson.skr.c4.explain": "Nomes podem ser copiados. Endereços não.",
   "lesson.skr.c4.o0": "O de preço maior",
   "lesson.skr.c4.o1": "O que tem o endereço oficial",
-  "lesson.skr.c4.o2": "Tanto faz"
+  "lesson.skr.c4.o2": "Tanto faz",
+  "tx.error.faucet_rate_limited": "Você já pegou SOL de treino há pouco. Tente de novo em {min} min.",
+  "tx.error.faucet_empty": "O faucet de treino está vazio agora. Tente mais tarde."
 }

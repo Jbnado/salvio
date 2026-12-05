@@ -1,4 +1,4 @@
-import type { TxErrorKind } from './txErrors';
+import type { ActionErrorKind } from './txErrors';
 
 export type ActionId = 'connect_wallet' | 'receive_faucet' | 'scan_token' | 'send_sol' | 'swap_sim_memo' | 'stable_sim_memo';
 
@@ -12,7 +12,7 @@ export type Lesson = { id: string; titleKey: string; xp: number; required: boole
 export type LessonState = {
   cardIndex: number;
   status: 'idle' | 'wrong' | 'acting' | 'action_failed' | 'done';
-  lastError?: TxErrorKind;
+  lastError?: ActionErrorKind;
   signature?: string;
 };
 
@@ -21,7 +21,7 @@ export type LessonEvent =
   | { type: 'ANSWER'; index: number }
   | { type: 'ACTION_START' }
   | { type: 'ACTION_OK'; signature?: string }
-  | { type: 'ACTION_FAILED'; error: TxErrorKind };
+  | { type: 'ACTION_FAILED'; error: ActionErrorKind };
 
 export const initialLessonState: LessonState = { cardIndex: 0, status: 'idle' };
 

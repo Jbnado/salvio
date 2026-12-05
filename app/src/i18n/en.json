@@ -136,5 +136,7 @@
   "lesson.skr.c4.explain": "Names can be copied. Addresses cannot.",
   "lesson.skr.c4.o0": "The one with the higher price",
   "lesson.skr.c4.o1": "The one whose address matches the official one",
-  "lesson.skr.c4.o2": "Either one"
+  "lesson.skr.c4.o2": "Either one",
+  "tx.error.faucet_rate_limited": "You already got practice SOL recently. Try again in {min} min.",
+  "tx.error.faucet_empty": "The practice faucet is empty right now. Try again later."
 }
