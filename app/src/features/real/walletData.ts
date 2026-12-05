@@ -62,16 +62,20 @@ export async function walletHistory(connection: Connection, owner: PublicKey) {
   }
 }
 
-export async function fetchWalletData(connection: Connection, owner: PublicKey): Promise<WalletData> {
-  const [lamports, accounts, history] = await Promise.all([
-    connection.getBalance(owner),
-    tokenAccounts(connection, owner),
-    walletHistory(connection, owner),
-  ]);
+/** Balances priced with CoinGecko. Light enough for the background task. */
+export async function fetchHoldings(connection: Connection, owner: PublicKey) {
+  const [lamports, accounts] = await Promise.all([connection.getBalance(owner), tokenAccounts(connection, owner)]);
   const mints = [...new Set(accounts.map((a) => a.mint))];
   const snapshots = await getTokensChunked([SOL_MINT, ...mints]).catch(() => [] as TokenSnapshot[]);
+  return { lamports, accounts, snapshots, holdings: mergeBalances(accounts, lamports, snapshots) };
+}
+
+export async function fetchWalletData(connection: Connection, owner: PublicKey): Promise<WalletData> {
+  const [{ lamports, accounts, snapshots, holdings }, history] = await Promise.all([
+    fetchHoldings(connection, owner),
+    walletHistory(connection, owner),
+  ]);
   const byMint = new Map(snapshots.map((s) => [s.address, s]));
-  const holdings = mergeBalances(accounts, lamports, snapshots);
 
   const risk: Record<string, RiskLevel> = {};
   const toCheck = holdings.filter((h) => h.mint !== SOL_MINT && !DEFAULT_WATCHLIST.includes(h.mint)).slice(0, MAX_RISK_CHECKS);

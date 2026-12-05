@@ -59,6 +59,30 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
+      ],
+      "expo-background-task",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Portfolio",
+              "label": "Lumo",
+              "description": "Your coins today and a quick token scanner",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5"
+        }
       ]
     ],
     "experiments": {

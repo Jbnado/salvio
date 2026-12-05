@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useMobileWallet } from '@wallet-ui/react-native-web3js';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { OWNER_KEY } from '../../background/daily';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import QRCode from 'react-qr-code';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,6 +30,11 @@ export function WalletScreen() {
   const [connectError, setConnectError] = useState<string | null>(null);
   const [showHidden, setShowHidden] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Remember the mainnet address (public) so the daily summary and the widget can show this wallet.
+  useEffect(() => {
+    if (owner) void AsyncStorage.setItem(OWNER_KEY, owner.toBase58());
+  }, [owner]);
 
   if (!progress.realModeUnlocked) {
     return (

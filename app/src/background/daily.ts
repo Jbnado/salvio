@@ -1,0 +1,71 @@
+import type { Holding } from '../lib/balances';
+import { formatPct } from '../lib/format';
+import { bigMoves, dailyMessage, type PortfolioSummary, summarize } from '../lib/portfolio';
+import type { TokenSnapshot } from '../lib/types';
+
+export const OWNER_KEY = 'owner:mainnet';
+export const SUMMARY_KEY = 'widget:summary';
+const DAILY_KEY = 'daily:lastSent';
+const ALERTS_KEY = 'alerts:last';
+const DAILY_HOUR = 9;
+
+export type LocalNotification = { titleKey: string; bodyKey: string; vars: Record<string, string | number>; url: string };
+
+/** Everything with side effects is injected so the schedule logic is testable and the same code runs in the app and in the background task. */
+export type DailyDeps = {
+  now(): Date;
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+  loadWatchlist(): Promise<string[]>;
+  fetchWatch(mints: string[]): Promise<TokenSnapshot[]>;
+  fetchHoldings(owner: string): Promise<Holding[]>;
+  notify(n: LocalNotification): Promise<void>;
+  updateWidget(s: PortfolioSummary): Promise<void>;
+};
+
+export const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function isDailyDue(lastSent: string | null, now: Date): boolean {
+  return now.getHours() >= DAILY_HOUR && lastSent !== localDay(now);
+}
+
+export async function runDaily(deps: DailyDeps): Promise<void> {
+  try {
+    const now = deps.now();
+    const today = localDay(now);
+    const watch = await deps.fetchWatch(await deps.loadWatchlist());
+    const owner = await deps.getItem(OWNER_KEY);
+    const holdings = owner ? await deps.fetchHoldings(owner).catch(() => [] as Holding[]) : [];
+    const summary = summarize(holdings, watch);
+
+    await deps.setItem(SUMMARY_KEY, JSON.stringify(summary));
+    await deps.updateWidget(summary);
+
+    if (isDailyDue(await deps.getItem(DAILY_KEY), now)) {
+      const m = dailyMessage(summary);
+      await deps.notify({
+        titleKey: m.titleKey,
+        bodyKey: summary.source === 'wallet' ? 'daily.wallet.body' : 'daily.watchlist.body',
+        vars: m.bodyVars,
+        url: 'lumo://wallet',
+      });
+      await deps.setItem(DAILY_KEY, today);
+    }
+
+    const alerted: Record<string, string> = JSON.parse((await deps.getItem(ALERTS_KEY)) ?? '{}');
+    for (const mint of bigMoves(watch, alerted, today)) {
+      const tk = watch.find((w) => w.address === mint)!;
+      await deps.notify({
+        titleKey: 'alert.bigMove.title',
+        bodyKey: 'alert.bigMove.body',
+        vars: { symbol: tk.symbol, change: formatPct(tk.change24hPct) },
+        url: `lumo://scan?address=${mint}`,
+      });
+      alerted[mint] = today;
+    }
+    await deps.setItem(ALERTS_KEY, JSON.stringify(alerted));
+  } catch {
+    // Background work must never crash: no network now means we try again next run.
+  }
+}

@@ -8,6 +8,7 @@ import { useCallback } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
 import { View } from 'react-native'
 import { AppSplashController } from '@/components/app-splash-controller'
+import { DailySetup } from '@/src/background/DailySetup'
 
 SplashScreen.preventAutoHideAsync()
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
     <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <AppProviders>
         <AppSplashController />
+        <DailySetup />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
