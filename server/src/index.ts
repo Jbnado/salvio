@@ -2,9 +2,9 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { cached, UpstreamError } from './cache';
 import { fetchRisk, fetchTokens } from './coingecko';
+import { BASE58_ADDRESS } from './address';
+import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
 import type { Env } from './types';
-
-export const BASE58_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 const app = new Hono<{ Bindings: Env }>();
 app.use('*', cors());
@@ -38,6 +38,14 @@ app.get('/v1/tokens', async (c) => {
     const f = upstreamFailure(e, 'token_not_found');
     return c.json(f.body, f.status);
   }
+});
+
+app.get('/v1/faucet/address', (c) => c.json({ address: faucetAddress(c.env) }));
+
+app.post('/v1/faucet', async (c) => {
+  const body = await c.req.json<{ address?: string }>().catch(() => ({}) as { address?: string });
+  const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env));
+  return c.json(r.body, r.status);
 });
 
 export default app;
