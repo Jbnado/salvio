@@ -1,0 +1,6 @@
+# VPS pessoal: ~/Projetos/vps-pessoal/bin/deploy (from this folder) → https://salvio.jbnado.dev
+name = "salvio"
+port = 8787
+public = true
+database = true
+health = "/health"

@@ -11,6 +11,13 @@ import type { Env } from './types';
 const app = new Hono<{ Bindings: Env }>();
 app.use('*', cors());
 
+/** Client IP for rate limits: Cloudflare's header on Workers, Traefik's X-Real-Ip on the VPS (Traefik overwrites it). */
+export function clientIp(header: (name: string) => string | undefined): string | undefined {
+  return header('cf-connecting-ip') ?? header('x-real-ip') ?? undefined;
+}
+
+app.get('/health', (c) => c.json({ ok: true }));
+
 function upstreamFailure(e: unknown, notFoundError: string) {
   if (e instanceof UpstreamError && e.status === 404) return { status: 404 as const, body: { error: notFoundError } };
   return { status: 502 as const, body: { error: 'upstream_unavailable' } };
@@ -46,7 +53,7 @@ app.get('/v1/faucet/address', (c) => c.json({ address: faucetAddress(c.env) }));
 
 app.post('/v1/faucet', async (c) => {
   const body = await c.req.json<{ address?: string }>().catch(() => ({}) as { address?: string });
-  const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env), c.req.header('cf-connecting-ip'));
+  const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env), clientIp((h) => c.req.header(h)));
   return c.json(r.body, r.status);
 });
 

@@ -4,18 +4,24 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "start": "tsx src/node.ts",
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
     "@solana-mobile/skr-genesis-token": "^1.0.1",
     "@solana-program/system": "^0.16.0",
     "@solana/kit": "^8.6.0",
-    "hono": "^4.13.23"
+    "hono": "^4.13.23",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/pg": "^8.23.1",
+    "pg-mem": "^3.0.14",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"
