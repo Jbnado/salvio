@@ -67,7 +67,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         </>
       ) : card.kind === 'learn' ? (
         <>
-          <LearnCard textKey={card.textKey} tokenAddress={card.tokenAddress} />
+          <LearnCard textKey={card.textKey} tokenAddress={card.tokenAddress} widget={card.widget} />
           <Button label={t('common.next')} onPress={() => dispatch({ type: 'NEXT' })} />
         </>
       ) : card.kind === 'quiz' ? (

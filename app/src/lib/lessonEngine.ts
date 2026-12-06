@@ -3,7 +3,7 @@ import type { ActionErrorKind } from './txErrors';
 export type ActionId = 'connect_wallet' | 'receive_faucet' | 'scan_token' | 'send_sol' | 'swap_sim_memo' | 'stable_sim_memo';
 
 export type Card =
-  | { kind: 'learn'; textKey: string; tokenAddress?: string }
+  | { kind: 'learn'; textKey: string; tokenAddress?: string; widget?: 'dex_compare' }
   | { kind: 'quiz'; questionKey: string; optionKeys: string[]; correctIndex: number; explainKey: string }
   | { kind: 'do'; action: ActionId; promptKey: string };
 

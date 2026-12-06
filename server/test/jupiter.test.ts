@@ -142,3 +142,41 @@ describe('describeRoute', () => {
     expect(describeRoute(undefined)).toBe('');
   });
 });
+
+describe('GET /v1/swap/compare', () => {
+  const q = `/v1/swap/compare?inputMint=${SOL}&outputMint=${USDC}&amount=1000000000`;
+  const quote = (out: string, label: string) => ({ ...quoteFixture, outAmount: out, routePlan: [{ bps: 10000, swapInfo: { label, inputMint: SOL, outputMint: USDC } }] });
+
+  it('returns the combined Jupiter quote and one quote per DEX, restricted with dexes=', async () => {
+    const spy = spyFetch((url) => {
+      const dex = new URL(url).searchParams.get('dexes');
+      if (dex === 'Whirlpool') return new Response('no route', { status: 400 });
+      return Response.json(quote(dex === 'Raydium CLMM' ? '135000000' : dex === 'Meteora DLMM' ? '134000000' : '136000000', dex ?? 'Hadron'));
+    });
+    const res = await app.request(q, {}, makeEnv());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      best: { outAmount: '136000000', routeLabel: 'Hadron 100%' },
+      dexes: [
+        { name: 'Raydium', outAmount: '135000000' },
+        { name: 'Orca', outAmount: null },
+        { name: 'Meteora', outAmount: '134000000' },
+      ],
+    });
+    expect(spy).toHaveBeenCalledTimes(4);
+  });
+
+  it('caches the comparison for a minute', async () => {
+    const spy = spyFetch(() => Response.json(quote('1', 'X')));
+    const env = makeEnv();
+    await app.request(q, {}, env);
+    await app.request(q, {}, env);
+    expect(spy).toHaveBeenCalledTimes(4);
+  });
+
+  it('rejects bad params and fails with 502 when the combined quote fails', async () => {
+    expect((await app.request('/v1/swap/compare?inputMint=x&outputMint=y&amount=1', {}, makeEnv())).status).toBe(400);
+    spyFetch(() => new Response('boom', { status: 500 }));
+    expect((await app.request(q, {}, makeEnv())).status).toBe(502);
+  });
+});

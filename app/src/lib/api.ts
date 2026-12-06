@@ -1,3 +1,4 @@
+import type { DexComparison } from './compare';
 import type { SwapQuote, TokenRiskInput, TokenSnapshot } from './types';
 
 export type { SwapQuote, TokenRiskInput, TokenSnapshot } from './types';
@@ -75,6 +76,10 @@ export async function getFaucetAddress(): Promise<string> {
 export async function getSwapQuote(p: { inputMint: string; outputMint: string; amount: string; slippageBps: number }): Promise<SwapQuote> {
   const qs = `inputMint=${p.inputMint}&outputMint=${p.outputMint}&amount=${p.amount}&slippageBps=${p.slippageBps}`;
   return call<SwapQuote>(`/v1/swap/quote?${qs}`);
+}
+
+export async function getSwapCompare(p: { inputMint: string; outputMint: string; amount: string }): Promise<DexComparison> {
+  return call<DexComparison>(`/v1/swap/compare?inputMint=${p.inputMint}&outputMint=${p.outputMint}&amount=${p.amount}`);
 }
 
 export async function getSwapTx(quoteRaw: unknown, userPublicKey: string): Promise<{ txBase64: string; lastValidBlockHeight: number }> {

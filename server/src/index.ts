@@ -5,7 +5,7 @@ import { fetchRisk, fetchTokens } from './coingecko';
 import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
 import { handleSeeker, realSeekerDeps } from './seeker';
-import { buildSwapTx, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
+import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
 import { handleRpc } from './rpc';
 import type { Env } from './types';
 
@@ -80,6 +80,23 @@ app.get('/v1/swap/quote', async (c) => {
     return c.json({ error: 'slippage_too_high' }, 400);
   try {
     return c.json(await fetchQuote({ inputMint, outputMint, amount, slippageBps }, c.env.JUPITER_API_KEY));
+  } catch (e) {
+    const f = jupiterFailure(e);
+    return c.json(f.body, f.status);
+  }
+});
+
+app.get('/v1/swap/compare', async (c) => {
+  const inputMint = c.req.query('inputMint') ?? '';
+  const outputMint = c.req.query('outputMint') ?? '';
+  const amount = c.req.query('amount') ?? '';
+  if (!BASE58_ADDRESS.test(inputMint) || !BASE58_ADDRESS.test(outputMint) || !/^[0-9]+$/.test(amount))
+    return c.json({ error: 'invalid_params' }, 400);
+  try {
+    const { body } = await cached(c.env.CACHE, `compare:${inputMint}:${outputMint}:${amount}`, 60, () =>
+      compareDexes({ inputMint, outputMint, amount }, c.env.JUPITER_API_KEY),
+    );
+    return c.json(body);
   } catch (e) {
     const f = jupiterFailure(e);
     return c.json(f.body, f.status);

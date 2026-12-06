@@ -181,23 +181,28 @@
       },
       {
         "kind": "learn",
-        "textKey": "lesson.swap.c2"
+        "textKey": "lesson.swap.c2",
+        "widget": "dex_compare"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.swap.c3"
       },
       {
         "kind": "quiz",
-        "questionKey": "lesson.swap.c3.q",
+        "questionKey": "lesson.swap.c4.q",
         "optionKeys": [
-          "lesson.swap.c3.o0",
-          "lesson.swap.c3.o1",
-          "lesson.swap.c3.o2"
+          "lesson.swap.c4.o0",
+          "lesson.swap.c4.o1",
+          "lesson.swap.c4.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.swap.c3.explain"
+        "explainKey": "lesson.swap.c4.explain"
       },
       {
         "kind": "do",
         "action": "swap_sim_memo",
-        "promptKey": "lesson.swap.c4"
+        "promptKey": "lesson.swap.c5"
       }
     ]
   },

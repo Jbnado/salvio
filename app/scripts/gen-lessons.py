@@ -13,8 +13,8 @@ JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 SKR = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
 
 
-def learn(en, pt, token=None):
-    return {'kind': 'learn', 'en': en, 'pt': pt, 'token': token}
+def learn(en, pt, token=None, widget=None):
+    return {'kind': 'learn', 'en': en, 'pt': pt, 'token': token, 'widget': widget}
 
 
 def quiz(q, options, correct, explain):
@@ -101,6 +101,9 @@ LESSONS = [
     ('swap', 20, True, False, ('Swapping', 'Trocar'), [
         learn('A swap trades one token for another through a liquidity pool. Salvio gets quotes from Jupiter, which searches many pools.',
               'Uma troca (swap) converte um token em outro por uma pool de liquidez. O Salvio pega cotações da Jupiter, que procura em várias pools.'),
+        learn('Each exchange (DEX) has its own pools, so the same swap pays differently on each. This is 1 SOL → USDC right now. Jupiter is an aggregator: it compares them all and can split your swap to get more.',
+              'Cada corretora descentralizada (DEX) tem suas próprias pools, então a mesma troca rende diferente em cada uma. Isto é 1 SOL → USDC agora. A Jupiter é um agregador: compara todas e pode dividir sua troca para render mais.',
+              widget='dex_compare'),
         learn('Slippage is how much worse the final price can be than the quote. Salvio warns you above 1%.',
               'Slippage é o quanto o preço final pode ficar pior que a cotação. O Salvio avisa acima de 1%.'),
         quiz(('Quote: 1 SOL → 135 USDC with 3% slippage. The least you get is about…',
@@ -153,6 +156,8 @@ def main():
                 card = {'kind': 'learn', 'textKey': k}
                 if c['token']:
                     card['tokenAddress'] = c['token']
+                if c['widget']:
+                    card['widget'] = c['widget']
             elif c['kind'] == 'quiz':
                 en[f'{k}.q'], pt[f'{k}.q'] = c['q']
                 en[f'{k}.explain'], pt[f'{k}.explain'] = c['explain']

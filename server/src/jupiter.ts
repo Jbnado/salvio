@@ -44,10 +44,11 @@ export function describeRoute(plan: RouteStep[] | undefined, inputMint?: string,
 }
 
 export async function fetchQuote(
-  p: { inputMint: string; outputMint: string; amount: string; slippageBps: number },
+  p: { inputMint: string; outputMint: string; amount: string; slippageBps: number; dexes?: string },
   apiKey: string,
 ): Promise<SwapQuote> {
   const qs = new URLSearchParams({ inputMint: p.inputMint, outputMint: p.outputMint, amount: p.amount, slippageBps: String(p.slippageBps) });
+  if (p.dexes) qs.set('dexes', p.dexes);
   const res = await fetch(`${JUP}/quote?${qs}`, { headers: { 'x-api-key': apiKey } });
   if (!res.ok) throw new JupiterError(res.status);
   const raw: any = await res.json();
@@ -71,4 +72,29 @@ export async function buildSwapTx(quote: unknown, taker: string, apiKey: string)
   const json: any = await res.json();
   if (typeof json.swapTransaction !== 'string' || !json.swapTransaction) throw new JupiterError(502);
   return { txBase64: json.swapTransaction, lastValidBlockHeight: Number(json.lastValidBlockHeight) };
+}
+
+/** Big Solana DEXs, by Jupiter's label for them and the name people know. */
+export const COMPARE_DEXES = [
+  { label: 'Raydium CLMM', name: 'Raydium' },
+  { label: 'Whirlpool', name: 'Orca' },
+  { label: 'Meteora DLMM', name: 'Meteora' },
+] as const;
+
+export type DexComparison = {
+  best: { outAmount: string; routeLabel: string };
+  dexes: { name: string; outAmount: string | null }[];
+};
+
+/** Jupiter's combined quote next to a quote restricted to each single DEX, for the swap lesson. */
+export async function compareDexes(p: { inputMint: string; outputMint: string; amount: string }, apiKey: string): Promise<DexComparison> {
+  const base = { ...p, slippageBps: 50 };
+  const [best, ...single] = await Promise.all([
+    fetchQuote(base, apiKey),
+    ...COMPARE_DEXES.map((d) => fetchQuote({ ...base, dexes: d.label }, apiKey).catch(() => null)),
+  ]);
+  return {
+    best: { outAmount: best.outAmount, routeLabel: best.routeLabel },
+    dexes: COMPARE_DEXES.map((d, i) => ({ name: d.name, outAmount: single[i]?.outAmount ?? null })),
+  };
 }
