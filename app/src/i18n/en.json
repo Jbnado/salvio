@@ -141,7 +141,7 @@
   "swap.slippage": "Max slippage",
   "swap.getQuote": "Get quote",
   "swap.youGet": "You get about {amount} {symbol}",
-  "swap.route": "Route: {route}",
+  "swap.route": "Best route found by Jupiter: {route}",
   "swap.impact": "Price impact: {pct}%",
   "swap.needSol": "You need SOL for this.",
   "swap.noRoute": "No market found for this token.",

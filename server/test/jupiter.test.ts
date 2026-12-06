@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import app from '../src/index';
+import { describeRoute } from '../src/jupiter';
 import { makeEnv } from './helpers';
 
 const SOL = 'So11111111111111111111111111111111111111112';
@@ -16,7 +17,10 @@ const quoteFixture = {
   swapMode: 'ExactIn',
   slippageBps: 50,
   priceImpactPct: '0.0123',
-  routePlan: [{ swapInfo: { label: 'Raydium' } }, { swapInfo: { label: 'Orca' } }],
+  routePlan: [
+    { bps: 3000, swapInfo: { label: 'Raydium', inputMint: SOL, outputMint: USDC } },
+    { bps: 7000, swapInfo: { label: 'Orca', inputMint: SOL, outputMint: USDC } },
+  ],
   transactionVersion: 0,
 };
 
@@ -41,7 +45,7 @@ describe('GET /v1/swap/quote', () => {
       outAmount: '1350000',
       priceImpactPct: 1.23,
       slippageBps: 50,
-      routeLabel: 'Raydium → Orca',
+      routeLabel: 'Orca 70% · Raydium 30%',
       raw: quoteFixture,
     });
   });
@@ -109,5 +113,29 @@ describe('POST /v1/swap/tx', () => {
       makeEnv(),
     );
     expect(res.status).toBe(400);
+  });
+});
+
+describe('describeRoute', () => {
+  const JUPM = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
+  const step = (label: string, inputMint: string, outputMint: string, bps?: number, percent?: number) => ({
+    bps, percent, swapInfo: { label, inputMint, outputMint },
+  });
+
+  it('shows a split across venues with percentages, biggest first, merging the same venue', () => {
+    expect(describeRoute([step('Raydium CLMM', SOL, USDC, 1336), step('BisonFi', SOL, USDC, 8385), step('Whirlpool', SOL, USDC, 279)]))
+      .toBe('BisonFi 84% · Raydium CLMM 13% · Whirlpool 3%');
+    expect(describeRoute([step('Orca', SOL, USDC, 5000), step('Orca', SOL, USDC, 5000)])).toBe('Orca 100%');
+  });
+
+  it('separates hops through an intermediate token with an arrow', () => {
+    expect(describeRoute([step('Orca', SOL, JUPM, 10000), step('Meteora', JUPM, USDC, 6000), step('Raydium', JUPM, USDC, 4000)]))
+      .toBe('Orca 100% → Meteora 60% · Raydium 40%');
+  });
+
+  it('falls back to percent, shows <1% for tiny legs, and plain labels without shares', () => {
+    expect(describeRoute([step('Orca', SOL, USDC, undefined, 99.6), step('Lifinity', SOL, USDC, undefined, 0.4)])).toBe('Orca 100% · Lifinity <1%');
+    expect(describeRoute([{ swapInfo: { label: 'Orca' } }])).toBe('Orca');
+    expect(describeRoute(undefined)).toBe('');
   });
 });

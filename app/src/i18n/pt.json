@@ -141,7 +141,7 @@
   "swap.slippage": "Slippage máximo",
   "swap.getQuote": "Ver cotação",
   "swap.youGet": "Você recebe uns {amount} {symbol}",
-  "swap.route": "Rota: {route}",
+  "swap.route": "Melhor rota achada pelo Jupiter: {route}",
   "swap.impact": "Impacto no preço: {pct}%",
   "swap.needSol": "Você precisa de SOL para isso.",
   "swap.noRoute": "Nenhum mercado encontrado para este token.",
