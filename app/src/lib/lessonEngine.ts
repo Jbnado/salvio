@@ -2,8 +2,10 @@ import type { ActionErrorKind } from './txErrors';
 
 export type ActionId = 'connect_wallet' | 'receive_faucet' | 'scan_token' | 'send_sol' | 'swap_sim_memo' | 'stable_sim_memo';
 
+export type LearnWidget = 'dex_compare' | 'time_machine' | 'quiz_link';
+
 export type Card =
-  | { kind: 'learn'; textKey: string; tokenAddress?: string; widget?: 'dex_compare' }
+  | { kind: 'learn'; textKey: string; tokenAddress?: string; widget?: LearnWidget }
   | { kind: 'quiz'; questionKey: string; optionKeys: string[]; correctIndex: number; explainKey: string }
   | { kind: 'do'; action: ActionId; promptKey: string };
 

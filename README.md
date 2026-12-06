@@ -35,9 +35,14 @@ Every screen with CoinGecko data shows **"Data by CoinGecko API"**.
 |---|---|---|
 | `/onchain/networks/solana/tokens/{address}/info` | `GET /v1/risk/:address` | Token scanner risk light (mint/freeze authority, top-10 holders, GT score, honeypot), risk on Send/Swap, spam detection |
 | `/onchain/networks/solana/tokens/{address}/pools` | `GET /v1/risk/:address` | Liquidity and pool age reasons in the risk light |
+| `/onchain/networks/solana/tokens/{address}/holders_chart` | `GET /v1/signals/:address` | Scanner "Live signals": are holders arriving or leaving (7 days) |
+| `/onchain/networks/solana/tokens/{address}/top_holders` | `GET /v1/signals/:address` | Scanner: warns when one wallet holds 20%+ |
+| `/onchain/networks/solana/tokens/{address}/trades` | `GET /v1/signals/:address` | Scanner: trades over $1,000 in 24h, flags big holders selling |
+| `/onchain/networks/solana/trending_pools?include=base_token` | `GET /v1/quiz` | **"Trap or not?"**: a live quiz with tokens trending on Solana right now, mixed with established ones; guess the risk light from the hype numbers, then see why |
+| `/coins/{id}/market_chart` (365 days, daily) | `GET /v1/history/:coin` | **Time machine** lesson card: $100 in SOL/BONK/JUP/WIF/USDC 30 days or a year ago, the lowest point on the way, and buying in parts |
 | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` | Lesson price cards (SOL, BONK, JUP, USDC — the long tail), wallet balances in USD, watchlist, swap simulation price, daily notification, widget, ±10% alerts |
 
-The server caches responses in a key-value store (risk 10 min, prices 60 s) and serves a stale copy for up to 24 h if CoinGecko is
+The server caches responses in a key-value store (risk, signals and quiz 10 min, prices 60 s, history 6 h) and serves a stale copy for up to 24 h if CoinGecko is
 rate limited or down, so the app keeps working.
 
 ## How Solana is used

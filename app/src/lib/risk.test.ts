@@ -47,7 +47,12 @@ describe('scoreRisk', () => {
   });
 
   it('red very_concentrated at top10 >= 80', () => {
-    expect(scoreRisk({ ...safe, top10Pct: 80 })).toEqual({ level: 'red', reasons: ['very_concentrated'] });
+    expect(scoreRisk({ ...safe, top10Pct: 80, liquidityUsd: 500_000 })).toEqual({ level: 'red', reasons: ['very_concentrated'] });
+    expect(scoreRisk({ ...safe, top10Pct: 80, poolAgeDays: 100 })).toEqual({ level: 'red', reasons: ['very_concentrated'] });
+  });
+
+  it('only yellow for concentration on an established market (exchange and protocol vaults hold the top spots)', () => {
+    expect(scoreRisk({ ...safe, top10Pct: 83, liquidityUsd: 1_000_000, poolAgeDays: 180 })).toEqual({ level: 'yellow', reasons: ['concentrated'] });
   });
 
   it('yellow for a 6-day-old pool', () => {

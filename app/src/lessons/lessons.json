@@ -53,15 +53,20 @@
         "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
       },
       {
+        "kind": "learn",
+        "textKey": "lesson.prices.c4",
+        "widget": "time_machine"
+      },
+      {
         "kind": "quiz",
-        "questionKey": "lesson.prices.c4.q",
+        "questionKey": "lesson.prices.c5.q",
         "optionKeys": [
-          "lesson.prices.c4.o0",
-          "lesson.prices.c4.o1",
-          "lesson.prices.c4.o2"
+          "lesson.prices.c5.o0",
+          "lesson.prices.c5.o1",
+          "lesson.prices.c5.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.prices.c4.explain"
+        "explainKey": "lesson.prices.c5.explain"
       }
     ]
   },
@@ -134,6 +139,11 @@
       {
         "kind": "learn",
         "textKey": "lesson.risk.c5"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.risk.c6",
+        "widget": "quiz_link"
       }
     ]
   },

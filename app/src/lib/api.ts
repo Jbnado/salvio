@@ -1,4 +1,7 @@
 import type { DexComparison } from './compare';
+import type { QuizToken } from './quiz';
+import type { TokenSignals } from './signals';
+import type { PricePoint } from './timeMachine';
 import type { SwapQuote, TokenRiskInput, TokenSnapshot } from './types';
 
 export type { SwapQuote, TokenRiskInput, TokenSnapshot } from './types';
@@ -34,6 +37,26 @@ export async function getRisk(address: string): Promise<TokenRiskInput | null> {
     if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null;
     throw e;
   }
+}
+
+/** Holder trend, largest holder and big trades for the scanner. null when CoinGecko has nothing for this token. */
+export async function getSignals(address: string): Promise<TokenSignals | null> {
+  try {
+    return await call<TokenSignals>(`/v1/signals/${address}`);
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null;
+    throw e;
+  }
+}
+
+/** One year of daily USD prices for a coin the lessons use (CoinGecko coin id). */
+export async function getHistory(coin: string): Promise<PricePoint[]> {
+  return (await call<{ prices: PricePoint[] }>(`/v1/history/${coin}`)).prices;
+}
+
+/** The current "Trap or not?" round: trending Solana tokens mixed with established ones. */
+export async function getQuiz(): Promise<QuizToken[]> {
+  return (await call<{ tokens: QuizToken[] }>('/v1/quiz')).tokens;
 }
 
 export type SeekerInfo = { genesis: boolean; skr: number | null };

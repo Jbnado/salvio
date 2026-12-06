@@ -19,6 +19,9 @@ export const RED_TOP10_PCT = 80;
 export const YELLOW_TOP10_PCT = 50;
 export const NEW_POOL_DAYS = 7;
 export const LOW_GT_SCORE = 50;
+/** A market this deep and old is an established token: its top wallets are mostly exchanges and protocol vaults. */
+export const ESTABLISHED_LIQUIDITY_USD = 1_000_000;
+export const ESTABLISHED_POOL_DAYS = 180;
 
 /**
  * Issued tokens whose mint/freeze authority is held by the issuer by design (stablecoins, the Seeker token,
@@ -43,18 +46,24 @@ export function scoreRisk(input: TokenRiskInput | null): { level: RiskLevel; rea
   const trusted = TRUSTED_ISSUED_MINTS.has(input.address);
   const deepMarket = input.liquidityUsd !== null && input.liquidityUsd >= YELLOW_LIQUIDITY_USD;
   const mintLive = input.mintAuthority === true && !trusted;
+  const established =
+    input.liquidityUsd !== null &&
+    input.liquidityUsd >= ESTABLISHED_LIQUIDITY_USD &&
+    input.poolAgeDays !== null &&
+    input.poolAgeDays >= ESTABLISHED_POOL_DAYS;
+  const top10 = input.top10Pct;
 
   const red: RiskReason[] = [];
   // A live mint authority is a rug signal on a thin market; on a deep one it is usually an issuer or a pool.
   if (mintLive && !deepMarket) red.push('mint_authority');
   if (input.isHoneypot === true) red.push('honeypot');
   if (input.liquidityUsd !== null && input.liquidityUsd < RED_LIQUIDITY_USD) red.push('very_low_liquidity');
-  if (input.top10Pct !== null && input.top10Pct >= RED_TOP10_PCT) red.push('very_concentrated');
+  if (top10 !== null && top10 >= RED_TOP10_PCT && !established) red.push('very_concentrated');
 
   const yellow: RiskReason[] = [];
   if (mintLive && deepMarket) yellow.push('mint_authority');
   if (input.freezeAuthority === true && !trusted) yellow.push('freeze_authority');
-  if (input.top10Pct !== null && input.top10Pct >= YELLOW_TOP10_PCT && input.top10Pct < RED_TOP10_PCT) yellow.push('concentrated');
+  if (top10 !== null && top10 >= YELLOW_TOP10_PCT && (top10 < RED_TOP10_PCT || established)) yellow.push('concentrated');
   if (input.liquidityUsd !== null && input.liquidityUsd >= RED_LIQUIDITY_USD && input.liquidityUsd < YELLOW_LIQUIDITY_USD)
     yellow.push('low_liquidity');
   if (input.poolAgeDays !== null && input.poolAgeDays < NEW_POOL_DAYS) yellow.push('new_pool');

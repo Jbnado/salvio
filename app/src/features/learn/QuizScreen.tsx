@@ -1,0 +1,127 @@
+import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
+import { RiskLight } from '../../components/RiskLight';
+import { getQuiz } from '../../lib/api';
+import { t, useLocale } from '../../lib/i18n';
+import { gradeGuess, hypeLines, quizResult } from '../../lib/quiz';
+import type { RiskLevel } from '../../lib/risk';
+import { Banner, Body, Button, Card, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
+import { colors, font } from '../../ui/theme';
+
+const GUESSES: { level: RiskLevel; color: string }[] = [
+  { level: 'green', color: colors.success },
+  { level: 'yellow', color: colors.warning },
+  { level: 'red', color: colors.danger },
+];
+
+/** "Trap or not?": tokens trending on Solana right now. Guess the risk light from the hype, then see why. */
+export function QuizScreen() {
+  useLocale();
+  const q = useQuery({ queryKey: ['quiz'], queryFn: getQuiz, staleTime: 600_000 });
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [guess, setGuess] = useState<RiskLevel | null>(null);
+
+  const restart = () => {
+    setIndex(0);
+    setAnswers([]);
+    setGuess(null);
+    void q.refetch();
+  };
+
+  if (q.isLoading) return <Shell><Body muted>{t('common.loading')}</Body></Shell>;
+  if (!q.data?.length) return <Shell><Banner tone="danger">{t('quiz.error')}</Banner><Button label={t('quiz.retry')} onPress={restart} /></Shell>;
+
+  const tokens = q.data;
+  if (index >= tokens.length) {
+    const r = quizResult(answers);
+    return (
+      <Shell>
+        <Card>
+          <Title>{t('quiz.result.score', { right: r.right, total: r.total })}</Title>
+          <Body>{t(r.messageKey)}</Body>
+        </Card>
+        <Body muted>{t('quiz.result.takeaway')}</Body>
+        <Button label={t('quiz.again')} onPress={restart} />
+        <Button kind="ghost" label={t('quiz.back')} onPress={() => router.back()} />
+      </Shell>
+    );
+  }
+
+  const token = tokens[index];
+  const graded = guess ? gradeGuess(token, guess) : null;
+
+  return (
+    <Shell>
+      <ProgressBar value={index / tokens.length} />
+      <Small>{t('quiz.counter', { n: index + 1, total: tokens.length })}</Small>
+      <Card>
+        <Row>
+          {token.imageUrl ? <Image source={{ uri: token.imageUrl }} style={styles.logo} /> : <View style={[styles.logo, styles.noLogo]} />}
+          <View style={styles.flex}>
+            <Body style={styles.symbol}>{token.symbol}</Body>
+            <Small>{token.name}</Small>
+          </View>
+        </Row>
+        {hypeLines(token).map((l) => (
+          <Body key={l.key}>{t(l.key, l.vars)}</Body>
+        ))}
+        <CoinGeckoAttribution />
+      </Card>
+
+      {!graded ? (
+        <>
+          <Body style={styles.symbol}>{t('quiz.ask')}</Body>
+          <Row>
+            {GUESSES.map((g) => (
+              <Button key={g.level} label={t(`quiz.guess.${g.level}`)} onPress={() => setGuess(g.level)} style={[styles.flex, { backgroundColor: g.color }]} />
+            ))}
+          </Row>
+        </>
+      ) : (
+        <>
+          <Banner tone={graded.correct ? 'success' : 'danger'}>{t(graded.correct ? 'quiz.right' : 'quiz.wrong')}</Banner>
+          <RiskLight level={graded.level} reasons={graded.reasons} />
+          {graded.level === 'green' && <Small>{t('quiz.greenNote')}</Small>}
+          <Row>
+            <Button
+              kind="secondary"
+              label={t('quiz.scan')}
+              style={styles.flex}
+              onPress={() => router.push({ pathname: '/scan', params: { address: token.address } })}
+            />
+            <Button
+              label={t('quiz.next')}
+              style={styles.flex}
+              onPress={() => {
+                setAnswers((a) => [...a, graded.correct]);
+                setGuess(null);
+                setIndex((i) => i + 1);
+              }}
+            />
+          </Row>
+        </>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <Screen>
+      <Title>{t('quiz.title')}</Title>
+      <Body muted>{t('quiz.subtitle')}</Body>
+      {children}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  symbol: { fontWeight: '800', fontSize: font.large },
+  logo: { width: 44, height: 44, borderRadius: 22 },
+  noLogo: { backgroundColor: colors.border },
+});

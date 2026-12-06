@@ -46,6 +46,16 @@ export function HomeScreen() {
         <ProgressBar value={requiredDone / REQUIRED_IDS.length} />
       </Card>
 
+      <Card onPress={() => router.push('/learn/quiz')} style={styles.quiz}>
+        <Row>
+          <MaterialIcons name="local-fire-department" size={28} color={colors.danger} />
+          <View style={styles.flex}>
+            <Body style={styles.bold}>{t('quiz.title')}</Body>
+            <Small>{t('quiz.homeHint')}</Small>
+          </View>
+        </Row>
+      </Card>
+
       {ordered.map((lesson) => (
         <LessonRow key={lesson.id} lesson={lesson} featured={isSeeker && !!lesson.seekerFeatured} progress={progress} />
       ))}
@@ -102,4 +112,5 @@ const styles = StyleSheet.create({
   locked: { opacity: 0.55 },
   featured: { borderColor: colors.success, borderWidth: 2 },
   realOpen: { borderColor: colors.realMoney },
+  quiz: { borderColor: colors.danger, borderWidth: 2 },
 });
