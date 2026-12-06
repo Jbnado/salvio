@@ -123,18 +123,21 @@ describe('describeRoute', () => {
   });
 
   it('shows a split across venues with percentages, biggest first, merging the same venue', () => {
-    expect(describeRoute([step('Raydium CLMM', SOL, USDC, 1336), step('BisonFi', SOL, USDC, 8385), step('Whirlpool', SOL, USDC, 279)]))
+    expect(describeRoute([step('Raydium CLMM', SOL, USDC, 1336), step('BisonFi', SOL, USDC, 8385), step('Whirlpool', SOL, USDC, 279)], SOL, USDC))
       .toBe('BisonFi 84% · Raydium CLMM 13% · Whirlpool 3%');
-    expect(describeRoute([step('Orca', SOL, USDC, 5000), step('Orca', SOL, USDC, 5000)])).toBe('Orca 100%');
+    expect(describeRoute([step('Orca', SOL, USDC, 5000), step('Orca', SOL, USDC, 5000)], SOL, USDC)).toBe('Orca 100%');
   });
 
-  it('separates hops through an intermediate token with an arrow', () => {
-    expect(describeRoute([step('Orca', SOL, JUPM, 10000), step('Meteora', JUPM, USDC, 6000), step('Raydium', JUPM, USDC, 4000)]))
-      .toBe('Orca 100% → Meteora 60% · Raydium 40%');
+  it('describes each path from input to output with its share of the input', () => {
+    const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+    expect(describeRoute([step('Raydium CLMM', SOL, BONK, 623), step('BisonFi', SOL, USDC, 9377), step('Scorch', USDC, BONK, 10000)], SOL, BONK))
+      .toBe('BisonFi → Scorch 94% · Raydium CLMM 6%');
+    expect(describeRoute([step('Orca', SOL, JUPM, 10000), step('Meteora', JUPM, USDC, 6000), step('Raydium', JUPM, USDC, 4000)], SOL, USDC))
+      .toBe('Orca → Meteora 60% · Orca → Raydium 40%');
   });
 
   it('falls back to percent, shows <1% for tiny legs, and plain labels without shares', () => {
-    expect(describeRoute([step('Orca', SOL, USDC, undefined, 99.6), step('Lifinity', SOL, USDC, undefined, 0.4)])).toBe('Orca 100% · Lifinity <1%');
+    expect(describeRoute([step('Orca', SOL, USDC, undefined, 99.6), step('Lifinity', SOL, USDC, undefined, 0.4)], SOL, USDC)).toBe('Orca 100% · Lifinity <1%');
     expect(describeRoute([{ swapInfo: { label: 'Orca' } }])).toBe('Orca');
     expect(describeRoute(undefined)).toBe('');
   });
