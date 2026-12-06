@@ -4,17 +4,24 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "base": {
-      "pnpm": "10.12.3"
-    },
+    "base": {},
     "development": {
       "extends": "base",
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
     },
     "preview": {
       "extends": "base",
-      "distribution": "internal"
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "REPLACE_WITH_WORKER_URL"
+      }
     },
     "production": {
       "extends": "base",
