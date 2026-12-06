@@ -16,7 +16,7 @@ import { BLOCKING, coachForSwap } from '../../lib/coach';
 import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { scoreRisk } from '../../lib/risk';
-import { toRawAmount } from '../../lib/tx';
+import { confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError } from '../../lib/txErrors';
 import type { SwapQuote } from '../../lib/types';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
@@ -46,6 +46,7 @@ export function SwapScreen() {
   const [ack, setAck] = useState(false);
   const [swapping, setSwapping] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedSig, setFailedSig] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
   const output = customMint.trim() && isValidSolanaAddress(customMint.trim()) ? customMint.trim() : outMint;
@@ -88,18 +89,21 @@ export function SwapScreen() {
     if (!quote || !owner) return;
     setSwapping(true);
     setError(null);
+    setFailedSig(null);
+    let sig: string | undefined;
     try {
       const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(await getSwapTx(quote.raw, owner.toBase58()), 'base64')));
       const [slot, latest] = await Promise.all([connection.getSlot(), connection.getLatestBlockhash()]);
-      const sig = await signAndSendTransaction(tx, slot);
-      await connection.confirmTransaction(
-        { signature: sig, blockhash: tx.message.recentBlockhash, lastValidBlockHeight: latest.lastValidBlockHeight },
-        'confirmed',
-      );
+      sig = await signAndSendTransaction(tx, slot);
+      await confirmOrThrow(connection, { signature: sig, blockhash: tx.message.recentBlockhash, lastValidBlockHeight: latest.lastValidBlockHeight });
       setSignature(sig);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     } catch (e) {
-      setError(t(`tx.error.${classifyTxError(e)}`));
+      const kind = classifyTxError(e);
+      setError(t(`tx.error.${kind}`));
+      if (sig) setFailedSig(sig);
+      if (kind === 'failed_onchain') setQuote(null); // usually the price moved past the slippage: force a fresh quote
+      void qc.invalidateQueries({ queryKey: ['wallet'] });
     } finally {
       setSwapping(false);
     }
@@ -212,6 +216,7 @@ export function SwapScreen() {
       )}
 
       {error && <Banner tone="danger">{error}</Banner>}
+      {failedSig && <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(failedSig, MAINNET))} />}
       <Button label={t('coach.confirmWithWallet')} loading={swapping} disabled={!canSwap} onPress={swap} />
     </Screen>
   );

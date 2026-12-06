@@ -63,6 +63,12 @@ describe('runAction', () => {
     expect((w.connection as any).confirmTransaction).toHaveBeenCalled();
   });
 
+  it('send_sol fails as failed_onchain when the network rejects the transaction', async () => {
+    const w = wallet({}, [LAMPORTS_PER_SOL]);
+    (w.connection as any).confirmTransaction = jest.fn(async () => ({ value: { err: { InstructionError: [0, 'Custom'] } } }));
+    await expect(runAction('send_sol', { wallet: w, target })).rejects.toMatchObject({ kind: 'failed_onchain' });
+  });
+
   it('send_sol defaults to the faucet address', async () => {
     mockedApi.getFaucetAddress.mockResolvedValue(target);
     await runAction('send_sol', { wallet: wallet({}, [LAMPORTS_PER_SOL]) });

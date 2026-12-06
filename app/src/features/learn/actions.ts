@@ -2,7 +2,7 @@ import { Connection, LAMPORTS_PER_SOL, PublicKey, VersionedTransaction } from '@
 import { getFaucetAddress, getTokens, requestFaucet } from '../../lib/api';
 import { SOL_MINT } from '../../lib/balances';
 import type { ActionId } from '../../lib/lessonEngine';
-import { buildMemoTx, buildTransferTx, simulateSwap, stableSimMemo, swapSimMemo, type BuiltTx } from '../../lib/tx';
+import { buildMemoTx, buildTransferTx, confirmOrThrow, simulateSwap, stableSimMemo, swapSimMemo, type BuiltTx } from '../../lib/tx';
 import { classifyTxError, type ActionErrorKind } from '../../lib/txErrors';
 
 export type { ActionErrorKind };
@@ -41,7 +41,7 @@ async function owner(w: LessonWallet): Promise<PublicKey> {
 
 async function signSendConfirm(w: LessonWallet, built: BuiltTx): Promise<string> {
   const signature = await w.signAndSendTransaction(built.transaction, built.minContextSlot);
-  await w.connection.confirmTransaction({ signature, ...built.latestBlockhash }, 'confirmed');
+  await confirmOrThrow(w.connection, { signature, ...built.latestBlockhash });
   return signature;
 }
 

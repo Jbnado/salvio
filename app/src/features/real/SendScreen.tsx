@@ -15,7 +15,7 @@ import { BLOCKING, coachForSend, isLookalike } from '../../lib/coach';
 import { formatAmount, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { scoreRisk } from '../../lib/risk';
-import { buildSplTransferTx, buildTransferTx, toRawAmount } from '../../lib/tx';
+import { buildSplTransferTx, buildTransferTx, confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, radius, space } from '../../ui/theme';
@@ -36,6 +36,7 @@ export function SendScreen() {
   const [ack, setAck] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedSig, setFailedSig] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
   const d = wallet.data;
@@ -79,17 +80,22 @@ export function SendScreen() {
     if (!owner || raw === null) return;
     setSending(true);
     setError(null);
+    setFailedSig(null);
+    let sig: string | undefined;
     try {
       const dest = new PublicKey(to);
       const built = isSol
         ? await buildTransferTx(connection, owner, dest, Number(raw))
         : await buildSplTransferTx(connection, owner, dest, new PublicKey(mint), raw, decimals, d!.meta[mint].program);
-      const sig = await signAndSendTransaction(built.transaction, built.minContextSlot);
-      await connection.confirmTransaction({ signature: sig, ...built.latestBlockhash }, 'confirmed');
+      sig = await signAndSendTransaction(built.transaction, built.minContextSlot);
+      await confirmOrThrow(connection, { signature: sig, ...built.latestBlockhash });
       setSignature(sig);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     } catch (e) {
       setError(t(`tx.error.${classifyTxError(e)}`));
+      // Once the wallet returned a signature the transaction may still land: show it instead of inviting a second send.
+      if (sig) setFailedSig(sig);
+      void qc.invalidateQueries({ queryKey: ['wallet'] });
     } finally {
       setSending(false);
     }
@@ -165,6 +171,7 @@ export function SendScreen() {
       )}
 
       {error && <Banner tone="danger">{error}</Banner>}
+      {failedSig && <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(failedSig, MAINNET))} />}
       <Button label={t('coach.confirmWithWallet')} loading={sending} disabled={!canSend} onPress={send} />
 
       <Modal visible={scanning} animationType="slide" onRequestClose={() => setScanning(false)}>

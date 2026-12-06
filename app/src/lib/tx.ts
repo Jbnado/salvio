@@ -13,6 +13,19 @@ import {
   VersionedTransaction,
 } from '@solana/web3.js';
 
+import { OnchainFailure } from './txErrors';
+
+export { OnchainFailure };
+
+/** confirmTransaction resolves even when the transaction failed; this turns that into an error that keeps the signature. */
+export async function confirmOrThrow(
+  connection: Connection,
+  strategy: { signature: string; blockhash: string; lastValidBlockHeight: number },
+): Promise<void> {
+  const r = await connection.confirmTransaction(strategy, 'confirmed');
+  if (r.value.err) throw new OnchainFailure(strategy.signature, r.value.err);
+}
+
 export const MEMO_PROGRAM_ID = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
 
 export type BuiltTx = {

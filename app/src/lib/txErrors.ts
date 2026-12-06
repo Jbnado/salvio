@@ -1,11 +1,22 @@
-export type TxErrorKind = 'user_rejected' | 'no_wallet' | 'wrong_network' | 'insufficient_funds' | 'network' | 'unknown';
+export type TxErrorKind = 'failed_onchain' | 'user_rejected' | 'no_wallet' | 'wrong_network' | 'insufficient_funds' | 'network' | 'unknown';
 /** Everything a lesson action can fail with: wallet/RPC errors plus the practice faucet's limits. */
 export type ActionErrorKind = TxErrorKind | 'faucet_rate_limited' | 'faucet_empty';
 
 // MWA protocol error codes (spec): -1 ERROR_AUTHORIZATION_FAILED, -3 ERROR_NOT_SIGNED
 const REJECT_CODES = new Set<string | number>([-1, -3, 'ERROR_AUTHORIZATION_FAILED', 'ERROR_NOT_SIGNED', 'ERROR_SESSION_CLOSED']);
 
+/** The wallet sent the transaction but the network executed it with an error (e.g. slippage exceeded). Fee was paid. */
+export class OnchainFailure extends Error {
+  constructor(
+    public signature: string,
+    public detail: unknown,
+  ) {
+    super(`transaction failed on-chain: ${JSON.stringify(detail)}`);
+  }
+}
+
 export function classifyTxError(e: unknown): TxErrorKind {
+  if (e instanceof OnchainFailure) return 'failed_onchain';
   const code = (e as { code?: string | number } | null)?.code;
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
   if (code === 'ERROR_WALLET_NOT_FOUND' || /no installed wallet|wallet not found/i.test(msg)) return 'no_wallet';

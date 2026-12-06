@@ -1,6 +1,7 @@
 import { Keypair, PublicKey, SystemProgram } from '@solana/web3.js';
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
-import { buildMemoTx, buildSplTransferTx, buildTransferTx, MEMO_PROGRAM_ID, swapSimMemo, simulateSwap, stableSimMemo, toRawAmount } from './tx';
+import { classifyTxError } from './txErrors';
+import { buildMemoTx, buildSplTransferTx, buildTransferTx, confirmOrThrow, MEMO_PROGRAM_ID, OnchainFailure, swapSimMemo, simulateSwap, stableSimMemo, toRawAmount } from './tx';
 
 const from = Keypair.generate().publicKey;
 const to = Keypair.generate().publicKey;
@@ -70,5 +71,20 @@ describe('buildSplTransferTx', () => {
     expect(programs).toEqual([ASSOCIATED_TOKEN_PROGRAM_ID.toBase58(), TOKEN_PROGRAM_ID.toBase58()]);
     // transferChecked = instruction 12
     expect(msg.compiledInstructions[1].data[0]).toBe(12);
+  });
+});
+
+describe('confirmOrThrow', () => {
+  const strategy = { signature: 'SIG', blockhash: 'B', lastValidBlockHeight: 1 };
+  it('resolves when the transaction landed without error', async () => {
+    const conn = { confirmTransaction: jest.fn(async () => ({ value: { err: null } })) } as never;
+    await expect(confirmOrThrow(conn, strategy)).resolves.toBeUndefined();
+  });
+  it('throws OnchainFailure carrying the signature when the transaction failed on-chain', async () => {
+    const conn = { confirmTransaction: jest.fn(async () => ({ value: { err: { InstructionError: [2, { Custom: 6001 }] } } })) } as never;
+    const err = await confirmOrThrow(conn, strategy).catch((e) => e);
+    expect(err).toBeInstanceOf(OnchainFailure);
+    expect(err.signature).toBe('SIG');
+    expect(classifyTxError(err)).toBe('failed_onchain');
   });
 });
