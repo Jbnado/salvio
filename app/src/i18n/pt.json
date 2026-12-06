@@ -226,5 +226,6 @@
   "swap.quoteError": "Não deu para cotar. Tente de novo.",
   "swap.done": "Troca confirmada!",
   "seeker.skrBalance": "Seu saldo de SKR: {amount} SKR",
-  "tx.error.failed_onchain": "A rede rejeitou a transação (a taxa de rede foi cobrada mesmo assim). Nada mais saiu da carteira. Veja no explorer e tente de novo."
+  "tx.error.failed_onchain": "A rede rejeitou a transação (a taxa de rede foi cobrada mesmo assim). Nada mais saiu da carteira. Veja no explorer e tente de novo.",
+  "risk.unchecked": "Não deu para checar o risco deste token agora. Só continue se você conhece e confia nele."
 }

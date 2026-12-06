@@ -9,12 +9,12 @@ import { CoachNote } from '../../components/CoachNote';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RealMoneyBanner } from '../../components/RealMoneyBanner';
 import { RiskLight } from '../../components/RiskLight';
-import { isValidSolanaAddress } from '../../lib/address';
 import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api';
 import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances';
 import { BLOCKING, coachForSwap } from '../../lib/coach';
 import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
+import { resolveSwapOutput, riskGate } from '../../lib/gates';
 import { scoreRisk } from '../../lib/risk';
 import { confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError } from '../../lib/txErrors';
@@ -49,30 +49,32 @@ export function SwapScreen() {
   const [failedSig, setFailedSig] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
-  const output = customMint.trim() && isValidSolanaAddress(customMint.trim()) ? customMint.trim() : outMint;
+  const { mint: output, invalid: invalidMint } = resolveSwapOutput(customMint, outMint);
   const lamports = toRawAmount(amount, 9);
 
   const outDecimals = useQuery({
     queryKey: ['decimals', output],
+    enabled: !!output,
     queryFn: async () => {
-      const info = await connection.getParsedAccountInfo(new PublicKey(output));
+      const info = await connection.getParsedAccountInfo(new PublicKey(output!));
       return ((info.value?.data as ParsedAccountData | undefined)?.parsed?.info?.decimals as number | undefined) ?? 0;
     },
   });
-  const outRisk = useQuery({ queryKey: ['risk', output], queryFn: () => getRisk(output) });
+  const outRisk = useQuery({ queryKey: ['risk', output], queryFn: () => getRisk(output!), enabled: !!output });
   const risk = outRisk.isSuccess ? scoreRisk(outRisk.data) : null;
+  const gate = riskGate(outRisk.isSuccess ? 'success' : outRisk.isError ? 'error' : 'loading', risk?.level ?? null);
 
   const d = wallet.data;
   const solBalance = d?.solBalance ?? 0;
-  const outputHeld = !!d && (!!d.meta[output] || d.holdings.some((h) => h.mint === output));
+  const outputHeld = !!d && !!output && (!!d.meta[output] || d.holdings.some((h) => h.mint === output));
   const moments = quote && d ? coachForSwap({ quote, solBalance, outputMintHeld: outputHeld }) : [];
   const noSol = !!d && solBalance === 0;
   const notEnough = lamports !== null && Number(lamports) / 1e9 > solBalance;
-  const needsAck = risk?.level === 'red';
-  const canSwap = !!quote && !!owner && !noSol && !notEnough && !moments.some((m) => BLOCKING.has(m)) && (!needsAck || ack) && !swapping;
+  const needsAck = gate.needsAck;
+  const canSwap = !!quote && !!output && !gate.blocked && !!owner && !noSol && !notEnough && !moments.some((m) => BLOCKING.has(m)) && (!needsAck || ack) && !swapping;
 
   async function getQuote() {
-    if (lamports === null) return;
+    if (lamports === null || !output) return;
     setQuoting(true);
     setError(null);
     setQuote(null);
@@ -169,6 +171,8 @@ export function SwapScreen() {
         autoCapitalize="none"
         autoCorrect={false}
       />
+      {invalidMint && <Small style={styles.err}>{t('scanner.notAddress')}</Small>}
+      {gate.unchecked && <Banner tone="warning">{t('risk.unchecked')}</Banner>}
       {risk && (
         <>
           <RiskLight level={risk.level} reasons={risk.reasons} compact={risk.level === 'green'} />
@@ -191,7 +195,7 @@ export function SwapScreen() {
         ))}
       </Row>
 
-      <Button kind="secondary" label={t('swap.getQuote')} loading={quoting} disabled={lamports === null} onPress={getQuote} />
+      <Button kind="secondary" label={t('swap.getQuote')} loading={quoting} disabled={lamports === null || !output} onPress={getQuote} />
 
       {quote && (
         <Card>

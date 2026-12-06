@@ -14,6 +14,7 @@ import { SOL_MINT } from '../../lib/balances';
 import { BLOCKING, coachForSend, isLookalike } from '../../lib/coach';
 import { formatAmount, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
+import { riskGate } from '../../lib/gates';
 import { scoreRisk } from '../../lib/risk';
 import { buildSplTransferTx, buildTransferTx, confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError } from '../../lib/txErrors';
@@ -56,6 +57,7 @@ export function SendScreen() {
   });
   const tokenRisk = useQuery({ queryKey: ['risk', mint], queryFn: () => getRisk(mint), enabled: !isSol });
   const risk = !isSol && tokenRisk.isSuccess ? scoreRisk(tokenRisk.data) : null;
+  const gate = riskGate(isSol ? 'none' : tokenRisk.isSuccess ? 'success' : tokenRisk.isError ? 'error' : 'loading', risk?.level ?? null);
 
   const moments = useMemo(
     () =>
@@ -73,8 +75,8 @@ export function SendScreen() {
   );
   const lookalikeOf = d && targetOk ? isLookalike(to, d.known) : null;
   const blocked = moments.some((m) => BLOCKING.has(m));
-  const needsAck = risk?.level === 'red' || moments.includes('lookalike_address');
-  const canSend = !!owner && targetOk && raw !== null && !tooMuch && !blocked && (!needsAck || ack) && !sending;
+  const needsAck = gate.needsAck || moments.includes('lookalike_address');
+  const canSend = !!owner && targetOk && raw !== null && !tooMuch && !blocked && !gate.blocked && (!needsAck || ack) && !sending;
 
   async function send() {
     if (!owner || raw === null) return;
@@ -120,12 +122,18 @@ export function SendScreen() {
       <Small>{t('send.token')}</Small>
       <Row style={styles.wrap}>
         {(d?.holdings ?? []).map((h) => (
-          <Pressable key={h.mint} onPress={() => setMint(h.mint)} style={[styles.chip, h.mint === mint && styles.chipOn]}>
+          <Pressable
+            key={h.mint}
+            onPress={() => {
+              setMint(h.mint);
+              setAck(false);
+            }} style={[styles.chip, h.mint === mint && styles.chipOn]}>
             <Body style={h.mint === mint ? styles.chipTextOn : undefined}>{h.symbol}</Body>
           </Pressable>
         ))}
       </Row>
       {holding && <Small>{t('send.available', { amount: formatAmount(holding.amount), symbol: holding.symbol })}</Small>}
+      {gate.unchecked && <Banner tone="warning">{t('risk.unchecked')}</Banner>}
       {risk && (
         <>
           <RiskLight level={risk.level} reasons={risk.reasons} compact={risk.level === 'green'} />
