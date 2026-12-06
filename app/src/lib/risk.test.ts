@@ -19,8 +19,23 @@ describe('scoreRisk', () => {
     expect(scoreRisk(safe)).toEqual({ level: 'green', reasons: [] });
   });
 
-  it('red when mint authority is live', () => {
-    expect(scoreRisk({ ...safe, mintAuthority: true })).toEqual({ level: 'red', reasons: ['mint_authority'] });
+  it('red when mint authority is live on a thin market', () => {
+    expect(scoreRisk({ ...safe, mintAuthority: true, liquidityUsd: 50_000 })).toEqual({
+      level: 'red',
+      reasons: ['mint_authority', 'low_liquidity'],
+    });
+  });
+
+  it('only yellow when mint authority is live but the market is deep (stablecoins, LSTs)', () => {
+    expect(scoreRisk({ ...safe, mintAuthority: true })).toEqual({ level: 'yellow', reasons: ['mint_authority'] });
+  });
+
+  it('ignores issuer authorities on well-known issued tokens (USDC, SKR)', () => {
+    const usdc = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+    const skr = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3';
+    for (const address of [usdc, skr]) {
+      expect(scoreRisk({ ...safe, address, mintAuthority: true, freezeAuthority: true })).toEqual({ level: 'green', reasons: [] });
+    }
   });
 
   it('red when honeypot', () => {

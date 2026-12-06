@@ -20,19 +20,40 @@ export const YELLOW_TOP10_PCT = 50;
 export const NEW_POOL_DAYS = 7;
 export const LOW_GT_SCORE = 50;
 
+/**
+ * Issued tokens whose mint/freeze authority is held by the issuer by design (stablecoins, the Seeker token,
+ * liquid staking pools). For these a live authority is expected, not a rug signal.
+ */
+export const TRUSTED_ISSUED_MINTS = new Set([
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
+  'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3', // SKR (Seeker)
+  'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', // jitoSOL
+  'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', // mSOL
+  'jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v', // JupSOL
+  'bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1', // bSOL
+]);
+
 export function scoreRisk(input: TokenRiskInput | null): { level: RiskLevel; reasons: RiskReason[] } {
   if (!input) return { level: 'yellow', reasons: ['not_enough_data'] };
   const fields = [input.mintAuthority, input.freezeAuthority, input.top10Pct, input.liquidityUsd, input.poolAgeDays, input.gtScore];
   if (fields.filter((f) => f === null).length >= 3) return { level: 'yellow', reasons: ['not_enough_data'] };
 
+  const trusted = TRUSTED_ISSUED_MINTS.has(input.address);
+  const deepMarket = input.liquidityUsd !== null && input.liquidityUsd >= YELLOW_LIQUIDITY_USD;
+  const mintLive = input.mintAuthority === true && !trusted;
+
   const red: RiskReason[] = [];
-  if (input.mintAuthority === true) red.push('mint_authority');
+  // A live mint authority is a rug signal on a thin market; on a deep one it is usually an issuer or a pool.
+  if (mintLive && !deepMarket) red.push('mint_authority');
   if (input.isHoneypot === true) red.push('honeypot');
   if (input.liquidityUsd !== null && input.liquidityUsd < RED_LIQUIDITY_USD) red.push('very_low_liquidity');
   if (input.top10Pct !== null && input.top10Pct >= RED_TOP10_PCT) red.push('very_concentrated');
 
   const yellow: RiskReason[] = [];
-  if (input.freezeAuthority === true) yellow.push('freeze_authority');
+  if (mintLive && deepMarket) yellow.push('mint_authority');
+  if (input.freezeAuthority === true && !trusted) yellow.push('freeze_authority');
   if (input.top10Pct !== null && input.top10Pct >= YELLOW_TOP10_PCT && input.top10Pct < RED_TOP10_PCT) yellow.push('concentrated');
   if (input.liquidityUsd !== null && input.liquidityUsd >= RED_LIQUIDITY_USD && input.liquidityUsd < YELLOW_LIQUIDITY_USD)
     yellow.push('low_liquidity');
