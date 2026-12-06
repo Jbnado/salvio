@@ -46,7 +46,7 @@ app.get('/v1/faucet/address', (c) => c.json({ address: faucetAddress(c.env) }));
 
 app.post('/v1/faucet', async (c) => {
   const body = await c.req.json<{ address?: string }>().catch(() => ({}) as { address?: string });
-  const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env));
+  const r = await handleFaucet(c.env, body.address ?? '', realFaucetDeps(c.env), c.req.header('cf-connecting-ip'));
   return c.json(r.body, r.status);
 });
 

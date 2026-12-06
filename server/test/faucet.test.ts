@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import app from '../src/index';
-import { DAILY_GLOBAL_CAP, FAUCET_LAMPORTS, handleFaucet, type FaucetDeps } from '../src/faucet';
+import { DAILY_GLOBAL_CAP, FAUCET_LAMPORTS, handleFaucet, PER_IP_DAILY, type FaucetDeps } from '../src/faucet';
 import { BONK, makeEnv } from './helpers';
 
 const NOW = new Date('2026-12-06T12:00:00Z');
@@ -53,6 +53,24 @@ describe('handleFaucet', () => {
   it('returns faucet_empty when balance < FAUCET_LAMPORTS + 5000', async () => {
     const r = await handleFaucet(makeEnv(), BONK, deps({ getBalance: async () => FAUCET_LAMPORTS + 4999 }));
     expect(r).toEqual({ status: 503, body: { error: 'faucet_empty' } });
+  });
+
+  it('limits fresh addresses from the same IP to PER_IP_DAILY per day', async () => {
+    const env = makeEnv();
+    const addrs = ['11111111111111111111111111111112', 'So11111111111111111111111111111111111111112', BONK, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'];
+    expect(PER_IP_DAILY).toBe(3);
+    for (const a of addrs.slice(0, 3)) expect((await handleFaucet(env, a, deps(), '1.2.3.4')).status).toBe(200);
+    const d = deps();
+    const r = await handleFaucet(env, addrs[3], d, '1.2.3.4');
+    expect(r.status).toBe(429);
+    expect(r.body).toMatchObject({ error: 'faucet_rate_limited' });
+    expect(d.sendSol).not.toHaveBeenCalled();
+    expect((await handleFaucet(env, addrs[3], deps(), '5.6.7.8')).status).toBe(200);
+  });
+
+  it('returns 502 instead of crashing when the devnet RPC is down', async () => {
+    const r = await handleFaucet(makeEnv(), BONK, deps({ getBalance: async () => { throw new Error('rpc down'); } }));
+    expect(r).toEqual({ status: 502, body: { error: 'upstream_unavailable' } });
   });
 
   it('rejects invalid address', async () => {
