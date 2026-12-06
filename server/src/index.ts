@@ -6,6 +6,7 @@ import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
 import { handleSeeker, realSeekerDeps } from './seeker';
 import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
+import { buildQuiz, fetchHistory, fetchSignals, HISTORY_COINS } from './live';
 import { handleRpc } from './rpc';
 import type { Env } from './types';
 
@@ -52,6 +53,40 @@ app.get('/v1/tokens', async (c) => {
     return c.json(stale ? { tokens: body, stale: true } : { tokens: body });
   } catch (e) {
     const f = upstreamFailure(e, 'token_not_found');
+    return c.json(f.body, f.status);
+  }
+});
+
+app.get('/v1/signals/:address', async (c) => {
+  const address = c.req.param('address');
+  if (!BASE58_ADDRESS.test(address)) return c.json({ error: 'invalid_address' }, 400);
+  try {
+    const { body } = await cached(c.env.CACHE, `signals:${address}`, 600, () => fetchSignals(address, c.env.COINGECKO_API_KEY));
+    return c.json(body);
+  } catch (e) {
+    const f = upstreamFailure(e, 'token_not_found');
+    return c.json(f.body, f.status);
+  }
+});
+
+app.get('/v1/history/:coin', async (c) => {
+  const coin = c.req.param('coin');
+  if (!HISTORY_COINS.includes(coin)) return c.json({ error: 'unknown_coin' }, 400);
+  try {
+    const { body } = await cached(c.env.CACHE, `history:${coin}`, 21_600, () => fetchHistory(coin, c.env.COINGECKO_API_KEY));
+    return c.json(body);
+  } catch (e) {
+    const f = upstreamFailure(e, 'unknown_coin');
+    return c.json(f.body, f.status);
+  }
+});
+
+app.get('/v1/quiz', async (c) => {
+  try {
+    const { body } = await cached(c.env.CACHE, 'quiz:round', 600, () => buildQuiz(c.env.COINGECKO_API_KEY));
+    return c.json(body);
+  } catch (e) {
+    const f = upstreamFailure(e, 'upstream_unavailable');
     return c.json(f.body, f.status);
   }
 });
