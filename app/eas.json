@@ -22,7 +22,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "REPLACE_WITH_WORKER_URL"
+        "EXPO_PUBLIC_API_URL": "https://salvio.jbnado.dev"
       }
     },
     "production": {

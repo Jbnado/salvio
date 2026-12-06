@@ -27,16 +27,17 @@ No streaks, no learn-to-earn, no custody: your wallet app signs everything.
 
 ## How CoinGecko API is used
 
-Every call goes through our Cloudflare Worker (`server/`), so the API key never ships in the APK or this repo.
+Every call goes through our own server (`server/`, live at `https://salvio.jbnado.dev`), so the API key never ships in
+the APK or this repo.
 Every screen with CoinGecko data shows **"Data by CoinGecko API"**.
 
-| CoinGecko endpoint (Pro API, onchain) | Worker route | Where it shows up in the app |
+| CoinGecko endpoint (Pro API, onchain) | Server route | Where it shows up in the app |
 |---|---|---|
 | `/onchain/networks/solana/tokens/{address}/info` | `GET /v1/risk/:address` | Token scanner risk light (mint/freeze authority, top-10 holders, GT score, honeypot), risk on Send/Swap, spam detection |
 | `/onchain/networks/solana/tokens/{address}/pools` | `GET /v1/risk/:address` | Liquidity and pool age reasons in the risk light |
 | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` | Lesson price cards (SOL, BONK, JUP, USDC — the long tail), wallet balances in USD, watchlist, swap simulation price, daily notification, widget, ±10% alerts |
 
-The Worker caches responses in KV (risk 10 min, prices 60 s) and serves a stale copy for up to 24 h if CoinGecko is
+The server caches responses in a key-value store (risk 10 min, prices 60 s) and serves a stale copy for up to 24 h if CoinGecko is
 rate limited or down, so the app keeps working.
 
 ## How Solana is used
@@ -58,13 +59,14 @@ rate limited or down, so the app keeps working.
 ```
 app/      Expo SDK 58 (expo-router). Pure logic in app/src/lib (tested with jest-expo),
           screens in app/src/features, widget in app/src/widget, background task in app/src/background.
-server/   Cloudflare Worker (Hono): CoinGecko proxy, devnet faucet, Jupiter proxy, Seeker/SKR lookup. Tested with Vitest.
+server/   Hono API: CoinGecko proxy, devnet faucet, Jupiter proxy, Seeker/SKR lookup. Tested with Vitest.
+          Runs as a Cloudflare Worker (KV) or on Node + Postgres (Docker); production is the Node build on a VPS.
 docs/     Design spec, implementation plan, submission checklist.
 ```
 
 ## Setup
 
-### Server (Cloudflare Worker)
+### Server
 
 ```bash
 cd server
@@ -72,7 +74,16 @@ npm install
 cp .dev.vars.example .dev.vars   # COINGECKO_API_KEY, JUPITER_API_KEY, FAUCET_SECRET_KEY (devnet keypair JSON array)
 npm test
 npm run dev                      # local Worker on http://localhost:8787
-# deploy
+```
+
+**Node + Postgres (what production runs):** `docker build -t salvio-server server/`, then run it with `DATABASE_URL`,
+`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `FAUCET_SECRET_KEY` (optional `DEVNET_RPC_URL`, `MAINNET_RPC_URL`, `PORT`).
+The KV table is created on start. Put it behind an HTTPS reverse proxy that sets `X-Real-Ip` (used for the faucet's
+per-IP limit). `GET /health` is the health check.
+
+**Cloudflare Worker (alternative):**
+
+```bash
 npx wrangler kv namespace create CACHE    # put the ids in wrangler.toml
 npx wrangler kv namespace create FAUCET
 npx wrangler secret put COINGECKO_API_KEY
