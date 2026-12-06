@@ -227,5 +227,7 @@
   "swap.done": "Swap confirmed!",
   "seeker.skrBalance": "Your SKR balance: {amount} SKR",
   "tx.error.failed_onchain": "The network rejected the transaction (the network fee was still charged). Nothing else moved. Check the explorer and try again.",
-  "risk.unchecked": "Couldn't check this token's risk right now. Only continue if you know and trust it."
+  "risk.unchecked": "Couldn't check this token's risk right now. Only continue if you know and trust it.",
+  "tx.error.real.insufficient_funds": "Not enough SOL to cover this plus the network fee (and the small deposit a new token account needs). Lower the amount or add SOL.",
+  "tx.error.real.wrong_network": "Your wallet seems to be on another network. Switch it to Mainnet to use real money."
 }

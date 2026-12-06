@@ -17,7 +17,7 @@ import { t, useLocale } from '../../lib/i18n';
 import { resolveSwapOutput, riskGate } from '../../lib/gates';
 import { scoreRisk } from '../../lib/risk';
 import { confirmOrThrow, toRawAmount } from '../../lib/tx';
-import { classifyTxError } from '../../lib/txErrors';
+import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import type { SwapQuote } from '../../lib/types';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, radius } from '../../ui/theme';
@@ -102,7 +102,7 @@ export function SwapScreen() {
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     } catch (e) {
       const kind = classifyTxError(e);
-      setError(t(`tx.error.${kind}`));
+      setError(t(txErrorKey(kind, 'mainnet')));
       if (sig) setFailedSig(sig);
       if (kind === 'failed_onchain') setQuote(null); // usually the price moved past the slippage: force a fresh quote
       void qc.invalidateQueries({ queryKey: ['wallet'] });

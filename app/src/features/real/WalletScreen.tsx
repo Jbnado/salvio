@@ -14,7 +14,7 @@ import { RealMoneyBanner } from '../../components/RealMoneyBanner';
 import type { Holding } from '../../lib/balances';
 import { formatAmount, formatPct, formatUsd, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
-import { classifyTxError } from '../../lib/txErrors';
+import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { loadWatchlist } from '../../lib/watchlist';
 import { useProgress } from '../../state/ProgressProvider';
 import { Banner, Body, Button, Card, Row, Small, Title } from '../../ui/kit';
@@ -65,7 +65,7 @@ export function WalletScreen() {
             try {
               await connect();
             } catch (e) {
-              setConnectError(t(`tx.error.${classifyTxError(e)}`));
+              setConnectError(t(txErrorKey(classifyTxError(e), 'mainnet')));
             }
           }}
         />

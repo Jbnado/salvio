@@ -26,3 +26,10 @@ export function classifyTxError(e: unknown): TxErrorKind {
   if (/network request failed|fetch failed|timed? ?out/i.test(msg)) return 'network';
   return 'unknown';
 }
+
+const REAL_COPY = new Set<TxErrorKind>(['insufficient_funds', 'wrong_network']);
+
+/** i18n key for an error: the mainnet wallet gets its own copy where the lesson text would be wrong. */
+export function txErrorKey(kind: TxErrorKind, network: 'devnet' | 'mainnet'): string {
+  return network === 'mainnet' && REAL_COPY.has(kind) ? `tx.error.real.${kind}` : `tx.error.${kind}`;
+}

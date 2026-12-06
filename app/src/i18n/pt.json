@@ -227,5 +227,7 @@
   "swap.done": "Troca confirmada!",
   "seeker.skrBalance": "Seu saldo de SKR: {amount} SKR",
   "tx.error.failed_onchain": "A rede rejeitou a transação (a taxa de rede foi cobrada mesmo assim). Nada mais saiu da carteira. Veja no explorer e tente de novo.",
-  "risk.unchecked": "Não deu para checar o risco deste token agora. Só continue se você conhece e confia nele."
+  "risk.unchecked": "Não deu para checar o risco deste token agora. Só continue se você conhece e confia nele.",
+  "tx.error.real.insufficient_funds": "SOL insuficiente para cobrir isto mais a taxa de rede (e o pequeno depósito de uma conta de token nova). Diminua o valor ou adicione SOL.",
+  "tx.error.real.wrong_network": "Sua carteira parece estar em outra rede. Mude para Mainnet para usar dinheiro real."
 }

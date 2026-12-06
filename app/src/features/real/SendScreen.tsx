@@ -17,7 +17,7 @@ import { t, useLocale } from '../../lib/i18n';
 import { riskGate } from '../../lib/gates';
 import { scoreRisk } from '../../lib/risk';
 import { buildSplTransferTx, buildTransferTx, confirmOrThrow, toRawAmount } from '../../lib/tx';
-import { classifyTxError } from '../../lib/txErrors';
+import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, radius, space } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
@@ -94,7 +94,7 @@ export function SendScreen() {
       setSignature(sig);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     } catch (e) {
-      setError(t(`tx.error.${classifyTxError(e)}`));
+      setError(t(txErrorKey(classifyTxError(e), 'mainnet')));
       // Once the wallet returned a signature the transaction may still land: show it instead of inviting a second send.
       if (sig) setFailedSig(sig);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
