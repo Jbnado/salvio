@@ -19,7 +19,10 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.salvio.app"
+      "package": "com.salvio.app",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -90,8 +93,15 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": {},
-      "eas": {}
-    }
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1f0f2d74-c032-4b40-bbed-18ce0ddaae77"
+      }
+    },
+    "owner": "jbnado"
   }
 }
