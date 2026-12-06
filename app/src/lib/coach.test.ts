@@ -55,6 +55,13 @@ describe('coachForSwap', () => {
   it('rent_deposit when output token not held', () => {
     expect(coachForSwap({ quote: quote(50, 0.1), solBalance: 1, outputMintHeld: false })).toEqual(['rent_deposit']);
   });
+  it('insufficient_fee when swapping the whole balance (no room for fees and the temporary wSOL account)', () => {
+    const all: SwapQuote = { ...quote(50, 0.1), inAmount: '100000000' }; // 0.1 SOL
+    expect(coachForSwap({ quote: all, solBalance: 0.1, outputMintHeld: true })).toContain('insufficient_fee');
+    expect(coachForSwap({ quote: all, solBalance: 0.11, outputMintHeld: true })).not.toContain('insufficient_fee');
+    // a new output token account needs its own deposit
+    expect(coachForSwap({ quote: all, solBalance: 0.103, outputMintHeld: false })).toContain('insufficient_fee');
+  });
   it('insufficient_fee with no SOL', () => {
     expect(coachForSwap({ quote: quote(50, 0.1), solBalance: 0, outputMintHeld: true })).toContain('insufficient_fee');
   });
