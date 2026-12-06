@@ -86,7 +86,7 @@
       ]
     ],
     "experiments": {
-      "reactCompiler": true,
+      "reactCompiler": false,
       "typedRoutes": true
     },
     "extra": {
