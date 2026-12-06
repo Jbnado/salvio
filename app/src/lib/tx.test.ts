@@ -29,11 +29,11 @@ describe('buildTransferTx', () => {
 
 describe('buildMemoTx', () => {
   it('writes the memo text with the memo program', async () => {
-    const { transaction } = await buildMemoTx(connection, from, 'lumo:swap-sim:SOL->USDC:0.01');
+    const { transaction } = await buildMemoTx(connection, from, 'salvio:swap-sim:SOL->USDC:0.01');
     const msg = transaction.message;
     const ix = msg.compiledInstructions[0];
     expect(msg.staticAccountKeys[ix.programIdIndex].equals(new PublicKey(MEMO_PROGRAM_ID))).toBe(true);
-    expect(Buffer.from(ix.data).toString('utf8')).toBe('lumo:swap-sim:SOL->USDC:0.01');
+    expect(Buffer.from(ix.data).toString('utf8')).toBe('salvio:swap-sim:SOL->USDC:0.01');
   });
 });
 
@@ -42,8 +42,8 @@ describe('swap simulation', () => {
     expect(simulateSwap(0.01, 135, 50)).toEqual({ outUsdc: 1.35, minOutUsdc: 1.34325 });
   });
   it('builds memo texts', () => {
-    expect(swapSimMemo(0.01, 1.35)).toBe('lumo:swap-sim:SOL->USDC:0.01:1.35');
-    expect(stableSimMemo(0.01, 1.35)).toBe('lumo:stable-sim:0.01:1.35');
+    expect(swapSimMemo(0.01, 1.35)).toBe('salvio:swap-sim:SOL->USDC:0.01:1.35');
+    expect(stableSimMemo(0.01, 1.35)).toBe('salvio:stable-sim:0.01:1.35');
   });
 });
 

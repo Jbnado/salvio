@@ -6,11 +6,11 @@ import { DEVNET, MAINNET } from './networks';
 export { DEVNET, MAINNET, explorerTx } from './networks';
 
 /** MWA identity shown in the wallet's approval sheet. */
-export const IDENTITY = { name: 'Lumo', uri: 'https://github.com/Jbnado/lumo' };
+export const IDENTITY = { name: 'Salvio', uri: 'https://github.com/Jbnado/salvio' };
 
 // Separate authorization caches: a devnet authorization must never be reused for mainnet signing.
-const devnetCache = authCache('lumo:mwa:devnet');
-const mainnetCache = authCache('lumo:mwa:mainnet');
+const devnetCache = authCache('salvio:mwa:devnet');
+const mainnetCache = authCache('salvio:mwa:mainnet');
 
 /** Wraps the Learn tab: every lesson action runs on devnet with practice SOL. */
 export function DevnetWallet({ children }: PropsWithChildren) {

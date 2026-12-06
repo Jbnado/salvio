@@ -13,11 +13,11 @@ export function PortfolioWidget({ summary }: { summary: PortfolioSummary | null 
   return (
     <FlexWidget
       clickAction="OPEN_URI"
-      clickActionData={{ uri: 'lumo://wallet' }}
+      clickActionData={{ uri: 'salvio://wallet' }}
       style={{ height: 'match_parent', width: 'match_parent', backgroundColor: C.bg, borderRadius: 20, padding: 12, flexDirection: 'column', justifyContent: 'space-between' }}
     >
       <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-        <TextWidget text={summary?.source === 'wallet' ? 'Lumo' : t('watchlist.title')} style={{ fontSize: 14, color: C.muted, fontWeight: '700' }} />
+        <TextWidget text={summary?.source === 'wallet' ? 'Salvio' : t('watchlist.title')} style={{ fontSize: 14, color: C.muted, fontWeight: '700' }} />
         {summary?.totalUsd != null && (
           <TextWidget
             text={`${formatUsd(summary.totalUsd)}  ${formatPct(summary.change24hPct)}`}
@@ -38,7 +38,7 @@ export function PortfolioWidget({ summary }: { summary: PortfolioSummary | null 
         <TextWidget text={t('attribution.coingecko')} style={{ fontSize: 10, color: C.muted }} />
         <FlexWidget
           clickAction="OPEN_URI"
-          clickActionData={{ uri: 'lumo://scan' }}
+          clickActionData={{ uri: 'salvio://scan' }}
           style={{ backgroundColor: C.primary, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}
         >
           <TextWidget text={t('widget.scan')} style={{ fontSize: 13, color: '#FFFFFF', fontWeight: '700' }} />

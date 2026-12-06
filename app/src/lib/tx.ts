@@ -64,8 +64,8 @@ export function simulateSwap(amountSol: number, solPriceUsd: number, slippageBps
   return { outUsdc: round(out, 6), minOutUsdc: round(out * (1 - slippageBps / 10_000), 6) };
 }
 
-export const swapSimMemo = (amountSol: number, outUsdc: number) => `lumo:swap-sim:SOL->USDC:${amountSol}:${round(outUsdc, 2)}`;
-export const stableSimMemo = (amountSol: number, outUsdc: number) => `lumo:stable-sim:${amountSol}:${round(outUsdc, 2)}`;
+export const swapSimMemo = (amountSol: number, outUsdc: number) => `salvio:swap-sim:SOL->USDC:${amountSol}:${round(outUsdc, 2)}`;
+export const stableSimMemo = (amountSol: number, outUsdc: number) => `salvio:stable-sim:${amountSol}:${round(outUsdc, 2)}`;
 
 /** "1.5" / "1,5" → base units as bigint. null for junk, zero, or more decimals than the mint supports. */
 export function toRawAmount(ui: string, decimals: number): bigint | null {

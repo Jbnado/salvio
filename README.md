@@ -1,11 +1,11 @@
-# Lumo — learn crypto by doing, then use it safely
+# Salvio — learn crypto by doing, then use it safely
 
 > Got a Seeker (or want to get into crypto) and don't know what to do next? **Start here.**
 
-Lumo is a native Android app (Expo / React Native, built from the official Solana Mobile template) that:
+Salvio is a native Android app (Expo / React Native, built from the official Solana Mobile template) that:
 
 1. **Teaches by doing.** Short Duolingo-style lessons run on the app's real screens with **real Devnet transactions**
-   through Mobile Wallet Adapter: connect a wallet, receive practice SOL from Lumo's faucet, check a token's risk,
+   through Mobile Wallet Adapter: connect a wallet, receive practice SOL from Salvio's faucet, check a token's risk,
    send SOL by scanning a QR code, and simulate a swap/stablecoin conversion priced with real market data.
 2. **Becomes your simple real wallet.** After the 7 lessons (or "I already know this, skip"), the Wallet tab works on
    **mainnet** and **explains and protects you at the moment of risk**: rent deposits, missing SOL for fees, high
@@ -45,7 +45,7 @@ rate limited or down, so the app keeps working.
   **Learn = Devnet**, **Wallet = Mainnet** — so a practice authorization is never reused for real money.
 - **Devnet lessons:** SOL transfers (`SystemProgram.transfer`) and **Memo Program** transactions
   (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) for the simulated swap/stablecoin lessons, all confirmed on-chain with
-  an explorer link. Practice SOL comes from Lumo's own rate-limited faucet (0.05 SOL / address / 24 h, 200 / day).
+  an explorer link. Practice SOL comes from Salvio's own rate-limited faucet (0.05 SOL / address / 24 h, 200 / day).
 - **Mainnet wallet:** balances (SPL Token + Token-2022), SPL transfers with idempotent ATA creation (the rent deposit the
   app explains), swaps through **Jupiter** (quote + transaction built server-side, signed by the user's wallet).
 - **Address-poisoning protection:** the last 20 transactions are parsed to learn who you pay; a destination or an incoming
@@ -97,7 +97,7 @@ npx eas build -p android --profile preview       # installable APK
 **Wallet on Devnet for the lessons:** in Phantom go to Settings → Developer Settings → Testnet Mode → Solana Devnet;
 in Solflare, Settings → General → Network → Devnet. The Wallet tab uses Mainnet.
 
-Deep link for testing the scanner: `adb shell am start -d "lumo://scan?address=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"`.
+Deep link for testing the scanner: `adb shell am start -d "salvio://scan?address=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"`.
 
 ## Status
 

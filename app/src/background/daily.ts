@@ -48,7 +48,7 @@ export async function runDaily(deps: DailyDeps): Promise<void> {
         titleKey: m.titleKey,
         bodyKey: summary.source === 'wallet' ? 'daily.wallet.body' : 'daily.watchlist.body',
         vars: m.bodyVars,
-        url: 'lumo://wallet',
+        url: 'salvio://wallet',
       });
       await deps.setItem(DAILY_KEY, today);
     }
@@ -60,7 +60,7 @@ export async function runDaily(deps: DailyDeps): Promise<void> {
         titleKey: 'alert.bigMove.title',
         bodyKey: 'alert.bigMove.body',
         vars: { symbol: tk.symbol, change: formatPct(tk.change24hPct) },
-        url: `lumo://scan?address=${mint}`,
+        url: `salvio://scan?address=${mint}`,
       });
       alerted[mint] = today;
     }

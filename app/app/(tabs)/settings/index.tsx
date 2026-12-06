@@ -37,7 +37,7 @@ export default function SettingsScreen() {
       <Card>
         <Body style={{ fontWeight: '700' }}>{t('settings.about')}</Body>
         <Body muted>{t('settings.aboutBody')}</Body>
-        <Button kind="ghost" label={t('settings.source')} onPress={() => Linking.openURL('https://github.com/Jbnado/lumo')} />
+        <Button kind="ghost" label={t('settings.source')} onPress={() => Linking.openURL('https://github.com/Jbnado/salvio')} />
         <Small>{t('settings.disclaimer')}</Small>
         <CoinGeckoAttribution />
       </Card>

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScannerScreen } from '@/src/features/scanner/ScannerScreen';
 
-/** Deep link target: lumo://scan?address=<mint>. Works without a connected wallet. */
+/** Deep link target: salvio://scan?address=<mint>. Works without a connected wallet. */
 export default function ScanRoute() {
   const { address } = useLocalSearchParams<{ address?: string }>();
   return (

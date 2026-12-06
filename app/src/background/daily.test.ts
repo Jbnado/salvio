@@ -43,8 +43,8 @@ describe('runDaily', () => {
     await runDaily(d);
     expect(d.widgets).toHaveLength(1);
     expect(d.sent).toEqual([
-      { titleKey: 'daily.watchlist', bodyKey: 'daily.watchlist.body', vars: { top: 'BONK -15.0%' }, url: 'lumo://wallet' },
-      { titleKey: 'alert.bigMove.title', bodyKey: 'alert.bigMove.body', vars: { symbol: 'BONK', change: '-15.0%' }, url: 'lumo://scan?address=b' },
+      { titleKey: 'daily.watchlist', bodyKey: 'daily.watchlist.body', vars: { top: 'BONK -15.0%' }, url: 'salvio://wallet' },
+      { titleKey: 'alert.bigMove.title', bodyKey: 'alert.bigMove.body', vars: { symbol: 'BONK', change: '-15.0%' }, url: 'salvio://scan?address=b' },
     ]);
     await runDaily(d);
     expect(d.sent).toHaveLength(2); // nothing new the same day

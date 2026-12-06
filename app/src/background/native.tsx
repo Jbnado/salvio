@@ -12,7 +12,7 @@ import { MAINNET } from '../wallet/networks';
 import { PortfolioWidget, WIDGET_NAME } from '../widget/PortfolioWidget';
 import { type DailyDeps, runDaily, SUMMARY_KEY } from './daily';
 
-export const DAILY_TASK = 'lumo-daily';
+export const DAILY_TASK = 'salvio-daily';
 export const CHANNEL_ID = 'daily';
 
 export function realDailyDeps(): DailyDeps {
