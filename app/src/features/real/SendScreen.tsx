@@ -187,7 +187,7 @@ export function SendScreen() {
           onCancel={() => setScanning(false)}
           onAddress={(addr, amt) => {
             setTarget(addr);
-            if (amt) setAmount(String(amt));
+            if (amt) setAmount(amt);
             setScanning(false);
           }}
         />

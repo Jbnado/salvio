@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { parseScannedAddress } from '../../lib/address';
 import { t } from '../../lib/i18n';
 
-type Props = { onAddress(addr: string, amount?: number): void; onCancel?(): void };
+type Props = { onAddress(addr: string, amount?: string): void; onCancel?(): void };
 
 /** Full-area QR reader. Reused by the scanner, the send lesson and real-mode send. */
 export function QrScanner({ onAddress, onCancel }: Props) {

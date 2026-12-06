@@ -25,7 +25,8 @@ export function isValidSolanaAddress(s: string): boolean {
   return BASE58.test(s) && base58ByteLength(s) === 32;
 }
 
-export function parseScannedAddress(raw: string): { address: string; amount?: number } | null {
+/** amount stays a string exactly as encoded, so it can go straight into the amount field (Number would print 1e-7). */
+export function parseScannedAddress(raw: string): { address: string; amount?: string } | null {
   const s = raw.trim();
   if (isValidSolanaAddress(s)) return { address: s };
   const m = /^solana:([^?]+)(?:\?(.*))?$/i.exec(s);
@@ -34,6 +35,6 @@ export function parseScannedAddress(raw: string): { address: string; amount?: nu
   // A Solana Pay token request: the amount is in that token, not SOL. Keep only the address.
   if (params.has('spl-token')) return { address: m[1] };
   const amountStr = params.get('amount');
-  const amount = amountStr !== null && /^\d+(\.\d+)?$/.test(amountStr) ? Number(amountStr) : undefined;
-  return amount !== undefined && amount > 0 ? { address: m[1], amount } : { address: m[1] };
+  const valid = amountStr !== null && /^\d+(\.\d+)?$/.test(amountStr) && Number(amountStr) > 0;
+  return valid ? { address: m[1], amount: amountStr } : { address: m[1] };
 }
