@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RiskLight } from '../../components/RiskLight';
 import { isValidSolanaAddress } from '../../lib/address';
 import { getRisk } from '../../lib/api';
-import { t } from '../../lib/i18n';
+import { t, useLocale } from '../../lib/i18n';
 import { scoreRisk } from '../../lib/risk';
 import type { TokenRiskInput } from '../../lib/types';
 import { QrScanner } from './QrScanner';
@@ -20,8 +20,11 @@ export function ScannerScreen({ initialAddress }: { initialAddress?: string }) {
   const [input, setInput] = useState(initialAddress ?? '');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [cameraOpen, setCameraOpen] = useState(false);
+  const latest = useRef(0);
+  useLocale();
 
   async function scan(raw: string) {
+    const id = ++latest.current; // a slow earlier lookup must not overwrite a newer one
     const address = raw.trim();
     if (!isValidSolanaAddress(address)) {
       setState({ kind: 'invalid' });
@@ -29,9 +32,10 @@ export function ScannerScreen({ initialAddress }: { initialAddress?: string }) {
     }
     setState({ kind: 'loading' });
     try {
-      setState({ kind: 'result', token: await getRisk(address), address });
+      const token = await getRisk(address);
+      if (id === latest.current) setState({ kind: 'result', token, address });
     } catch {
-      setState({ kind: 'error' });
+      if (id === latest.current) setState({ kind: 'error' });
     }
   }
 

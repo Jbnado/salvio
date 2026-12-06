@@ -86,10 +86,20 @@ describe('POST /v1/swap/tx', () => {
       makeEnv(),
     );
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ txBase64: 'AQID' });
+    expect(await res.json()).toEqual({ txBase64: 'AQID', lastValidBlockHeight: 1 });
     const [url, init] = spy.mock.calls[0];
     expect(String(url)).toBe(`${JUP}/swap`);
     expect(JSON.parse(String(init?.body))).toEqual({ quoteResponse: quoteFixture, taker: USER });
+  });
+
+  it('returns 502 when Jupiter answers without a transaction', async () => {
+    spyFetch(() => Response.json({ error: 'something' }));
+    const res = await app.request(
+      '/v1/swap/tx',
+      { method: 'POST', body: JSON.stringify({ quote: quoteFixture, userPublicKey: USER }), headers: { 'content-type': 'application/json' } },
+      makeEnv(),
+    );
+    expect(res.status).toBe(502);
   });
 
   it('rejects invalid userPublicKey', async () => {

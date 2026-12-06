@@ -94,10 +94,11 @@ export function SwapScreen() {
     setFailedSig(null);
     let sig: string | undefined;
     try {
-      const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(await getSwapTx(quote.raw, owner.toBase58()), 'base64')));
-      const [slot, latest] = await Promise.all([connection.getSlot(), connection.getLatestBlockhash()]);
+      const built = await getSwapTx(quote.raw, owner.toBase58());
+      const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(built.txBase64, 'base64')));
+      const slot = await connection.getSlot();
       sig = await signAndSendTransaction(tx, slot);
-      await confirmOrThrow(connection, { signature: sig, blockhash: tx.message.recentBlockhash, lastValidBlockHeight: latest.lastValidBlockHeight });
+      await confirmOrThrow(connection, { signature: sig, blockhash: tx.message.recentBlockhash, lastValidBlockHeight: built.lastValidBlockHeight });
       setSignature(sig);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     } catch (e) {

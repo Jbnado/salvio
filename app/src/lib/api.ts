@@ -77,11 +77,10 @@ export async function getSwapQuote(p: { inputMint: string; outputMint: string; a
   return call<SwapQuote>(`/v1/swap/quote?${qs}`);
 }
 
-export async function getSwapTx(quoteRaw: unknown, userPublicKey: string): Promise<string> {
-  const { txBase64 } = await call<{ txBase64: string }>('/v1/swap/tx', {
+export async function getSwapTx(quoteRaw: unknown, userPublicKey: string): Promise<{ txBase64: string; lastValidBlockHeight: number }> {
+  return call<{ txBase64: string; lastValidBlockHeight: number }>('/v1/swap/tx', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ quote: quoteRaw, userPublicKey }),
   });
-  return txBase64;
 }

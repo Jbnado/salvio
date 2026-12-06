@@ -1,4 +1,4 @@
-import { getRisk, getSeeker, getTokens, requestFaucet } from './api';
+import { getRisk, getSeeker, getSwapTx, getTokens, requestFaucet } from './api';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 
@@ -63,5 +63,12 @@ describe('api client', () => {
   it('requestFaucet maps network failure to error', async () => {
     jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
     expect(await requestFaucet(BONK)).toEqual({ ok: false, reason: 'error' });
+  });
+});
+
+describe('getSwapTx', () => {
+  it('returns the transaction and the block height Jupiter built it for', async () => {
+    mockFetch(200, { txBase64: 'AQID', lastValidBlockHeight: 123 });
+    expect(await getSwapTx({}, BONK)).toEqual({ txBase64: 'AQID', lastValidBlockHeight: 123 });
   });
 });

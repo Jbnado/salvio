@@ -28,7 +28,7 @@ export async function fetchQuote(
   };
 }
 
-export async function buildSwapTx(quote: unknown, taker: string, apiKey: string): Promise<string> {
+export async function buildSwapTx(quote: unknown, taker: string, apiKey: string): Promise<{ txBase64: string; lastValidBlockHeight: number }> {
   const res = await fetch(`${JUP}/swap`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': apiKey },
@@ -36,5 +36,6 @@ export async function buildSwapTx(quote: unknown, taker: string, apiKey: string)
   });
   if (!res.ok) throw new JupiterError(res.status);
   const json: any = await res.json();
-  return String(json.swapTransaction);
+  if (typeof json.swapTransaction !== 'string' || !json.swapTransaction) throw new JupiterError(502);
+  return { txBase64: json.swapTransaction, lastValidBlockHeight: Number(json.lastValidBlockHeight) };
 }

@@ -76,7 +76,7 @@ app.post('/v1/swap/tx', async (c) => {
   const body = await c.req.json<{ quote?: unknown; userPublicKey?: string }>().catch(() => ({}) as { quote?: unknown; userPublicKey?: string });
   if (!body.quote || !BASE58_ADDRESS.test(body.userPublicKey ?? '')) return c.json({ error: 'invalid_params' }, 400);
   try {
-    return c.json({ txBase64: await buildSwapTx(body.quote, body.userPublicKey!, c.env.JUPITER_API_KEY) });
+    return c.json(await buildSwapTx(body.quote, body.userPublicKey!, c.env.JUPITER_API_KEY));
   } catch (e) {
     const f = jupiterFailure(e);
     return c.json(f.body, f.status);
