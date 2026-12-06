@@ -6,6 +6,7 @@ import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
 import { handleSeeker, realSeekerDeps } from './seeker';
 import { buildSwapTx, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
+import { handleRpc } from './rpc';
 import type { Env } from './types';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -17,6 +18,12 @@ export function clientIp(header: (name: string) => string | undefined): string |
 }
 
 app.get('/health', (c) => c.json({ ok: true }));
+
+app.post('/v1/rpc', async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const r = await handleRpc(c.env, body, clientIp((h) => c.req.header(h)), { fetch: (u, i) => fetch(u, i), now: () => new Date() });
+  return c.json(r.body as object, r.status);
+});
 
 function upstreamFailure(e: unknown, notFoundError: string) {
   if (e instanceof UpstreamError && e.status === 404) return { status: 404 as const, body: { error: notFoundError } };

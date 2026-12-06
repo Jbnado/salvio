@@ -75,16 +75,32 @@ describe('buildSplTransferTx', () => {
 });
 
 describe('confirmOrThrow', () => {
-  const strategy = { signature: 'SIG', blockhash: 'B', lastValidBlockHeight: 1 };
-  it('resolves when the transaction landed without error', async () => {
-    const conn = { confirmTransaction: jest.fn(async () => ({ value: { err: null } })) } as never;
-    await expect(confirmOrThrow(conn, strategy)).resolves.toBeUndefined();
+  const strategy = { signature: 'SIG', blockhash: 'B', lastValidBlockHeight: 100 };
+  const fast = { pollMs: 1 };
+  const conn = (statuses: unknown[], height = 50) => {
+    let i = 0;
+    return {
+      getSignatureStatuses: jest.fn(async () => ({ value: [statuses[Math.min(i++, statuses.length - 1)]] })),
+      getBlockHeight: jest.fn(async () => height),
+    } as never;
+  };
+
+  it('polls over HTTP until the transaction is confirmed (no WebSocket)', async () => {
+    const c = conn([null, { confirmationStatus: 'processed', err: null }, { confirmationStatus: 'confirmed', err: null }]);
+    await expect(confirmOrThrow(c, strategy, fast)).resolves.toBeUndefined();
+    expect((c as any).getSignatureStatuses).toHaveBeenCalledTimes(3);
   });
+
   it('throws OnchainFailure carrying the signature when the transaction failed on-chain', async () => {
-    const conn = { confirmTransaction: jest.fn(async () => ({ value: { err: { InstructionError: [2, { Custom: 6001 }] } } })) } as never;
-    const err = await confirmOrThrow(conn, strategy).catch((e) => e);
+    const err = await confirmOrThrow(conn([{ confirmationStatus: 'confirmed', err: { InstructionError: [2, { Custom: 6001 }] } }]), strategy, fast).catch(
+      (e) => e,
+    );
     expect(err).toBeInstanceOf(OnchainFailure);
     expect(err.signature).toBe('SIG');
     expect(classifyTxError(err)).toBe('failed_onchain');
+  });
+
+  it('gives up once the blockhash has expired', async () => {
+    await expect(confirmOrThrow(conn([null], 101), strategy, fast)).rejects.toThrow(/expired/);
   });
 });

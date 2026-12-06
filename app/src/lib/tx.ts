@@ -17,13 +17,29 @@ import { OnchainFailure } from './txErrors';
 
 export { OnchainFailure };
 
-/** confirmTransaction resolves even when the transaction failed; this turns that into an error that keeps the signature. */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Wait for a sent transaction by polling getSignatureStatuses over HTTP. No WebSocket: works through the server's
+ * RPC proxy and survives Android pausing sockets. Throws OnchainFailure (with the signature) if it failed on-chain,
+ * and an "expired" error once the blockhash can no longer land.
+ */
 export async function confirmOrThrow(
-  connection: Connection,
+  connection: Pick<Connection, 'getSignatureStatuses' | 'getBlockHeight'>,
   strategy: { signature: string; blockhash: string; lastValidBlockHeight: number },
+  opts: { pollMs?: number; maxMs?: number } = {},
 ): Promise<void> {
-  const r = await connection.confirmTransaction(strategy, 'confirmed');
-  if (r.value.err) throw new OnchainFailure(strategy.signature, r.value.err);
+  const pollMs = opts.pollMs ?? 1000;
+  const deadline = Date.now() + (opts.maxMs ?? 120_000);
+  for (let i = 0; ; i++) {
+    const status = (await connection.getSignatureStatuses([strategy.signature])).value[0];
+    if (status?.err) throw new OnchainFailure(strategy.signature, status.err);
+    if (status && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')) return;
+    if (!status && i % 5 === 0 && (await connection.getBlockHeight('confirmed')) > strategy.lastValidBlockHeight)
+      throw new Error('transaction expired before it was confirmed');
+    if (Date.now() > deadline) throw new Error('transaction not confirmed in time (timed out)');
+    await sleep(pollMs);
+  }
 }
 
 export const MEMO_PROGRAM_ID = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';

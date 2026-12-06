@@ -19,7 +19,8 @@ function wallet(over: Partial<LessonWallet> = {}, balances: number[] = [0]): Les
         context: { slot: 1 },
         value: { blockhash: '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin', lastValidBlockHeight: 10 },
       })),
-      confirmTransaction: jest.fn(async () => ({ value: { err: null } })),
+      getSignatureStatuses: jest.fn(async () => ({ value: [{ confirmationStatus: 'confirmed', err: null }] })),
+      getBlockHeight: jest.fn(async () => 1),
       getBalance: jest.fn(async () => balances[Math.min(i++, balances.length - 1)]),
     } as never,
     ...over,
@@ -60,12 +61,12 @@ describe('runAction', () => {
     const w = wallet({}, [LAMPORTS_PER_SOL]);
     expect(await runAction('send_sol', { wallet: w, target })).toEqual({ signature: 'sig-wallet' });
     expect(w.signAndSendTransaction).toHaveBeenCalledTimes(1);
-    expect((w.connection as any).confirmTransaction).toHaveBeenCalled();
+    expect((w.connection as any).getSignatureStatuses).toHaveBeenCalled();
   });
 
   it('send_sol fails as failed_onchain when the network rejects the transaction', async () => {
     const w = wallet({}, [LAMPORTS_PER_SOL]);
-    (w.connection as any).confirmTransaction = jest.fn(async () => ({ value: { err: { InstructionError: [0, 'Custom'] } } }));
+    (w.connection as any).getSignatureStatuses = jest.fn(async () => ({ value: [{ confirmationStatus: 'confirmed', err: { InstructionError: [0, 'Custom'] } }] }));
     await expect(runAction('send_sol', { wallet: w, target })).rejects.toMatchObject({ kind: 'failed_onchain' });
   });
 
