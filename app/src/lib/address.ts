@@ -30,7 +30,10 @@ export function parseScannedAddress(raw: string): { address: string; amount?: nu
   if (isValidSolanaAddress(s)) return { address: s };
   const m = /^solana:([^?]+)(?:\?(.*))?$/i.exec(s);
   if (!m || !isValidSolanaAddress(m[1])) return null;
-  const amountStr = new URLSearchParams(m[2] ?? '').get('amount');
+  const params = new URLSearchParams(m[2] ?? '');
+  // A Solana Pay token request: the amount is in that token, not SOL. Keep only the address.
+  if (params.has('spl-token')) return { address: m[1] };
+  const amountStr = params.get('amount');
   const amount = amountStr !== null && /^\d+(\.\d+)?$/.test(amountStr) ? Number(amountStr) : undefined;
   return amount !== undefined && amount > 0 ? { address: m[1], amount } : { address: m[1] };
 }

@@ -22,6 +22,9 @@ describe('parseScannedAddress', () => {
   it('parses solana: pay URI with amount', () => {
     expect(parseScannedAddress(`solana:${BONK}?amount=0.5`)).toEqual({ address: BONK, amount: 0.5 });
   });
+  it('drops the amount of a token payment (spl-token) so it is never pre-filled as SOL', () => {
+    expect(parseScannedAddress(`solana:${BONK}?amount=10&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`)).toEqual({ address: BONK });
+  });
   it('ignores an invalid amount', () => {
     expect(parseScannedAddress(`solana:${BONK}?amount=abc`)).toEqual({ address: BONK });
   });
