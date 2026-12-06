@@ -47,6 +47,9 @@ rate limited or down, so the app keeps working.
 - **Devnet lessons:** SOL transfers (`SystemProgram.transfer`) and **Memo Program** transactions
   (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) for the simulated swap/stablecoin lessons, all confirmed on-chain with
   an explorer link. Practice SOL comes from Salvio's own rate-limited faucet (0.05 SOL / address / 24 h, 200 / day).
+- **Mainnet RPC through our server:** the app's mainnet `Connection` points at `/v1/rpc`, an allowlisted, per-IP
+  rate-limited proxy, so the RPC provider key stays server-side. Transactions are confirmed by polling
+  `getSignatureStatuses` (no WebSocket) and are always submitted by the wallet, never by the proxy.
 - **Mainnet wallet:** balances (SPL Token + Token-2022), SPL transfers with idempotent ATA creation (the rent deposit the
   app explains), swaps through **Jupiter** (quote + transaction built server-side, signed by the user's wallet).
 - **Address-poisoning protection:** the last 20 transactions are parsed to learn who you pay; a destination or an incoming
@@ -77,7 +80,8 @@ npm run dev                      # local Worker on http://localhost:8787
 ```
 
 **Node + Postgres (what production runs):** `docker build -t salvio-server server/`, then run it with `DATABASE_URL`,
-`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `FAUCET_SECRET_KEY` (optional `DEVNET_RPC_URL`, `MAINNET_RPC_URL`, `PORT`).
+`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `FAUCET_SECRET_KEY`, `MAINNET_RPC_URL` (a keyed provider such as Helius; the
+public RPC works but rate-limits), optional `DEVNET_RPC_URL`, `PORT`.
 The KV table is created on start. Put it behind an HTTPS reverse proxy that sets `X-Real-Ip` (used for the faucet's
 per-IP limit). `GET /health` is the health check.
 
