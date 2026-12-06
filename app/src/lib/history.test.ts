@@ -28,6 +28,18 @@ describe('counterparties', () => {
   it('includes SPL destination owners when known', () => {
     expect(counterparties([splTransfer(ME, C), splTransfer(ME)], ME)).toEqual([C]);
   });
+  it('resolves the SPL destination owner from postTokenBalances (jsonParsed has no destinationOwner)', () => {
+    const tx: ParsedTxLike = {
+      transaction: {
+        message: {
+          accountKeys: [{ pubkey: ME }, { pubkey: 'ataX' }],
+          instructions: [{ program: 'spl-token', parsed: { type: 'transferChecked', info: { authority: ME, destination: 'ataX' } } }],
+        },
+      },
+      meta: { postTokenBalances: [{ accountIndex: 1, owner: C }] },
+    };
+    expect(counterparties([tx], ME)).toEqual([C]);
+  });
   it('survives null / unparsed transactions', () => {
     expect(counterparties([null, { transaction: { message: { instructions: [{ programId: 'x' }] } } }], ME)).toEqual([]);
   });
