@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RiskLight } from '../../components/RiskLight';
 import { isValidSolanaAddress } from '../../lib/address';
@@ -53,11 +53,6 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      {onClose && (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onClose} hitSlop={12} style={styles.close}>
-          <MaterialIcons name="close" size={28} color={colors.text} />
-        </Pressable>
-      )}
       <Title>{t('scanner.title')}</Title>
       <Body muted>{t('scanner.subtitle')}</Body>
       <Card>
@@ -99,9 +94,7 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
           <CoinGeckoAttribution />
         </View>
       )}
-      {onClose && state.kind !== 'idle' && state.kind !== 'loading' && (
-        <Button label={t('common.back')} onPress={onClose} />
-      )}
+      {onClose && <Button kind={state.kind === 'result' ? 'primary' : 'ghost'} label={t('common.back')} onPress={onClose} />}
 
       <Modal visible={cameraOpen} animationType="slide" onRequestClose={() => setCameraOpen(false)}>
         <QrScanner
@@ -141,7 +134,6 @@ function LiveSignals({ address }: { address: string }) {
 }
 
 const styles = StyleSheet.create({
-  close: { alignSelf: 'flex-start' },
   signalsTitle: { fontWeight: '700' },
   signalRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   signalText: { flex: 1, fontSize: 15, lineHeight: 21 },
