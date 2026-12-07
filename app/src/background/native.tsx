@@ -5,7 +5,8 @@ import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import { getTokensChunked, fetchHoldings } from '../features/real/walletData';
-import { loadLocale, t } from '../lib/i18n';
+import { initCurrency } from '../lib/currency';
+import { getLocale, loadLocale, t } from '../lib/i18n';
 import type { PortfolioSummary } from '../lib/portfolio';
 import { loadWatchlist } from '../lib/watchlist';
 import { MAINNET } from '../wallet/networks';
@@ -40,6 +41,7 @@ export function realDailyDeps(): DailyDeps {
 
 export async function runDailyNow() {
   await loadLocale();
+  await initCurrency(getLocale());
   await runDaily(realDailyDeps());
 }
 

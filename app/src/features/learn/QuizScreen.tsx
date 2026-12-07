@@ -11,6 +11,7 @@ import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult } from '
 import type { RiskLevel } from '../../lib/risk';
 import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
+import { useCurrency } from '../../state/currency';
 
 const GUESSES: { level: RiskLevel; color: string }[] = [
   { level: 'green', color: colors.success },
@@ -20,6 +21,7 @@ const GUESSES: { level: RiskLevel; color: string }[] = [
 
 /** "Trap or not?": tokens trending on Solana right now. Guess the risk light from the hype, then see why. */
 export function QuizScreen() {
+  useCurrency(); // redraw prices when the currency changes
   useLocale();
   const q = useQuery({ queryKey: ['quiz'], queryFn: getQuiz, staleTime: 600_000 });
   const [index, setIndex] = useState(0);

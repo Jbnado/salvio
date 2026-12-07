@@ -112,3 +112,9 @@ export async function getSwapTx(quoteRaw: unknown, userPublicKey: string): Promi
     body: JSON.stringify({ quote: quoteRaw, userPublicKey }),
   });
 }
+
+export type FxRates = Record<string, { unit: string; perUsd: number }>;
+
+export async function getFx(): Promise<FxRates> {
+  return (await call<{ rates: FxRates }>('/v1/fx')).rates;
+}

@@ -1,6 +1,7 @@
 import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { REQUIRED_IDS } from '../lessons';
 import { loadLocale } from '../lib/i18n';
+import { startCurrency } from './currency';
 import type { Lesson } from '../lib/lessonEngine';
 import { completeLesson, emptyProgress, loadProgress, type Progress, saveProgress, unlockRealMode } from '../lib/progress';
 
@@ -19,7 +20,7 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   const [progress, setProgress] = useState<Progress>(emptyProgress);
 
   useEffect(() => {
-    Promise.all([loadProgress(), loadLocale()])
+    Promise.all([loadProgress(), loadLocale().then(startCurrency)])
       .then(([p]) => setProgress(p))
       .finally(() => setReady(true));
   }, []);

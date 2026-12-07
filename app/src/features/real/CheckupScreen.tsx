@@ -16,6 +16,7 @@ import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Mono, Perforation, Row, Screen, Small, Stamp, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
+import { useCurrency } from '../../state/currency';
 
 type Section = CheckupSection;
 const SECTIONS: Section[] = ['empty', 'wrapped', 'junk', 'delegations'];
@@ -27,6 +28,7 @@ const FIXES_PER_ROUND = TXS_PER_APPROVAL * CHECKUP_ACTIONS_PER_TX;
 
 /** Wallet check-up: SOL stuck in empty accounts, wrapped SOL, spam to burn, and permissions someone could use to drain you. */
 export function CheckupScreen() {
+  useCurrency(); // redraw prices when the currency changes
   useLocale();
   const qc = useQueryClient();
   const { account, connection, signAndSendTransactions } = useMobileWallet();

@@ -152,6 +152,21 @@ export function Button({
   );
 }
 
+/** A small selectable pill: currency picker, chart range. */
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected }}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [styles.chip, selected && styles.chipOn, pressed && styles.pressed]}
+    >
+      <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export function Row({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   return <View style={[styles.row, style]}>{children}</View>;
 }
@@ -247,6 +262,10 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: font.body, fontFamily: family.bold, letterSpacing: 0.1 },
   ghostText: { textDecorationLine: 'underline' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  chip: { minHeight: 40, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontFamily: family.monoBold, fontSize: 14, color: colors.primary, letterSpacing: 0.2 },
+  chipTextOn: { color: colors.onPrimary },
   track: { height: 8, backgroundColor: colors.border, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: 8, backgroundColor: colors.primary, borderRadius: radius.pill },
   banner: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, borderRadius: radius.md, paddingVertical: space.md, paddingHorizontal: space.md },

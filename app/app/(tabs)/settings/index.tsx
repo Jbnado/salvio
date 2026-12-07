@@ -1,14 +1,17 @@
-import { Alert, Linking } from 'react-native'
+import { Alert, Linking, View } from 'react-native'
+import { CURRENCIES } from '@/src/lib/currency'
+import { useCurrency } from '@/src/state/currency'
 import { CoinGeckoAttribution } from '@/src/components/CoinGeckoAttribution'
 import { t, useLocale } from '@/src/lib/i18n'
 import { usePracticeMode } from '@/src/state/practiceMode'
 import { useProgress } from '@/src/state/ProgressProvider'
-import { Body, Button, Card, Row, Screen, Small, Title } from '@/src/ui/kit'
+import { Body, Button, Card, Chip, Row, Screen, Small, Title } from '@/src/ui/kit'
 
 export default function SettingsScreen() {
   const [locale, setLocale] = useLocale()
   const { reset } = useProgress()
   const [practice, setPractice] = usePracticeMode()
+  const [currency, setCurrency] = useCurrency()
 
   return (
     <Screen>
@@ -20,6 +23,16 @@ export default function SettingsScreen() {
           <Button kind={locale === 'en' ? 'primary' : 'secondary'} label="English" onPress={() => setLocale('en')} style={{ flex: 1 }} />
           <Button kind={locale === 'pt' ? 'primary' : 'secondary'} label="Português" onPress={() => setLocale('pt')} style={{ flex: 1 }} />
         </Row>
+      </Card>
+
+      <Card>
+        <Body style={{ fontWeight: '700' }}>{t('settings.currency')}</Body>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {CURRENCIES.map((c) => (
+            <Chip key={c} label={c.toUpperCase()} selected={currency === c} onPress={() => setCurrency(c)} />
+          ))}
+        </View>
+        <Small>{t('settings.currency.body')}</Small>
       </Card>
 
       <Card>

@@ -13,6 +13,7 @@ import { Banner, Body, Button, Card, Mono, Perforation, Small, Title } from '../
 import { colors, family, radius, space } from '../../ui/theme';
 import { QrScanner } from './QrScanner';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useCurrency } from '../../state/currency';
 
 type State =
   | { kind: 'idle' }
@@ -23,6 +24,7 @@ type State =
 
 /** onClose: when opened on top of something else (a lesson, the quiz, a deep link), there is a way back. */
 export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: string; onClose?: () => void }) {
+  useCurrency(); // redraw prices when the currency changes
   const [input, setInput] = useState(initialAddress ?? '');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [cameraOpen, setCameraOpen] = useState(false);

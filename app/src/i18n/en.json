@@ -428,5 +428,7 @@
   "settings.practice": "Practice in lessons",
   "settings.practice.sim": "Practice wallet",
   "settings.practice.devnet": "My wallet (Devnet)",
-  "settings.practice.body": "The practice wallet lives inside Salvio: nothing to set up. Devnet mode uses your Phantom or Solflare on the test network, with real transactions (advanced: you must switch the wallet to the test network)."
+  "settings.practice.body": "The practice wallet lives inside Salvio: nothing to set up. Devnet mode uses your Phantom or Solflare on the test network, with real transactions (advanced: you must switch the wallet to the test network).",
+  "settings.currency": "Currency",
+  "settings.currency.body": "Prices come in dollars from CoinGecko and are converted with its live exchange rates."
 }

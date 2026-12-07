@@ -21,8 +21,10 @@ import { useProgress } from '../../state/ProgressProvider';
 import { Banner, Body, Button, Card, Mono, Row, Small, Title } from '../../ui/kit';
 import { colors, font, space } from '../../ui/theme';
 import { getTokensChunked, useWalletData } from './walletData';
+import { useCurrency } from '../../state/currency';
 
 export function WalletScreen() {
+  useCurrency(); // redraw prices when the currency changes
   useLocale();
   const { progress } = useProgress();
   const { account, connect, connection } = useMobileWallet();

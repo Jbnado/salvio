@@ -428,5 +428,7 @@
   "settings.practice": "Prática nas lições",
   "settings.practice.sim": "Carteira de treino",
   "settings.practice.devnet": "Minha carteira (Devnet)",
-  "settings.practice.body": "A carteira de treino vive dentro do Salvio: nada para configurar. O modo Devnet usa sua Phantom ou Solflare na rede de teste, com transações de verdade (avançado: precisa mudar a carteira para a rede de teste)."
+  "settings.practice.body": "A carteira de treino vive dentro do Salvio: nada para configurar. O modo Devnet usa sua Phantom ou Solflare na rede de teste, com transações de verdade (avançado: precisa mudar a carteira para a rede de teste).",
+  "settings.currency": "Moeda",
+  "settings.currency.body": "Os preços vêm em dólar da CoinGecko e são convertidos com as cotações dela, ao vivo."
 }

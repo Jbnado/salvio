@@ -12,8 +12,10 @@ import { loadWatchlist, saveWatchlist } from '../../lib/watchlist';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, family, radius } from '../../ui/theme';
 import { getTokensChunked } from './walletData';
+import { useCurrency } from '../../state/currency';
 
 export function WatchlistScreen() {
+  useCurrency(); // redraw prices when the currency changes
   useLocale();
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ['watchlist'], queryFn: loadWatchlist });
