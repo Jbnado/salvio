@@ -156,10 +156,10 @@ export function Row({ children, style }: PropsWithChildren<{ style?: StyleProp<V
   return <View style={[styles.row, style]}>{children}</View>;
 }
 
-export function ProgressBar({ value }: { value: number }) {
+export function ProgressBar({ value, style }: { value: number; style?: StyleProp<ViewStyle> }) {
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
-    <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: pct }}>
+    <View style={[styles.track, style]} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: pct }}>
       <View style={[styles.bar, { width: `${pct}%` }]} />
     </View>
   );

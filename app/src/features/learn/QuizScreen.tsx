@@ -80,7 +80,7 @@ export function QuizScreen() {
           <Body style={styles.symbol}>{t('quiz.ask')}</Body>
           <Row>
             {GUESSES.map((g) => (
-              <Button key={g.level} label={t(`quiz.guess.${g.level}`)} onPress={() => setGuess(g.level)} style={[styles.flex, { backgroundColor: g.color }]} />
+              <Button key={g.level} label={t(`quiz.guess.${g.level}`)} onPress={() => setGuess(g.level)} style={[styles.flex, { backgroundColor: g.color, borderColor: g.color }]} />
             ))}
           </Row>
         </>
@@ -88,7 +88,6 @@ export function QuizScreen() {
         <>
           <Banner tone={graded.correct ? 'success' : 'danger'}>{t(graded.correct ? 'quiz.right' : 'quiz.wrong')}</Banner>
           <RiskLight level={graded.level} reasons={graded.reasons} />
-          {graded.level === 'green' && <Small>{t('quiz.greenNote')}</Small>}
           <Row>
             <Button
               kind="secondary"

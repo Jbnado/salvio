@@ -51,9 +51,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         <Pressable accessibilityRole="button" accessibilityLabel={t('lesson.back')} onPress={() => router.back()} hitSlop={12}>
           <MaterialIcons name="close" size={28} color={colors.textMuted} />
         </Pressable>
-        <Row style={styles.flex}>
-          <ProgressBar value={progress} />
-        </Row>
+        <ProgressBar value={progress} style={styles.flex} />
       </Row>
       <PracticeMark label={t('practice.mark')} />
       <Title>{t(lesson.titleKey)}</Title>
