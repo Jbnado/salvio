@@ -105,10 +105,10 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
         </View>
       </Card>
 
+      {state.kind === 'invalid' && <Banner tone="info">{t('scanner.tooShort')}</Banner>}
       {state.kind === 'idle' && kind === 'name' && classifyQuery(debounced) === 'name' && <SearchResults query={debounced} onPick={pick} />}
       {(state.kind === 'idle' || state.kind === 'invalid') && kind === 'empty' && <DiscoverHome onPick={pick} />}
       {state.kind === 'loading' && <ActivityIndicator size="large" color={colors.primary} />}
-      {state.kind === 'invalid' && <Banner tone="info">{t('scanner.tooShort')}</Banner>}
       {state.kind === 'error' && <Banner tone="danger">{t('scanner.unavailable')}</Banner>}
       {state.kind === 'result' && risk && (
         <View style={styles.result}>
