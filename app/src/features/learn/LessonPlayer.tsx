@@ -5,7 +5,8 @@ import { Linking, Pressable, StyleSheet } from 'react-native';
 import { lessonById } from '../../lessons';
 import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
-import { type ActionId, initialLessonState, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
+import { clearLessonPosition, loadLessonPosition, resumeIndex, saveLessonPosition } from '../../lib/lessonResume';
+import { type ActionId, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
 import { useProgress } from '../../state/ProgressProvider';
 import { artFor } from '../../ui/art/names';
 import { Banner, Body, Button, Card, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
@@ -26,13 +27,33 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       </Screen>
     );
   }
-  return <Player lesson={lesson} />;
+  return <ResumingPlayer lesson={lesson} />;
 }
 
-function Player({ lesson }: { lesson: Lesson }) {
+/** Opens the lesson at the card where it was left, if any. */
+function ResumingPlayer({ lesson }: { lesson: Lesson }) {
+  const [startAt, setStartAt] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadLessonPosition(lesson.id)
+      .catch(() => null)
+      .then((saved) => alive && setStartAt(resumeIndex(lesson, saved)));
+    return () => {
+      alive = false;
+    };
+  }, [lesson]);
+  if (startAt === null) return <Screen>{null}</Screen>;
+  return <Player lesson={lesson} startAt={startAt} />;
+}
+
+function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
   useLocale();
   const { complete } = useProgress();
-  const [state, dispatch] = useReducer((s: LessonState, e: LessonEvent) => lessonReducer(lesson, s, e), initialLessonState);
+  const [state, dispatch] = useReducer(
+    (s: LessonState, e: LessonEvent) => lessonReducer(lesson, s, e),
+    startAt,
+    (cardIndex): LessonState => ({ cardIndex, status: 'idle' }),
+  );
   const [lastTx, setLastTx] = useState<ActionResult | null>(null);
   /** The action just finished and the card it was on: its explanation stays for exactly the next card. */
   const [after, setAfter] = useState<{ action: ActionId; atCard: number } | null>(null);
@@ -44,6 +65,12 @@ function Player({ lesson }: { lesson: Lesson }) {
       complete(lesson);
     }
   }, [state.status, lesson, complete]);
+
+  // Remember the card on every step; a finished lesson starts over next time.
+  const done = state.status === 'done';
+  useEffect(() => {
+    void (done ? clearLessonPosition(lesson.id) : saveLessonPosition(lesson.id, state.cardIndex)).catch(() => {});
+  }, [done, state.cardIndex, lesson.id]);
 
   const card = lesson.cards[state.cardIndex];
   const progress = (state.cardIndex + (state.status === 'done' ? 1 : 0)) / lesson.cards.length;
