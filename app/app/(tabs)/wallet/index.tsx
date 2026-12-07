@@ -1,3 +1,3 @@
-import { WalletScreen } from '@/src/features/real/WalletScreen'
+import { HomeScreen } from '@/src/features/home/HomeScreen'
 
-export default WalletScreen
+export default HomeScreen

@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useQuery } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { router } from 'expo-router'
-import { Alert, StyleSheet, View } from 'react-native'
+import { Alert, Pressable, StyleSheet, View } from 'react-native'
 import { LESSONS, REQUIRED_IDS } from '../../lessons'
 import { getSeeker } from '../../lib/api'
 import { formatAmount } from '../../lib/format'
@@ -48,6 +48,14 @@ export function HomeScreen() {
 
   return (
     <Screen>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('common.back')}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/wallet'))}
+        hitSlop={12}
+      >
+        <MaterialIcons name="arrow-back" size={26} color={colors.text} />
+      </Pressable>
       <PracticeMark label={t(mode === 'sim' ? 'practice.mark' : 'practice.mark.devnet')} />
       <Title>{t('learn.title')}</Title>
       <Body muted>{t('learn.subtitle')}</Body>
