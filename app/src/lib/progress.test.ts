@@ -1,5 +1,5 @@
 import type { Lesson } from './lessonEngine';
-import { completeLesson, emptyProgress, isLessonUnlocked, unlockRealMode } from './progress';
+import { completeLesson, emptyProgress, isLessonUnlocked, isQuizUnlocked, unlockRealMode } from './progress';
 
 const mk = (id: string, required = true): Lesson => ({ id, titleKey: id, xp: 10, required, cards: [] });
 const ids = ['wallet', 'prices', 'receive'];
@@ -36,5 +36,13 @@ describe('progress', () => {
 
   it('isLessonUnlocked: optional lesson is always unlocked', () => {
     expect(isLessonUnlocked(emptyProgress, ids, 'skr')).toBe(true);
+  });
+});
+
+describe('isQuizUnlocked', () => {
+  it('opens "Trap or not?" once the risk lesson is done, or when real mode was opened early', () => {
+    expect(isQuizUnlocked({ ...emptyProgress, completed: ['wallet', 'prices'] })).toBe(false);
+    expect(isQuizUnlocked({ ...emptyProgress, completed: ['risk'] })).toBe(true);
+    expect(isQuizUnlocked({ ...emptyProgress, realModeUnlocked: true })).toBe(true);
   });
 });

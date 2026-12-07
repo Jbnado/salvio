@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RiskLight } from '../../components/RiskLight';
 import { getQuiz } from '../../lib/api';
 import { t, useLocale } from '../../lib/i18n';
-import { gradeGuess, hypeLines, quizResult } from '../../lib/quiz';
+import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult } from '../../lib/quiz';
 import type { RiskLevel } from '../../lib/risk';
 import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
@@ -69,14 +70,24 @@ export function QuizScreen() {
           </View>
         </Row>
         <Perforation />
+        <Small style={styles.label}>{t('quiz.hypeTitle')}</Small>
         {hypeLines(token).map((l) => (
           <Body key={l.key}>{t(l.key, l.vars)}</Body>
+        ))}
+        <Perforation />
+        <Small style={styles.label}>{t('quiz.cluesTitle')}</Small>
+        {clueLines(token).map((l) => (
+          <View key={l.key} style={styles.clue}>
+            <MaterialIcons name="search" size={18} color={colors.textMuted} style={styles.clueIcon} />
+            <Body style={styles.flex}>{t(l.key, l.vars)}</Body>
+          </View>
         ))}
         <CoinGeckoAttribution />
       </Card>
 
       {!graded ? (
         <>
+          <Rules />
           <Body style={styles.symbol}>{t('quiz.ask')}</Body>
           <Row>
             {GUESSES.map((g) => (
@@ -87,6 +98,7 @@ export function QuizScreen() {
       ) : (
         <>
           <Banner tone={graded.correct ? 'success' : 'danger'}>{t(graded.correct ? 'quiz.right' : 'quiz.wrong')}</Banner>
+          <Body>{t(guessFeedbackKey(guess!, graded.level))}</Body>
           <RiskLight level={graded.level} reasons={graded.reasons} />
           <Row>
             <Button
@@ -111,6 +123,29 @@ export function QuizScreen() {
   );
 }
 
+/** The light's rules, one tap away: the quiz is about reading clues, not guessing. */
+function Rules() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card>
+      <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.rulesHead}>
+        <MaterialIcons name="rule" size={22} color={colors.primary} />
+        <Body style={[styles.flex, styles.bold]}>{t('quiz.rules.title')}</Body>
+        <Small style={styles.link}>{t(open ? 'quiz.rules.hide' : 'quiz.rules.show')}</Small>
+      </Pressable>
+      {open && (
+        <>
+          <Perforation />
+          <Body style={{ color: colors.danger }}>{t('quiz.rules.red')}</Body>
+          <Body style={{ color: colors.warning }}>{t('quiz.rules.yellow')}</Body>
+          <Body style={{ color: colors.success }}>{t('quiz.rules.green')}</Body>
+          <Small>{t('quiz.rules.established')}</Small>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <Screen>
@@ -125,6 +160,11 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   symbol: { fontWeight: '800', fontSize: font.large },
   bold: { fontWeight: '700' },
+  label: { fontWeight: '700', letterSpacing: 0.3 },
+  clue: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  clueIcon: { marginTop: 3 },
+  rulesHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 },
+  link: { color: colors.primary, fontWeight: '700' },
   score: { fontSize: 44, lineHeight: 52, letterSpacing: -1.5, color: colors.primary },
   logo: { width: 44, height: 44, borderRadius: 22 },
   noLogo: { backgroundColor: colors.border },

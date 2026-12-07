@@ -32,6 +32,25 @@ export function hypeLines(token: QuizToken): Line[] {
   return lines;
 }
 
+/** The facts the risk light reads, shown as clues before the answer. Unknown facts are left out. */
+export function clueLines(token: QuizToken): Line[] {
+  const r = token.risk;
+  const lines: Line[] = [];
+  if (r.liquidityUsd !== null) lines.push({ key: 'quiz.clue.liquidity', vars: { usd: formatUsd(r.liquidityUsd) } });
+  if (r.top10Pct !== null) lines.push({ key: 'quiz.clue.top10', vars: { pct: Math.round(r.top10Pct) } });
+  if (r.poolAgeDays !== null) lines.push({ key: 'quiz.clue.age', vars: { days: Math.round(r.poolAgeDays) } });
+  if (r.mintAuthority !== null) lines.push({ key: r.mintAuthority ? 'quiz.clue.mint.yes' : 'quiz.clue.mint.no', vars: {} });
+  if (r.freezeAuthority !== null) lines.push({ key: r.freezeAuthority ? 'quiz.clue.freeze.yes' : 'quiz.clue.freeze.no', vars: {} });
+  if (r.gtScore !== null) lines.push({ key: 'quiz.clue.score', vars: { score: Math.round(r.gtScore) } });
+  if (r.isHoneypot === true) lines.push({ key: 'quiz.clue.honeypot', vars: {} });
+  return lines;
+}
+
+/** What this particular guess teaches: a right guess says why, a wrong one says what was missed. */
+export function guessFeedbackKey(guess: RiskLevel, actual: RiskLevel): string {
+  return guess === actual ? `quiz.feedback.right_${actual}` : `quiz.feedback.${guess}_${actual}`;
+}
+
 export function quizResult(answers: boolean[]): { right: number; total: number; messageKey: string } {
   const right = answers.filter(Boolean).length;
   const total = answers.length;

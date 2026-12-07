@@ -17,6 +17,13 @@ export function unlockRealMode(p: Progress): Progress {
   return { ...p, realModeUnlocked: true };
 }
 
+/** The live quiz needs the risk lesson first: it is practice for reading the light, not a first-day game. */
+export const QUIZ_AFTER_LESSON = 'risk';
+
+export function isQuizUnlocked(p: Progress): boolean {
+  return p.realModeUnlocked || p.completed.includes(QUIZ_AFTER_LESSON);
+}
+
 export function isLessonUnlocked(p: Progress, orderedRequiredIds: string[], lessonId: string): boolean {
   const i = orderedRequiredIds.indexOf(lessonId);
   if (i <= 0) return true;

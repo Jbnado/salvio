@@ -8,7 +8,7 @@ import { getSeeker } from '../../lib/api';
 import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import type { Lesson } from '../../lib/lessonEngine';
-import { isLessonUnlocked, type Progress } from '../../lib/progress';
+import { isLessonUnlocked, isQuizUnlocked, QUIZ_AFTER_LESSON, type Progress } from '../../lib/progress';
 import { useProgress } from '../../state/ProgressProvider';
 import { Banner, Body, Button, Card, Mono, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors } from '../../ui/theme';
@@ -47,20 +47,34 @@ export function HomeScreen() {
         <ProgressBar value={requiredDone / REQUIRED_IDS.length} />
       </Card>
 
-      <Card onPress={() => router.push('/learn/quiz')} style={styles.quiz}>
-        <Row>
-          <MaterialIcons name="local-fire-department" size={28} color={colors.onPrimary} />
-          <View style={styles.flex}>
-            <Body style={[styles.bold, styles.onInk]}>{t('quiz.title')}</Body>
-            <Small style={styles.onInkSoft}>{t('quiz.homeHint')}</Small>
-          </View>
-          <MaterialIcons name="arrow-forward" size={22} color={colors.onPrimary} />
-        </Row>
-      </Card>
+      {isQuizUnlocked(progress) ? (
+        <Card onPress={() => router.push('/learn/quiz')} style={styles.quiz}>
+          <Row>
+            <MaterialIcons name="local-fire-department" size={28} color={colors.onPrimary} />
+            <View style={styles.flex}>
+              <Body style={[styles.bold, styles.onInk]}>{t('quiz.title')}</Body>
+              <Small style={styles.onInkSoft}>{t('quiz.homeHint')}</Small>
+            </View>
+            <MaterialIcons name="arrow-forward" size={22} color={colors.onPrimary} />
+          </Row>
+        </Card>
+      ) : null}
 
       {ordered.map((lesson) => (
         <LessonRow key={lesson.id} lesson={lesson} featured={isSeeker && !!lesson.seekerFeatured} progress={progress} />
       ))}
+
+      {!isQuizUnlocked(progress) && (
+        <Card style={styles.locked}>
+          <Row>
+            <MaterialIcons name="lock" size={28} color={colors.textSubtle} />
+            <View style={styles.flex}>
+              <Body style={styles.bold}>{t('quiz.title')}</Body>
+              <Small>{t('quiz.lockedHint', { n: REQUIRED_IDS.indexOf(QUIZ_AFTER_LESSON) + 1 })}</Small>
+            </View>
+          </Row>
+        </Card>
+      )}
 
       <Card style={progress.realModeUnlocked ? styles.realOpen : undefined}>
         <Row>

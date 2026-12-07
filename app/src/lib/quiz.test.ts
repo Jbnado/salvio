@@ -1,4 +1,6 @@
-import { gradeGuess, hypeLines, quizResult, type QuizToken } from './quiz';
+import en from '../i18n/en.json';
+import { LOW_GT_SCORE, NEW_POOL_DAYS, RED_LIQUIDITY_USD, RED_TOP10_PCT, YELLOW_LIQUIDITY_USD, YELLOW_TOP10_PCT } from './risk';
+import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult, type QuizToken } from './quiz';
 
 const base: QuizToken = {
   address: 'x',
@@ -53,5 +55,42 @@ describe('quizResult', () => {
     expect(quizResult([true, true, true, true, true, true])).toEqual({ right: 6, total: 6, messageKey: 'quiz.result.great' });
     expect(quizResult([true, true, true, false, false, false])).toEqual({ right: 3, total: 6, messageKey: 'quiz.result.ok' });
     expect(quizResult([false, false, true, false, false, false])).toEqual({ right: 1, total: 6, messageKey: 'quiz.result.learn' });
+  });
+});
+
+describe('clueLines', () => {
+  it('lists the facts the risk light reads, in plain words, without giving the verdict away', () => {
+    expect(clueLines(base)).toEqual([
+      { key: 'quiz.clue.liquidity', vars: { usd: '$2,000,000.00' } },
+      { key: 'quiz.clue.top10', vars: { pct: 20 } },
+      { key: 'quiz.clue.age', vars: { days: 300 } },
+      { key: 'quiz.clue.mint.no', vars: {} },
+      { key: 'quiz.clue.freeze.no', vars: {} },
+      { key: 'quiz.clue.score', vars: { score: 80 } },
+    ]);
+  });
+
+  it('skips what is unknown and flags a token that cannot be sold', () => {
+    const t = { ...base, risk: { ...base.risk, top10Pct: null, poolAgeDays: null, gtScore: null, mintAuthority: true, isHoneypot: true } };
+    expect(clueLines(t).map((l) => l.key)).toEqual(['quiz.clue.liquidity', 'quiz.clue.mint.yes', 'quiz.clue.freeze.no', 'quiz.clue.honeypot']);
+  });
+});
+
+describe('rules copy', () => {
+  it('quotes the same thresholds the risk light uses', () => {
+    const k = (n: number) => `$${n / 1000}k`;
+    expect(en['quiz.rules.red']).toContain(k(RED_LIQUIDITY_USD));
+    expect(en['quiz.rules.red']).toContain(`${RED_TOP10_PCT}%`);
+    expect(en['quiz.rules.yellow']).toContain(k(YELLOW_LIQUIDITY_USD));
+    expect(en['quiz.rules.yellow']).toContain(`${YELLOW_TOP10_PCT}%`);
+    expect(en['quiz.rules.yellow']).toContain(`${NEW_POOL_DAYS} days`);
+    expect(en['quiz.rules.yellow']).toContain(`below ${LOW_GT_SCORE}`);
+  });
+});
+
+describe('guessFeedbackKey', () => {
+  it('explains each guess against the real light', () => {
+    expect(guessFeedbackKey('green', 'red')).toBe('quiz.feedback.green_red');
+    expect(guessFeedbackKey('red', 'red')).toBe('quiz.feedback.right_red');
   });
 });
