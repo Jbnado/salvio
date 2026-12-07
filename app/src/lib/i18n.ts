@@ -1,26 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
 import en from '../i18n/en.json';
 import pt from '../i18n/pt.json';
+import { createSharedState } from './sharedState';
 
 export type Locale = 'en' | 'pt';
 const dicts: Record<Locale, Record<string, string>> = { en, pt };
 const KEY = 'locale';
 
-let current: Locale = 'en';
-const listeners = new Set<(l: Locale) => void>();
+const locale = createSharedState<Locale>('en');
 
-export function setLocale(l: Locale) {
-  current = l;
-  listeners.forEach((fn) => fn(l));
-}
-
-export function getLocale(): Locale {
-  return current;
-}
+export const setLocale = locale.set;
+export const getLocale = locale.get;
 
 export function t(key: string, vars?: Record<string, string | number>): string {
-  const s = dicts[current][key] ?? dicts.en[key];
+  const s = dicts[locale.get()][key] ?? dicts.en[key];
   if (s === undefined) {
     if (__DEV__ && process.env.NODE_ENV !== 'test') console.warn(`[i18n] missing key ${key}`);
     return key;
@@ -34,13 +27,8 @@ export async function loadLocale(): Promise<void> {
 }
 
 export function useLocale(): [Locale, (l: Locale) => void] {
-  const [locale, setState] = useState<Locale>(current);
-  useEffect(() => {
-    listeners.add(setState);
-    return () => void listeners.delete(setState);
-  }, []);
   return [
-    locale,
+    locale.use(),
     (l: Locale) => {
       setLocale(l);
       void AsyncStorage.setItem(KEY, l);

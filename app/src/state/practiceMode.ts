@@ -1,27 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { createSharedState } from '../lib/sharedState';
 import { loadPracticeMode, savePracticeMode, type PracticeMode } from '../lib/practiceWallet';
 
 /** Practice wallet (simulated, default) or the person's own wallet on Devnet. Shared by lessons and Settings. */
-let current: PracticeMode = 'sim';
+const mode = createSharedState<PracticeMode>('sim');
 let loaded: Promise<void> | null = null;
-const listeners = new Set<(m: PracticeMode) => void>();
-
-function set(m: PracticeMode) {
-  current = m;
-  listeners.forEach((fn) => fn(m));
-}
 
 export function usePracticeMode(): [PracticeMode, (m: PracticeMode) => void] {
-  const [mode, setMode] = useState<PracticeMode>(current);
   useEffect(() => {
-    listeners.add(setMode);
-    loaded ??= loadPracticeMode().then(set, () => {});
-    return () => void listeners.delete(setMode);
+    loaded ??= loadPracticeMode().then(mode.set, () => {});
   }, []);
   return [
-    mode,
+    mode.use(),
     (m) => {
-      set(m);
+      mode.set(m);
       void savePracticeMode(m);
     },
   ];
