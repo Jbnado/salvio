@@ -391,5 +391,9 @@
   "onboarding.2.title": "O semáforo lê o token por você",
   "onboarding.2.body": "Antes de você comprar, receber ou trocar, o Salvio checa o token com dados da CoinGecko: vermelho é cilada conhecida, amarelo pede cuidado, verde quer dizer menos armadilhas. Nunca quer dizer que vai subir.",
   "onboarding.3.title": "Dinheiro real só quando você quiser",
-  "onboarding.3.body": "Treino tem a marca TREINO · DEVNET. Termine as lições para abrir a carteira real, sempre com a faixa roxa de dinheiro de verdade. Suas chaves ficam no seu app de carteira, nunca no Salvio."
+  "onboarding.3.body": "Treino tem a marca TREINO · DEVNET. Termine as lições para abrir a carteira real, sempre com a faixa roxa de dinheiro de verdade. Suas chaves ficam no seu app de carteira, nunca no Salvio.",
+  "lesson.back": "Voltar às lições",
+  "lesson.complete": "Lição concluída!",
+  "lesson.xpEarned": "+{xp} XP",
+  "lesson.notFound": "Lição não encontrada."
 }

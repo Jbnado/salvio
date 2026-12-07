@@ -9,6 +9,25 @@ describe('i18n', () => {
     expect(Object.keys(pt).sort()).toEqual(Object.keys(en).sort());
   });
 
+  it('every literal t() key used in the app exists in en and pt', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const used = new Set<string>();
+    const walk = (dir: string) => {
+      for (const f of fs.readdirSync(dir)) {
+        const p = path.join(dir, f);
+        if (fs.statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx?$/.test(f) && !/\.test\./.test(f)) {
+          for (const m of fs.readFileSync(p, 'utf8').matchAll(/\bt\(\s*'([^'${}]+)'/g)) used.add(m[1]);
+        }
+      }
+    };
+    walk(path.join(__dirname, '..'));
+    walk(path.join(__dirname, '..', '..', 'app'));
+    const missing = [...used].filter((k) => !(k in en) || !(k in pt));
+    expect(missing).toEqual([]);
+  });
+
   it('translates and interpolates', () => {
     expect(t('common.retryIn', { min: 5 })).toBe('Try again in 5 min');
     setLocale('pt');
