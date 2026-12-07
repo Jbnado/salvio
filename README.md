@@ -27,23 +27,48 @@ No streaks, no learn-to-earn, no custody: your wallet app signs everything.
 
 ## How CoinGecko API is used
 
+CoinGecko is the data behind every decision in Salvio: **13 endpoints**, one job each, across every tab.
 Every call goes through our own server (`server/`, live at `https://salvio.jbnado.dev`), so the API key never ships in
-the APK or this repo.
-Every screen with CoinGecko data shows **"Data by CoinGecko API"**.
+the APK or this repo. Every screen with CoinGecko data shows **"Data by CoinGecko API"**.
 
-| CoinGecko endpoint (Pro API, onchain) | Server route | Where it shows up in the app |
+### Scan tab: find a token, then decide if it is a trap
+
+| What you see | CoinGecko endpoint | Server route |
 |---|---|---|
-| `/onchain/networks/solana/tokens/{address}/info` | `GET /v1/risk/:address` | Token scanner risk light (mint/freeze authority, top-10 holders, GT score, honeypot), risk on Send/Swap, spam detection |
-| `/onchain/networks/solana/tokens/{address}/pools` | `GET /v1/risk/:address` | Liquidity and pool age reasons in the risk light |
-| `/onchain/networks/solana/tokens/{address}/holders_chart` | `GET /v1/signals/:address` | Scanner "Live signals": are holders arriving or leaving (7 days) |
-| `/onchain/networks/solana/tokens/{address}/top_holders` | `GET /v1/signals/:address` | Scanner: warns when one wallet holds 20%+ |
-| `/onchain/networks/solana/tokens/{address}/trades` | `GET /v1/signals/:address` | Scanner: trades over $1,000 in 24h, flags big holders selling |
-| `/onchain/networks/solana/trending_pools?include=base_token` | `GET /v1/quiz` | **"Trap or not?"**: a live quiz with tokens trending on Solana right now, mixed with established ones; guess the risk light from the hype numbers, then see why |
-| `/coins/{id}/market_chart` (365 days, daily) | `GET /v1/history/:coin` | **Time machine** lesson card: $100 in SOL/BONK/JUP/WIF/USDC 30 days or a year ago, the lowest point on the way, and buying in parts |
-| `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` | Lesson price cards (SOL, BONK, JUP, USDC — the long tail), wallet balances in USD, watchlist, swap simulation price, daily notification, widget, ±10% alerts |
+| **Search by name or symbol** ("bonk" → Bonk, BonkAI…), one row per Solana token, deepest pool first | `/onchain/search/pools?include=base_token` (filtered to Solana) | `GET /v1/search?q=` |
+| **Trending now**: what people look up on GeckoTerminal, topped up with the pools trading hardest on Solana | `/onchain/pools/trending_search?include=base_token` + `/onchain/networks/solana/trending_pools?include=base_token` | `GET /v1/trending` |
+| **Just launched** radar: tokens created minutes ago with a first risk look (never green; red for an empty pool or community reports, warning when sellers outnumber buyers) | `/onchain/networks/solana/new_pools?include=base_token&include_gt_community_data=true` | `GET /v1/radar` |
+| **Risk light**: mint/freeze authority, top-10 holders, GT score, honeypot | `/onchain/networks/solana/tokens/{address}/info` | `GET /v1/risk/:address` |
+| Liquidity and pool age reasons in the risk light | `/onchain/networks/solana/tokens/{address}/pools` | `GET /v1/risk/:address` |
+| **Price chart** (1D / 7D / 30D / 1Y) of the token's deepest pool, with low and high | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | `GET /v1/chart/:address?range=` |
+| **Live signals**: are holders arriving or leaving (7 days) | `/onchain/networks/solana/tokens/{address}/holders_chart` | `GET /v1/signals/:address` |
+| Live signals: warns when one wallet holds 20%+ | `/onchain/networks/solana/tokens/{address}/top_holders` | `GET /v1/signals/:address` |
+| Live signals: trades over $1,000 in 24h, flags big holders selling | `/onchain/networks/solana/tokens/{address}/trades` | `GET /v1/signals/:address` |
 
-The server caches responses in a key-value store (risk, signals and quiz 10 min, prices 60 s, history 6 h) and serves a stale copy for up to 24 h if CoinGecko is
-rate limited or down, so the app keeps working.
+### Learn tab: lessons with real market data
+
+| What you see | CoinGecko endpoint | Server route |
+|---|---|---|
+| **Time machine**: $100 in SOL/BONK/JUP/WIF/USDC 30 days or a year ago, the lowest point on the way, and buying in parts | `/coins/{id}/market_chart` (365 days, daily) | `GET /v1/history/:coin` |
+| **"Trap or not?"** quiz: tokens trending on Solana right now mixed with established ones; guess the risk light from the hype numbers, then see why | `/onchain/networks/solana/trending_pools?include=base_token` | `GET /v1/quiz` |
+| Lesson price cards (SOL, BONK, JUP, USDC — the long tail) and the swap simulation price | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` |
+
+### Wallet tab, notifications and widget
+
+| What you see | CoinGecko endpoint | Server route |
+|---|---|---|
+| Balances and total value, watchlist prices, daily summary notification, ±10% alerts, home-screen widget | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` |
+| Risk check before sending or swapping to a token, spam token detection | `/onchain/networks/solana/tokens/{address}/info` + `/pools` | `GET /v1/risk/:address` |
+
+### Settings: your currency
+
+| What you see | CoinGecko endpoint | Server route |
+|---|---|---|
+| **Pick the currency** (USD, BRL, EUR, GBP, MXN, ARS, INR, JPY, CAD, AUD); every price in the app converts from USD, written the way that currency's people write it. The last rates are kept for offline use | `/exchange_rates` | `GET /v1/fx` |
+
+The server caches responses in a key-value store (prices 60 s, radar 2 min, trending 5 min, risk/signals/quiz/search
+10 min, charts 5–30 min, exchange rates 1 h, history 6 h) and serves a stale copy for up to 24 h if CoinGecko is rate
+limited or down, so the app keeps working.
 
 ## How Solana is used
 
@@ -67,7 +92,7 @@ rate limited or down, so the app keeps working.
 ```
 app/      Expo SDK 58 (expo-router). Pure logic in app/src/lib (tested with jest-expo),
           screens in app/src/features, widget in app/src/widget, background task in app/src/background.
-server/   Hono API: CoinGecko proxy, devnet faucet, Jupiter proxy, Seeker/SKR lookup. Tested with Vitest.
+server/   Hono API: CoinGecko proxy (risk, signals, search, radar, trending, charts, FX), devnet faucet, Jupiter proxy, Seeker/SKR lookup. Tested with Vitest.
           Runs as a Cloudflare Worker (KV) or on Node + Postgres (Docker); production is the Node build on a VPS.
 docs/     Design spec, implementation plan, submission checklist.
 ```
