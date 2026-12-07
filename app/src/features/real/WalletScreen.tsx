@@ -17,7 +17,7 @@ import { t, useLocale } from '../../lib/i18n';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { loadWatchlist } from '../../lib/watchlist';
 import { useProgress } from '../../state/ProgressProvider';
-import { Banner, Body, Button, Card, Row, Small, Title } from '../../ui/kit';
+import { Banner, Body, Button, Card, Mono, Row, Small, Title } from '../../ui/kit';
 import { colors, font, space } from '../../ui/theme';
 import { getTokensChunked, useWalletData } from './walletData';
 
@@ -84,11 +84,9 @@ export function WalletScreen() {
       <RealMoneyBanner />
       <Card>
         <Small>{t('wallet.total')}</Small>
-        <Title>{d ? formatUsd(d.totalUsd) : '…'}</Title>
+        <Mono bold style={styles.total}>{d ? formatUsd(d.totalUsd) : '…'}</Mono>
         <Row>
-          <Body muted style={styles.flex}>
-            {shortAddress(address)}
-          </Body>
+          <Mono style={[styles.flex, styles.addr]}>{shortAddress(address)}</Mono>
           <Button
             kind="ghost"
             label={copied ? t('wallet.copied') : t('wallet.copy')}
@@ -172,11 +170,11 @@ function HoldingRow({ h }: { h: Holding }) {
       <Row style={styles.between}>
         <View>
           <Body style={styles.bold}>{h.symbol}</Body>
-          <Small>{formatAmount(h.amount)}</Small>
+          <Mono style={styles.addr}>{formatAmount(h.amount)}</Mono>
         </View>
         <View style={styles.right}>
-          <Body style={styles.bold}>{formatUsd(h.usd)}</Body>
-          <Small style={{ color: up ? colors.success : colors.danger }}>{formatPct(h.change24hPct)}</Small>
+          <Mono bold>{formatUsd(h.usd)}</Mono>
+          <Mono style={{ fontSize: 13, color: up ? colors.success : colors.danger }}>{formatPct(h.change24hPct)}</Mono>
         </View>
       </Row>
     </Card>
@@ -226,9 +224,11 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   between: { justifyContent: 'space-between' },
   right: { alignItems: 'flex-end' },
-  warn: { borderColor: colors.danger, backgroundColor: colors.dangerSoft },
+  warn: { backgroundColor: colors.dangerSoft },
   qr: { alignItems: 'center', padding: space.lg, backgroundColor: colors.surface },
   center: { textAlign: 'center', fontSize: font.small },
   hiddenRow: { paddingVertical: space.xs },
-  checkup: { borderColor: colors.success, borderWidth: 2 },
+  checkup: { backgroundColor: colors.successSoft },
+  total: { fontSize: 34, letterSpacing: -1, lineHeight: 40 },
+  addr: { fontSize: 13, color: colors.textSubtle },
 });

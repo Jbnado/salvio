@@ -7,7 +7,7 @@ import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { initialLessonState, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
 import { useProgress } from '../../state/ProgressProvider';
-import { Banner, Body, Button, ProgressBar, Row, Screen, Title } from '../../ui/kit';
+import { Banner, Body, Button, PracticeMark, ProgressBar, Row, Screen, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { DEVNET, explorerTx } from '../../wallet/WalletProviders';
 import type { ActionResult } from './actions';
@@ -55,6 +55,7 @@ function Player({ lesson }: { lesson: Lesson }) {
           <ProgressBar value={progress} />
         </Row>
       </Row>
+      <PracticeMark label={t('practice.mark')} />
       <Title>{t(lesson.titleKey)}</Title>
 
       {lastTx && <TxSuccess result={lastTx} />}

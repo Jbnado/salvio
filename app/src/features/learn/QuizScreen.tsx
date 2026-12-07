@@ -8,7 +8,7 @@ import { getQuiz } from '../../lib/api';
 import { t, useLocale } from '../../lib/i18n';
 import { gradeGuess, hypeLines, quizResult } from '../../lib/quiz';
 import type { RiskLevel } from '../../lib/risk';
-import { Banner, Body, Button, Card, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
+import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 
 const GUESSES: { level: RiskLevel; color: string }[] = [
@@ -40,8 +40,10 @@ export function QuizScreen() {
     const r = quizResult(answers);
     return (
       <Shell>
-        <Card>
-          <Title>{t('quiz.result.score', { right: r.right, total: r.total })}</Title>
+        <Card torn>
+          <Mono bold style={styles.score}>{r.right}/{r.total}</Mono>
+          <Body style={styles.bold}>{t('quiz.result.score', { right: r.right, total: r.total })}</Body>
+          <Perforation />
           <Body>{t(r.messageKey)}</Body>
         </Card>
         <Body muted>{t('quiz.result.takeaway')}</Body>
@@ -66,6 +68,7 @@ export function QuizScreen() {
             <Small>{token.name}</Small>
           </View>
         </Row>
+        <Perforation />
         {hypeLines(token).map((l) => (
           <Body key={l.key}>{t(l.key, l.vars)}</Body>
         ))}
@@ -122,6 +125,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   symbol: { fontWeight: '800', fontSize: font.large },
+  bold: { fontWeight: '700' },
+  score: { fontSize: 44, lineHeight: 52, letterSpacing: -1.5, color: colors.primary },
   logo: { width: 44, height: 44, borderRadius: 22 },
   noLogo: { backgroundColor: colors.border },
 });

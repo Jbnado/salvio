@@ -20,7 +20,7 @@ import { confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import type { SwapQuote } from '../../lib/types';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, radius } from '../../ui/theme';
+import { colors, family, radius } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
 import { useWalletData } from './walletData';
 
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTextOn: { color: colors.onPrimary, fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, backgroundColor: colors.surface },
+  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
   err: { color: colors.danger },
   bold: { fontWeight: '700' },
   flex: { flex: 1 },

@@ -1,5 +1,6 @@
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { t } from '../lib/i18n';
+import { colors, family } from '../ui/theme';
 
 /** Required by the hackathon: visible "Data by CoinGecko API" wherever CoinGecko data is shown. */
 export function CoinGeckoAttribution() {
@@ -11,5 +12,5 @@ export function CoinGeckoAttribution() {
 }
 
 const styles = StyleSheet.create({
-  text: { fontSize: 12, color: '#6B7280', textAlign: 'center', paddingVertical: 8 },
+  text: { fontSize: 12, fontFamily: family.mono, color: colors.textSubtle, textAlign: 'center', paddingVertical: 8, letterSpacing: 0.3 },
 });

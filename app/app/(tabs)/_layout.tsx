@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router'
 import React from 'react'
 import type { ColorValue } from 'react-native'
 import { t, useLocale } from '@/src/lib/i18n'
-import { colors } from '@/src/ui/theme'
+import { colors, family } from '@/src/ui/theme'
 
 type IconName = React.ComponentProps<typeof MaterialIcons>['name']
 const icon =
@@ -13,7 +13,15 @@ const icon =
 export default function TabLayout() {
   useLocale() // re-render labels when the language changes
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarStyle: { backgroundColor: colors.surface } }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSubtle,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64, paddingTop: 6 },
+        tabBarLabelStyle: { fontFamily: family.semibold, fontSize: 12 },
+      }}
+    >
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="learn" options={{ title: t('tab.learn'), tabBarIcon: icon('school') }} />
       <Tabs.Screen name="scanner" options={{ title: t('tab.scan'), tabBarIcon: icon('qr-code-scanner') }} />

@@ -13,7 +13,7 @@ import { formatAmount, formatSol, formatUsd, shortAddress } from '../../lib/form
 import { t, useLocale } from '../../lib/i18n';
 import { buildCheckupTxs, CHECKUP_ACTIONS_PER_TX, confirmOrThrow } from '../../lib/tx';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
-import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
+import { Banner, Body, Button, Card, Mono, Perforation, Row, Screen, Small, Stamp, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
 
@@ -131,17 +131,18 @@ export function CheckupScreen() {
       {(accounts.isError || wallet.isError) && <Banner tone="danger">{t('wallet.loadError')}</Banner>}
 
       {plan && (
-        <Card style={plan.issues ? styles.hero : styles.clean}>
+        <Card torn>
           {plan.issues === 0 ? (
             <Row>
-              <MaterialIcons name="verified-user" size={28} color={colors.success} />
-              <Body style={styles.bold}>{t('checkup.clean')}</Body>
+              <Stamp label={t('checkup.stampClean')} color={colors.success} size={84} />
+              <Body style={[styles.bold, styles.flex]}>{t('checkup.clean')}</Body>
             </Row>
           ) : (
             <>
               <Small>{t('checkup.canRecover')}</Small>
-              <Title>{formatSol(plan.recoverLamports / LAMPORTS_PER_SOL)}</Title>
-              {solPrice !== null && <Body style={styles.bold}>{formatUsd((plan.recoverLamports / LAMPORTS_PER_SOL) * solPrice)}</Body>}
+              <Mono bold style={styles.recover}>{formatSol(plan.recoverLamports / LAMPORTS_PER_SOL)}</Mono>
+              {solPrice !== null && <Mono style={styles.recoverUsd}>≈ {formatUsd((plan.recoverLamports / LAMPORTS_PER_SOL) * solPrice)}</Mono>}
+              <Perforation />
               <Small>{t('checkup.issues', { count: plan.issues })}</Small>
             </>
           )}
@@ -168,7 +169,7 @@ export function CheckupScreen() {
                     {s === 'delegations' && <Small>{t('checkup.delegations.who', { who: shortAddress(a.delegate ?? '') })}</Small>}
                     {s === 'junk' && reasons.length > 0 && <Small>{reasons.map((r) => t(`spam.reason.${r}`)).join(' · ')}</Small>}
                   </View>
-                  {s !== 'delegations' && <Small>+{formatSol(a.lamports / LAMPORTS_PER_SOL)}</Small>}
+                  {s !== 'delegations' && <Mono style={styles.plus}>+{formatSol(a.lamports / LAMPORTS_PER_SOL)}</Mono>}
                 </Pressable>
               );
             })}
@@ -197,8 +198,9 @@ export function CheckupScreen() {
 const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   flex: { flex: 1 },
-  hero: { borderColor: colors.success, borderWidth: 2 },
-  clean: { borderColor: colors.success },
+  recover: { fontSize: 34, letterSpacing: -1, lineHeight: 40, color: colors.success },
+  recoverUsd: { fontSize: 15, color: colors.textMuted },
+  plus: { fontSize: 13, color: colors.success },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   small: { fontSize: font.small },
 });

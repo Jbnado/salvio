@@ -19,7 +19,7 @@ import { scoreRisk } from '../../lib/risk';
 import { buildSplTransferTx, buildTransferTx, confirmOrThrow, toRawAmount } from '../../lib/tx';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, radius, space } from '../../ui/theme';
+import { colors, family, radius, space } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
 import { QrScanner } from '../scanner/QrScanner';
 import { useWalletData } from './walletData';
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTextOn: { color: colors.onPrimary, fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, backgroundColor: colors.surface },
+  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
   inputError: { borderColor: colors.danger },
   err: { color: colors.danger },
   mono: { fontFamily: 'SpaceMono', fontSize: 13 },

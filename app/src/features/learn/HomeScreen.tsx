@@ -10,7 +10,7 @@ import { t, useLocale } from '../../lib/i18n';
 import type { Lesson } from '../../lib/lessonEngine';
 import { isLessonUnlocked, type Progress } from '../../lib/progress';
 import { useProgress } from '../../state/ProgressProvider';
-import { Banner, Body, Button, Card, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
+import { Banner, Body, Button, Card, Mono, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors } from '../../ui/theme';
 
 export function HomeScreen() {
@@ -33,6 +33,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
+      <PracticeMark label={t('practice.mark')} />
       <Title>{t('learn.title')}</Title>
       <Body muted>{t('learn.subtitle')}</Body>
       {isSeeker && <Banner tone="success">{t('seeker.welcome')}</Banner>}
@@ -41,18 +42,19 @@ export function HomeScreen() {
       <Card>
         <Row style={styles.between}>
           <Body style={styles.bold}>{t('learn.progress', { done: requiredDone, total: REQUIRED_IDS.length })}</Body>
-          <Body style={styles.xp}>{t('learn.xp', { xp: progress.xp })}</Body>
+          <Mono bold style={styles.xp}>{t('learn.xp', { xp: progress.xp })}</Mono>
         </Row>
         <ProgressBar value={requiredDone / REQUIRED_IDS.length} />
       </Card>
 
       <Card onPress={() => router.push('/learn/quiz')} style={styles.quiz}>
         <Row>
-          <MaterialIcons name="local-fire-department" size={28} color={colors.danger} />
+          <MaterialIcons name="local-fire-department" size={28} color={colors.onPrimary} />
           <View style={styles.flex}>
-            <Body style={styles.bold}>{t('quiz.title')}</Body>
-            <Small>{t('quiz.homeHint')}</Small>
+            <Body style={[styles.bold, styles.onInk]}>{t('quiz.title')}</Body>
+            <Small style={styles.onInkSoft}>{t('quiz.homeHint')}</Small>
           </View>
+          <MaterialIcons name="arrow-forward" size={22} color={colors.onPrimary} />
         </Row>
       </Card>
 
@@ -110,7 +112,9 @@ const styles = StyleSheet.create({
   xp: { fontWeight: '800', color: colors.primary },
   flex: { flex: 1, gap: 2 },
   locked: { opacity: 0.55 },
-  featured: { borderColor: colors.success, borderWidth: 2 },
-  realOpen: { borderColor: colors.realMoney },
-  quiz: { borderColor: colors.danger, borderWidth: 2 },
+  featured: { borderColor: colors.success, borderWidth: 1.5 },
+  realOpen: { backgroundColor: colors.realMoneySoft },
+  quiz: { backgroundColor: colors.primary },
+  onInk: { color: colors.onPrimary },
+  onInkSoft: { color: '#D5DCFA' },
 });

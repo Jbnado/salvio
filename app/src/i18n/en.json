@@ -300,5 +300,10 @@
   "checkup.fixed": "Done! The permissions were revoked.",
   "common.back": "Back",
   "checkup.fixRound": "Fix {count} of {total} now",
-  "checkup.nextRound": "Next round"
+  "checkup.nextRound": "Next round",
+  "risk.meaning.green": "Fewer known traps. It does not mean it will go up.",
+  "risk.meaning.yellow": "Some warning signs. Read the reasons before you act.",
+  "risk.meaning.red": "Several trap signs. Only go on if you know what you are doing.",
+  "practice.mark": "PRACTICE · DEVNET",
+  "checkup.stampClean": "All clean"
 }

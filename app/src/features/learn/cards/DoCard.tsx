@@ -8,7 +8,7 @@ import { formatAmount } from '../../../lib/format';
 import { t } from '../../../lib/i18n';
 import type { ActionId, LessonState } from '../../../lib/lessonEngine';
 import { Banner, Body, Button, Small } from '../../../ui/kit';
-import { colors, font, radius } from '../../../ui/theme';
+import { colors, family, font, radius } from '../../../ui/theme';
 import { QrScanner } from '../../scanner/QrScanner';
 import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions';
 
@@ -114,7 +114,7 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
 
 const styles = StyleSheet.create({
   prompt: { fontSize: font.large, lineHeight: 26 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, backgroundColor: colors.surface },
+  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
   inputError: { borderColor: colors.danger },
   error: { color: colors.danger },
 });

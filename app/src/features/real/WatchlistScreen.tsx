@@ -10,7 +10,7 @@ import { formatPct, formatUsd } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { loadWatchlist, saveWatchlist } from '../../lib/watchlist';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, radius } from '../../ui/theme';
+import { colors, family, radius } from '../../ui/theme';
 import { getTokensChunked } from './walletData';
 
 export function WatchlistScreen() {
@@ -99,5 +99,5 @@ export function WatchlistScreen() {
 const styles = StyleSheet.create({
   between: { justifyContent: 'space-between' },
   bold: { fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, backgroundColor: colors.surface },
+  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
 });

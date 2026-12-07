@@ -300,5 +300,10 @@
   "checkup.fixed": "Pronto! As permissões foram revogadas.",
   "common.back": "Voltar",
   "checkup.fixRound": "Resolver {count} de {total} agora",
-  "checkup.nextRound": "Próxima rodada"
+  "checkup.nextRound": "Próxima rodada",
+  "risk.meaning.green": "Menos armadilhas conhecidas. Não quer dizer que vai subir.",
+  "risk.meaning.yellow": "Tem sinais de alerta. Leia os motivos antes de mexer.",
+  "risk.meaning.red": "Vários sinais de armadilha. Só siga se souber o que está fazendo.",
+  "practice.mark": "TREINO · DEVNET",
+  "checkup.stampClean": "Tudo limpo"
 }
