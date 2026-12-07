@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
+import { PriceChart } from '../../components/PriceChart';
 import { RiskLight } from '../../components/RiskLight';
 import { classifyQuery } from '../../lib/discover';
 import { getRisk, getSignals } from '../../lib/api';
@@ -117,6 +118,7 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
             <Mono style={styles.address}>{state.address}</Mono>
           </View>
           <RiskLight level={risk.level} reasons={risk.reasons} />
+          {state.token && <PriceChart address={state.address} />}
           {state.token && <LiveSignals address={state.address} />}
           <Small>{t('scanner.disclaimer')}</Small>
           <CoinGeckoAttribution />

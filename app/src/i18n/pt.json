@@ -444,5 +444,14 @@
   "discover.pool": "Pool {usd}",
   "risk.reason.reported": "Pessoas denunciaram como suspeito no GeckoTerminal.",
   "risk.reason.dumping": "Muito mais gente vendendo do que comprando na última hora.",
-  "scanner.search": "Buscar"
+  "scanner.search": "Buscar",
+  "chart.title": "Preço",
+  "chart.unavailable": "Ainda não há histórico de preço deste token.",
+  "chart.range.1d": "1D",
+  "chart.range.7d": "7D",
+  "chart.range.30d": "30D",
+  "chart.range.1y": "1A",
+  "chart.low": "Mín. {usd}",
+  "chart.high": "Máx. {usd}",
+  "chart.a11y": "Gráfico de preço, {change} no período"
 }
