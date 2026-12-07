@@ -453,5 +453,6 @@
   "chart.range.1y": "1A",
   "chart.low": "Mín. {usd}",
   "chart.high": "Máx. {usd}",
-  "chart.a11y": "Gráfico de preço, {change} no período"
+  "chart.a11y": "Gráfico de preço, {change} no período",
+  "scanner.tooShort": "Digite pelo menos 2 letras do nome, ou cole o endereço."
 }

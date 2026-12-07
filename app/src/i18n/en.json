@@ -453,5 +453,6 @@
   "chart.range.1y": "1Y",
   "chart.low": "Low {usd}",
   "chart.high": "High {usd}",
-  "chart.a11y": "Price chart, {change} in this period"
+  "chart.a11y": "Price chart, {change} in this period",
+  "scanner.tooShort": "Type at least 2 letters of the name, or paste the address."
 }

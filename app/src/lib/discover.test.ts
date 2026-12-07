@@ -1,4 +1,4 @@
-import { classifyQuery, launchCheck, sinceLabel } from './discover';
+import { classifyQuery, launchCheck, sinceLabel, submitAction } from './discover';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const launch = { liquidityUsd: 50_000, susReports: 0, buys1h: 30, sells1h: 10 };
@@ -9,6 +9,20 @@ describe('classifyQuery', () => {
     expect(classifyQuery('bonk')).toBe('name');
     expect(classifyQuery('b')).toBe('empty');
     expect(classifyQuery('   ')).toBe('empty');
+  });
+});
+
+describe('submitAction', () => {
+  it('pressing the button with nothing typed does nothing (no error, lists stay)', () => {
+    expect(submitAction('')).toBe('nothing');
+    expect(submitAction('   ')).toBe('nothing');
+  });
+  it('one letter asks for more instead of calling it a bad address', () => {
+    expect(submitAction('b')).toBe('too_short');
+  });
+  it('a name searches, an address checks', () => {
+    expect(submitAction('bonk')).toBe('search');
+    expect(submitAction(BONK)).toBe('check');
   });
 });
 

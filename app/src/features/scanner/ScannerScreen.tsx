@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { PriceChart } from '../../components/PriceChart';
 import { RiskLight } from '../../components/RiskLight';
-import { classifyQuery } from '../../lib/discover';
+import { classifyQuery, submitAction } from '../../lib/discover';
 import { getRisk, getSignals } from '../../lib/api';
 import { t, useLocale } from '../../lib/i18n';
 import { scoreRisk } from '../../lib/risk';
@@ -53,12 +53,13 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
   async function scan(raw: string) {
     const id = ++latest.current; // a slow earlier lookup must not overwrite a newer one
     const address = raw.trim();
-    const k = classifyQuery(address);
-    if (k === 'name') {
+    const action = submitAction(address);
+    if (action === 'nothing') return; // empty box: keep the lists, no error
+    if (action === 'search') {
       setDebounced(address); // search now instead of waiting for the pause
       return;
     }
-    if (k !== 'address') {
+    if (action === 'too_short') {
       setState({ kind: 'invalid' });
       return;
     }
@@ -105,9 +106,9 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
       </Card>
 
       {state.kind === 'idle' && kind === 'name' && classifyQuery(debounced) === 'name' && <SearchResults query={debounced} onPick={pick} />}
-      {state.kind === 'idle' && kind === 'empty' && <DiscoverHome onPick={pick} />}
+      {(state.kind === 'idle' || state.kind === 'invalid') && kind === 'empty' && <DiscoverHome onPick={pick} />}
       {state.kind === 'loading' && <ActivityIndicator size="large" color={colors.primary} />}
-      {state.kind === 'invalid' && <Banner tone="danger">{t('scanner.notAddress')}</Banner>}
+      {state.kind === 'invalid' && <Banner tone="info">{t('scanner.tooShort')}</Banner>}
       {state.kind === 'error' && <Banner tone="danger">{t('scanner.unavailable')}</Banner>}
       {state.kind === 'result' && risk && (
         <View style={styles.result}>

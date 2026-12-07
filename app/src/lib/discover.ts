@@ -8,6 +8,14 @@ export function classifyQuery(raw: string): 'address' | 'name' | 'empty' {
   return q.length >= 2 ? 'name' : 'empty';
 }
 
+/** What the Check/Search button does with what is typed. */
+export function submitAction(raw: string): 'check' | 'search' | 'too_short' | 'nothing' {
+  const k = classifyQuery(raw);
+  if (k === 'address') return 'check';
+  if (k === 'name') return 'search';
+  return raw.trim() ? 'too_short' : 'nothing';
+}
+
 export type LaunchInput = { liquidityUsd: number | null; susReports: number | null; buys1h: number | null; sells1h: number | null };
 
 /**
