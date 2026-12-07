@@ -25,9 +25,6 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="wallet" options={{ title: t('tab.home'), tabBarIcon: icon('home') }} />
       <Tabs.Screen name="scanner" options={{ title: t('tab.explore'), tabBarIcon: icon('explore') }} />
-      {/* Reached from the home (learning card, avatar): routes and deep links stay, the tab bar gets simpler. */}
-      <Tabs.Screen name="learn" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   )
 }

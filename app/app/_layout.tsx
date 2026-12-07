@@ -46,6 +46,9 @@ export default function RootLayout() {
         <DailySetup />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          {/* Opened from the home (learning card, avatar), over the tab bar. */}
+          <Stack.Screen name="learn" />
+          <Stack.Screen name="settings" />
           <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
           <Stack.Screen name="+not-found" />
         </Stack>
