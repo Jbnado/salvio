@@ -432,7 +432,7 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       {coin(42, 56, 22, 'SOL')}
       <R x={14} y={92} w={58} h={22} r={4} dash="5 4" />
       <T x={43} y={108} size={10}>
-        DEVNET
+        $0
       </T>
       <T x={200} y={74} size={15}>
         2 min
@@ -457,7 +457,7 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       {slip(14, 18, 96, 112, 'mint')}
       <R x={24} y={30} w={76} h={20} r={3} dash="5 4" />
       <T x={62} y={45} size={10}>
-        DEVNET
+        $0
       </T>
       {lines(30, 70, 62, 3)}
       {arrow(118, 74, 134, 74)}

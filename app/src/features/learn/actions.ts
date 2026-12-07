@@ -25,13 +25,18 @@ export type LessonWallet = {
 };
 
 export type ActionContext = { wallet: LessonWallet; target?: string; pollMs?: number; timeoutMs?: number };
-export type ActionResult = { signature?: string; simulated?: { amountSol: number; outUsdc: number } };
+export type ActionResult = {
+  signature?: string;
+  simulated?: { amountSol: number; outUsdc: number };
+  /** Done in the practice wallet inside Salvio: nothing on any blockchain, no explorer link. */
+  practice?: boolean;
+};
 
 export const LESSON_SEND_SOL = 0.01;
 export const LESSON_SIM_SOL = 0.01;
 const ENOUGH_PRACTICE_LAMPORTS = 0.02 * LAMPORTS_PER_SOL;
 const FEE_LAMPORTS = 10_000;
-const SIM_SLIPPAGE_BPS = 50;
+export const SIM_SLIPPAGE_BPS = 50;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,7 +54,7 @@ async function requireSol(w: LessonWallet, who: PublicKey, lamports: number) {
   if ((await w.connection.getBalance(who)) < lamports + FEE_LAMPORTS) throw new ActionError('insufficient_funds');
 }
 
-async function solPrice(): Promise<number> {
+export async function solPrice(): Promise<number> {
   const [sol] = await getTokens([SOL_MINT]);
   if (!sol?.priceUsd) throw new ActionError('network');
   return sol.priceUsd;

@@ -7,6 +7,7 @@ import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { clearLessonPosition, loadLessonPosition, resumeIndex, saveLessonPosition } from '../../lib/lessonResume';
 import { type ActionId, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
+import { usePracticeMode } from '../../state/practiceMode';
 import { useProgress } from '../../state/ProgressProvider';
 import { artFor } from '../../ui/art/names';
 import { Banner, Body, Button, Card, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
@@ -49,6 +50,7 @@ function ResumingPlayer({ lesson }: { lesson: Lesson }) {
 function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
   useLocale();
   const { complete } = useProgress();
+  const [mode] = usePracticeMode();
   const [state, dispatch] = useReducer(
     (s: LessonState, e: LessonEvent) => lessonReducer(lesson, s, e),
     startAt,
@@ -56,7 +58,7 @@ function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
   );
   const [lastTx, setLastTx] = useState<ActionResult | null>(null);
   /** The action just finished and the card it was on: its explanation stays for exactly the next card. */
-  const [after, setAfter] = useState<{ action: ActionId; atCard: number } | null>(null);
+  const [after, setAfter] = useState<{ action: ActionId; atCard: number; practice: boolean } | null>(null);
   const saved = useRef(false);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
         </Pressable>
         <ProgressBar value={progress} style={styles.flex} />
       </Row>
-      <PracticeMark label={t('practice.mark')} />
+      <PracticeMark label={t(mode === 'sim' ? 'practice.mark' : 'practice.mark.devnet')} />
       <Title>{t(lesson.titleKey)}</Title>
 
       {lastTx && <TxSuccess result={lastTx} />}
@@ -93,7 +95,7 @@ function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
             <MaterialIcons name="lightbulb-outline" size={22} color={colors.primary} />
             <Small style={styles.afterTitle}>{t('do.after.title')}</Small>
           </Row>
-          <Body>{t(`do.after.${after.action}`)}</Body>
+          <Body>{t(after.practice ? `do.after.practice.${after.action}` : `do.after.${after.action}`)}</Body>
         </Card>
       )}
 
@@ -130,7 +132,7 @@ function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
           onStart={() => dispatch({ type: 'ACTION_START' })}
           onOk={(r) => {
             if (r.signature || r.simulated) setLastTx(r);
-            setAfter({ action: card.action, atCard: state.cardIndex });
+            setAfter({ action: card.action, atCard: state.cardIndex, practice: !!r.practice && card.action !== 'scan_token' });
             dispatch({ type: 'ACTION_OK', signature: r.signature });
           }}
           onFailed={(e) => dispatch({ type: 'ACTION_FAILED', error: e.kind })}
@@ -145,10 +147,10 @@ function TxSuccess({ result }: { result: ActionResult }) {
     <>
       <Banner tone="success">
         {result.simulated
-          ? t('do.simulated', { sol: result.simulated.amountSol, usdc: formatAmount(result.simulated.outUsdc) })
-          : t('do.success')}
+          ? t(result.practice ? 'do.simulated.practice' : 'do.simulated', { sol: result.simulated.amountSol, usdc: formatAmount(result.simulated.outUsdc) })
+          : t(result.practice ? 'do.success.practice' : 'do.success')}
       </Banner>
-      {result.signature && (
+      {result.signature && !result.practice && (
         <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(result.signature!, DEVNET))} />
       )}
     </>

@@ -1,12 +1,14 @@
 import { Alert, Linking } from 'react-native'
 import { CoinGeckoAttribution } from '@/src/components/CoinGeckoAttribution'
 import { t, useLocale } from '@/src/lib/i18n'
+import { usePracticeMode } from '@/src/state/practiceMode'
 import { useProgress } from '@/src/state/ProgressProvider'
 import { Body, Button, Card, Row, Screen, Small, Title } from '@/src/ui/kit'
 
 export default function SettingsScreen() {
   const [locale, setLocale] = useLocale()
   const { reset } = useProgress()
+  const [practice, setPractice] = usePracticeMode()
 
   return (
     <Screen>
@@ -18,6 +20,15 @@ export default function SettingsScreen() {
           <Button kind={locale === 'en' ? 'primary' : 'secondary'} label="English" onPress={() => setLocale('en')} style={{ flex: 1 }} />
           <Button kind={locale === 'pt' ? 'primary' : 'secondary'} label="Português" onPress={() => setLocale('pt')} style={{ flex: 1 }} />
         </Row>
+      </Card>
+
+      <Card>
+        <Body style={{ fontWeight: '700' }}>{t('settings.practice')}</Body>
+        <Row>
+          <Button kind={practice === 'sim' ? 'primary' : 'secondary'} label={t('settings.practice.sim')} onPress={() => setPractice('sim')} style={{ flex: 1 }} />
+          <Button kind={practice === 'devnet' ? 'primary' : 'secondary'} label={t('settings.practice.devnet')} onPress={() => setPractice('devnet')} style={{ flex: 1 }} />
+        </Row>
+        <Small>{t('settings.practice.body')}</Small>
       </Card>
 
       <Card>

@@ -52,5 +52,6 @@ describe('lesson explanations', () => {
     const d = dict as Record<string, string>;
     for (const a of actions) expect(d[`do.after.${a}`]).toBeTruthy();
     for (const c of coins) expect(d[`tm.coin.${c}`]).toBeTruthy();
+    for (const a of actions.filter((x) => x !== 'scan_token')) expect(d[`do.after.practice.${a}`]).toBeTruthy();
   });
 });

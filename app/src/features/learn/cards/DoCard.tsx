@@ -12,7 +12,10 @@ import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, family, font, radius } from '../../../ui/theme';
 import { QrScanner } from '../../scanner/QrScanner';
 import { WalletAppLinks } from '../../../components/WalletAppLinks';
+import { usePracticeMode } from '../../../state/practiceMode';
 import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions';
+import { practiceApproval, runPracticeAction, type Approval } from '../practiceActions';
+import { PracticeApprovalSheet } from './PracticeApprovalSheet';
 
 type Props = {
   action: ActionId;
@@ -25,6 +28,10 @@ type Props = {
 
 export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Props) {
   const wallet = useMobileWallet();
+  const [mode] = usePracticeMode();
+  const sim = mode === 'sim';
+  /** Open while the practice wallet waits for Approve/Reject. */
+  const [approval, setApproval] = useState<Approval | null>(null);
   const [target, setTarget] = useState('');
   /** Sending back to the faucet is the default; another address is opt-in. */
   const [custom, setCustom] = useState(false);
@@ -34,15 +41,34 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
 
   const targetInvalid = action === 'send_sol' && custom && target.trim() !== '' && !isValidSolanaAddress(target.trim());
 
+  function fail(e: unknown) {
+    const err = e instanceof ActionError ? e : new ActionError('unknown');
+    setRetryAfterSec(err.retryAfterSec);
+    onFailed(err);
+  }
+
   async function go() {
     onStart();
+    const to = (custom && target.trim()) || undefined;
     try {
-      const r = await runAction(action, { wallet, target: (custom && target.trim()) || undefined });
-      onOk(r);
+      if (sim) {
+        const a = await practiceApproval(action, to);
+        if (a) return setApproval(a); // the sheet decides
+        return onOk(await runPracticeAction(action, null));
+      }
+      onOk(await runAction(action, { wallet, target: to }));
     } catch (e) {
-      const err = e instanceof ActionError ? e : new ActionError('unknown');
-      setRetryAfterSec(err.retryAfterSec);
-      onFailed(err);
+      fail(e);
+    }
+  }
+
+  async function approve() {
+    const a = approval;
+    setApproval(null);
+    try {
+      onOk(await runPracticeAction(action, a));
+    } catch (e) {
+      fail(e);
     }
   }
 
@@ -52,7 +78,7 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
     <>
       <Body style={styles.prompt}>{t(promptKey)}</Body>
 
-      {action === 'connect_wallet' && wallet.account && <Banner tone="success">{t('do.connected')}</Banner>}
+      {action === 'connect_wallet' && !sim && wallet.account && <Banner tone="success">{t('do.connected')}</Banner>}
 
       {action === 'send_sol' && (
         <>
@@ -100,7 +126,7 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
         </>
       )}
 
-      {needsWalletSignature(action) && (
+      {!sim && needsWalletSignature(action) && (
         <Card>
           <Row>
             <MaterialIcons name="swap-horiz" size={22} color={colors.primary} />
@@ -135,7 +161,7 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
           <Banner tone="danger">
             {state.lastError === 'faucet_rate_limited'
               ? t('tx.error.faucet_rate_limited', { min: Math.ceil((retryAfterSec ?? 3600) / 60) })
-              : state.lastError === 'user_rejected' && needsWalletSignature(action)
+              : state.lastError === 'user_rejected' && !sim && needsWalletSignature(action)
                 ? t('tx.error.lesson.user_rejected')
                 : t(`tx.error.${state.lastError}`)}
           </Banner>
@@ -144,7 +170,16 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
       )}
 
       {/* No wallet yet, or the connect failed because none is installed: install it from the exact store page. */}
-      {((action === 'connect_wallet' && !wallet.account) || state.lastError === 'no_wallet') && <WalletAppLinks />}
+      {!sim && ((action === 'connect_wallet' && !wallet.account) || state.lastError === 'no_wallet') && <WalletAppLinks />}
+
+      <PracticeApprovalSheet
+        approval={approval}
+        onApprove={approve}
+        onReject={() => {
+          setApproval(null);
+          fail(new ActionError('user_rejected'));
+        }}
+      />
 
     </>
   );

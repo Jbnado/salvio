@@ -9,6 +9,7 @@ import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import type { Lesson } from '../../lib/lessonEngine';
 import { isLessonUnlocked, isQuizUnlocked, QUIZ_AFTER_LESSON, type Progress } from '../../lib/progress';
+import { usePracticeMode } from '../../state/practiceMode';
 import { useProgress } from '../../state/ProgressProvider';
 import { Banner, Body, Button, Card, Mono, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors } from '../../ui/theme';
@@ -16,6 +17,7 @@ import { colors } from '../../ui/theme';
 export function HomeScreen() {
   useLocale();
   const { progress, skipToReal } = useProgress();
+  const [mode] = usePracticeMode();
   const { account } = useMobileWallet();
   const owner = account?.address.toBase58();
   const seeker = useQuery({ queryKey: ['seeker', owner], queryFn: () => getSeeker(owner!), enabled: !!owner, staleTime: 3_600_000 });
@@ -33,7 +35,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <PracticeMark label={t('practice.mark')} />
+      <PracticeMark label={t(mode === 'sim' ? 'practice.mark' : 'practice.mark.devnet')} />
       <Title>{t('learn.title')}</Title>
       <Body muted>{t('learn.subtitle')}</Body>
       {isSeeker && <Banner tone="success">{t('seeker.welcome')}</Banner>}
