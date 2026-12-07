@@ -1,119 +1,134 @@
-import { type ParsedAccountData, PublicKey, VersionedTransaction } from '@solana/web3.js';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMobileWallet } from '@wallet-ui/react-native-web3js';
-import { Buffer } from 'buffer';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, TextInput } from 'react-native';
-import { CoachNote } from '../../components/CoachNote';
-import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
-import { RealMoneyBanner } from '../../components/RealMoneyBanner';
-import { RiskLight } from '../../components/RiskLight';
-import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api';
-import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances';
-import { BLOCKING, coachForSwap } from '../../lib/coach';
-import { formatAmount } from '../../lib/format';
-import { t, useLocale } from '../../lib/i18n';
-import { resolveSwapOutput, riskGate } from '../../lib/gates';
-import { scoreRisk } from '../../lib/risk';
-import { confirmOrThrow, toRawAmount } from '../../lib/tx';
-import { classifyTxError, txErrorKey } from '../../lib/txErrors';
-import type { SwapQuote } from '../../lib/types';
-import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, family, radius } from '../../ui/theme';
-import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
-import { useWalletData } from './walletData';
+import { type ParsedAccountData, PublicKey, VersionedTransaction } from '@solana/web3.js'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMobileWallet } from '@wallet-ui/react-native-web3js'
+import { Buffer } from 'buffer'
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { Linking, Pressable, StyleSheet, Switch, TextInput } from 'react-native'
+import { CoachNote } from '../../components/CoachNote'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
+import { RealMoneyBanner } from '../../components/RealMoneyBanner'
+import { RiskLight } from '../../components/RiskLight'
+import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api'
+import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances'
+import { BLOCKING, coachForSwap } from '../../lib/coach'
+import { formatAmount } from '../../lib/format'
+import { t, useLocale } from '../../lib/i18n'
+import { resolveSwapOutput, riskGate } from '../../lib/gates'
+import { scoreRisk } from '../../lib/risk'
+import { confirmOrThrow, toRawAmount } from '../../lib/tx'
+import { classifyTxError, txErrorKey } from '../../lib/txErrors'
+import type { SwapQuote } from '../../lib/types'
+import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit'
+import { colors, family, radius } from '../../ui/theme'
+import { explorerTx, MAINNET } from '../../wallet/WalletProviders'
+import { useWalletData } from './walletData'
 
 const OUTPUTS = [
   { mint: USDC_MINT, symbol: 'USDC' },
   { mint: BONK_MINT, symbol: 'BONK' },
   { mint: JUP_MINT, symbol: 'JUP' },
-];
-const SLIPPAGES = [50, 100, 300];
+]
+const SLIPPAGES = [50, 100, 300]
 
 export function SwapScreen() {
-  useLocale();
-  const qc = useQueryClient();
-  const { account, connection, signAndSendTransaction } = useMobileWallet();
-  const owner = account?.address;
-  const wallet = useWalletData(connection, owner);
-  const [outMint, setOutMint] = useState(USDC_MINT);
-  const [customMint, setCustomMint] = useState('');
-  const [amount, setAmount] = useState('0.01');
-  const [slippageBps, setSlippageBps] = useState(50);
-  const [quote, setQuote] = useState<SwapQuote | null>(null);
-  const [quoting, setQuoting] = useState(false);
-  const [ack, setAck] = useState(false);
-  const [swapping, setSwapping] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [failedSig, setFailedSig] = useState<string | null>(null);
-  const [signature, setSignature] = useState<string | null>(null);
+  useLocale()
+  const qc = useQueryClient()
+  const { account, connection, signAndSendTransaction } = useMobileWallet()
+  const owner = account?.address
+  const wallet = useWalletData(connection, owner)
+  const [outMint, setOutMint] = useState(USDC_MINT)
+  const [customMint, setCustomMint] = useState('')
+  const [amount, setAmount] = useState('0.01')
+  const [slippageBps, setSlippageBps] = useState(50)
+  const [quote, setQuote] = useState<SwapQuote | null>(null)
+  const [quoting, setQuoting] = useState(false)
+  const [ack, setAck] = useState(false)
+  const [swapping, setSwapping] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [failedSig, setFailedSig] = useState<string | null>(null)
+  const [signature, setSignature] = useState<string | null>(null)
 
-  const { mint: output, invalid: invalidMint } = resolveSwapOutput(customMint, outMint);
-  const lamports = toRawAmount(amount, 9);
+  const { mint: output, invalid: invalidMint } = resolveSwapOutput(customMint, outMint)
+  const lamports = toRawAmount(amount, 9)
 
   const outDecimals = useQuery({
     queryKey: ['decimals', output],
     enabled: !!output,
     queryFn: async () => {
-      const info = await connection.getParsedAccountInfo(new PublicKey(output!));
-      return ((info.value?.data as ParsedAccountData | undefined)?.parsed?.info?.decimals as number | undefined) ?? null;
+      const info = await connection.getParsedAccountInfo(new PublicKey(output!))
+      return ((info.value?.data as ParsedAccountData | undefined)?.parsed?.info?.decimals as number | undefined) ?? null
     },
-  });
-  const outRisk = useQuery({ queryKey: ['risk', output], queryFn: () => getRisk(output!), enabled: !!output });
-  const risk = outRisk.isSuccess ? scoreRisk(outRisk.data) : null;
-  const gate = riskGate(outRisk.isSuccess ? 'success' : outRisk.isError ? 'error' : 'loading', risk?.level ?? null);
+  })
+  const outRisk = useQuery({ queryKey: ['risk', output], queryFn: () => getRisk(output!), enabled: !!output })
+  const risk = outRisk.isSuccess ? scoreRisk(outRisk.data) : null
+  const gate = riskGate(outRisk.isSuccess ? 'success' : outRisk.isError ? 'error' : 'loading', risk?.level ?? null)
 
-  const d = wallet.data;
-  const solBalance = d?.solBalance ?? 0;
-  const outputHeld = !!d && !!output && (!!d.meta[output] || d.holdings.some((h) => h.mint === output));
-  const moments = quote && d ? coachForSwap({ quote, solBalance, outputMintHeld: outputHeld }) : [];
-  const noSol = !!d && solBalance === 0;
-  const notEnough = lamports !== null && Number(lamports) / 1e9 > solBalance;
-  const needsAck = gate.needsAck;
-  const canSwap = !!quote && !!output && !gate.blocked && !!owner && !noSol && !notEnough && !moments.some((m) => BLOCKING.has(m)) && (!needsAck || ack) && !swapping;
+  const d = wallet.data
+  const solBalance = d?.solBalance ?? 0
+  const outputHeld = !!d && !!output && (!!d.meta[output] || d.holdings.some((h) => h.mint === output))
+  const moments = quote && d ? coachForSwap({ quote, solBalance, outputMintHeld: outputHeld }) : []
+  const noSol = !!d && solBalance === 0
+  const notEnough = lamports !== null && Number(lamports) / 1e9 > solBalance
+  const needsAck = gate.needsAck
+  const canSwap =
+    !!quote &&
+    !!output &&
+    !gate.blocked &&
+    !!owner &&
+    !noSol &&
+    !notEnough &&
+    !moments.some((m) => BLOCKING.has(m)) &&
+    (!needsAck || ack) &&
+    !swapping
 
   async function getQuote() {
-    if (lamports === null || !output) return;
-    setQuoting(true);
-    setError(null);
-    setQuote(null);
+    if (lamports === null || !output) return
+    setQuoting(true)
+    setError(null)
+    setQuote(null)
     try {
-      setQuote(await getSwapQuote({ inputMint: SOL_MINT, outputMint: output, amount: lamports.toString(), slippageBps }));
+      setQuote(
+        await getSwapQuote({ inputMint: SOL_MINT, outputMint: output, amount: lamports.toString(), slippageBps }),
+      )
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'no_route' ? t('swap.noRoute') : t('swap.quoteError'));
+      setError(e instanceof ApiError && e.code === 'no_route' ? t('swap.noRoute') : t('swap.quoteError'))
     } finally {
-      setQuoting(false);
+      setQuoting(false)
     }
   }
 
   async function swap() {
-    if (!quote || !owner) return;
-    setSwapping(true);
-    setError(null);
-    setFailedSig(null);
-    let sig: string | undefined;
+    if (!quote || !owner) return
+    setSwapping(true)
+    setError(null)
+    setFailedSig(null)
+    let sig: string | undefined
     try {
-      const built = await getSwapTx(quote.raw, owner.toBase58());
-      const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(built.txBase64, 'base64')));
-      const slot = await connection.getSlot();
-      sig = await signAndSendTransaction(tx, slot);
-      await confirmOrThrow(connection, { signature: sig, blockhash: tx.message.recentBlockhash, lastValidBlockHeight: built.lastValidBlockHeight });
-      setSignature(sig);
-      void qc.invalidateQueries({ queryKey: ['wallet'] });
+      const built = await getSwapTx(quote.raw, owner.toBase58())
+      const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(built.txBase64, 'base64')))
+      const slot = await connection.getSlot()
+      sig = await signAndSendTransaction(tx, slot)
+      await confirmOrThrow(connection, {
+        signature: sig,
+        blockhash: tx.message.recentBlockhash,
+        lastValidBlockHeight: built.lastValidBlockHeight,
+      })
+      setSignature(sig)
+      void qc.invalidateQueries({ queryKey: ['wallet'] })
     } catch (e) {
-      const kind = classifyTxError(e);
-      setError(t(txErrorKey(kind, 'mainnet')));
-      if (sig) setFailedSig(sig);
-      if (kind === 'failed_onchain') setQuote(null); // usually the price moved past the slippage: force a fresh quote
-      void qc.invalidateQueries({ queryKey: ['wallet'] });
+      const kind = classifyTxError(e)
+      setError(t(txErrorKey(kind, 'mainnet')))
+      if (sig) setFailedSig(sig)
+      if (kind === 'failed_onchain') setQuote(null) // usually the price moved past the slippage: force a fresh quote
+      void qc.invalidateQueries({ queryKey: ['wallet'] })
     } finally {
-      setSwapping(false);
+      setSwapping(false)
     }
   }
 
-  const outSymbol = OUTPUTS.find((o) => o.mint === output)?.symbol ?? outRisk.data?.symbol ?? '?';
-  const outUi = quote && typeof outDecimals.data === 'number' ? Number(quote.outAmount) / 10 ** outDecimals.data : null;
+  const outSymbol = OUTPUTS.find((o) => o.mint === output)?.symbol ?? outRisk.data?.symbol ?? '?'
+  const outUi = quote && typeof outDecimals.data === 'number' ? Number(quote.outAmount) / 10 ** outDecimals.data : null
 
   if (signature) {
     return (
@@ -123,7 +138,7 @@ export function SwapScreen() {
         <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(signature, MAINNET))} />
         <Button label={t('common.done')} onPress={() => router.back()} />
       </Screen>
-    );
+    )
   }
 
   return (
@@ -136,8 +151,8 @@ export function SwapScreen() {
         style={styles.input}
         value={amount}
         onChangeText={(v) => {
-          setAmount(v);
-          setQuote(null);
+          setAmount(v)
+          setQuote(null)
         }}
         keyboardType="decimal-pad"
       />
@@ -152,10 +167,10 @@ export function SwapScreen() {
             label={o.symbol}
             on={!customMint && o.mint === outMint}
             onPress={() => {
-              setCustomMint('');
-              setOutMint(o.mint);
-              setQuote(null);
-              setAck(false);
+              setCustomMint('')
+              setOutMint(o.mint)
+              setQuote(null)
+              setAck(false)
             }}
           />
         ))}
@@ -164,9 +179,9 @@ export function SwapScreen() {
         style={styles.input}
         value={customMint}
         onChangeText={(v) => {
-          setCustomMint(v);
-          setQuote(null);
-          setAck(false);
+          setCustomMint(v)
+          setQuote(null)
+          setAck(false)
         }}
         placeholder={t('swap.customMint')}
         autoCapitalize="none"
@@ -189,14 +204,20 @@ export function SwapScreen() {
             label={`${bps / 100}%`}
             on={bps === slippageBps}
             onPress={() => {
-              setSlippageBps(bps);
-              setQuote(null);
+              setSlippageBps(bps)
+              setQuote(null)
             }}
           />
         ))}
       </Row>
 
-      <Button kind="secondary" label={t('swap.getQuote')} loading={quoting} disabled={lamports === null || !output} onPress={getQuote} />
+      <Button
+        kind="secondary"
+        label={t('swap.getQuote')}
+        loading={quoting}
+        disabled={lamports === null || !output}
+        onPress={getQuote}
+      />
 
       {quote && (
         <Card>
@@ -221,10 +242,12 @@ export function SwapScreen() {
       )}
 
       {error && <Banner tone="danger">{error}</Banner>}
-      {failedSig && <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(failedSig, MAINNET))} />}
+      {failedSig && (
+        <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(failedSig, MAINNET))} />
+      )}
       <Button label={t('coach.confirmWithWallet')} loading={swapping} disabled={!canSwap} onPress={swap} />
     </Screen>
-  );
+  )
 }
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress(): void }) {
@@ -232,16 +255,32 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress(): v
     <Pressable onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
       <Body style={on ? styles.chipTextOn : undefined}>{label}</Body>
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipTextOn: { color: colors.onPrimary, fontWeight: '700' },
-  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+    fontSize: 15,
+    fontFamily: family.mono,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
   err: { color: colors.danger },
   bold: { fontWeight: '700' },
   flex: { flex: 1 },
-});
+})

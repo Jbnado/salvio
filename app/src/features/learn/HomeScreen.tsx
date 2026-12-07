@@ -1,37 +1,50 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useQuery } from '@tanstack/react-query';
-import { useMobileWallet } from '@wallet-ui/react-native-web3js';
-import { router } from 'expo-router';
-import { Alert, StyleSheet, View } from 'react-native';
-import { LESSONS, REQUIRED_IDS } from '../../lessons';
-import { getSeeker } from '../../lib/api';
-import { formatAmount } from '../../lib/format';
-import { t, useLocale } from '../../lib/i18n';
-import type { Lesson } from '../../lib/lessonEngine';
-import { isLessonUnlocked, isQuizUnlocked, QUIZ_AFTER_LESSON, type Progress } from '../../lib/progress';
-import { usePracticeMode } from '../../state/practiceMode';
-import { useProgress } from '../../state/ProgressProvider';
-import { Banner, Body, Button, Card, Mono, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors } from '../../ui/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useQuery } from '@tanstack/react-query'
+import { useMobileWallet } from '@wallet-ui/react-native-web3js'
+import { router } from 'expo-router'
+import { Alert, StyleSheet, View } from 'react-native'
+import { LESSONS, REQUIRED_IDS } from '../../lessons'
+import { getSeeker } from '../../lib/api'
+import { formatAmount } from '../../lib/format'
+import { t, useLocale } from '../../lib/i18n'
+import type { Lesson } from '../../lib/lessonEngine'
+import { isLessonUnlocked, isQuizUnlocked, QUIZ_AFTER_LESSON, type Progress } from '../../lib/progress'
+import { usePracticeMode } from '../../state/practiceMode'
+import { useProgress } from '../../state/ProgressProvider'
+import { Banner, Body, Button, Card, Mono, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit'
+import { colors } from '../../ui/theme'
 
 export function HomeScreen() {
-  useLocale();
-  const { progress, skipToReal } = useProgress();
-  const [mode] = usePracticeMode();
-  const { account } = useMobileWallet();
-  const owner = account?.address.toBase58();
-  const seeker = useQuery({ queryKey: ['seeker', owner], queryFn: () => getSeeker(owner!), enabled: !!owner, staleTime: 3_600_000 });
-  const isSeeker = seeker.data?.genesis === true;
+  useLocale()
+  const { progress, skipToReal } = useProgress()
+  const [mode] = usePracticeMode()
+  const { account } = useMobileWallet()
+  const owner = account?.address.toBase58()
+  const seeker = useQuery({
+    queryKey: ['seeker', owner],
+    queryFn: () => getSeeker(owner!),
+    enabled: !!owner,
+    staleTime: 3_600_000,
+  })
+  const isSeeker = seeker.data?.genesis === true
 
-  const requiredDone = REQUIRED_IDS.filter((id) => progress.completed.includes(id)).length;
+  const requiredDone = REQUIRED_IDS.filter((id) => progress.completed.includes(id)).length
   // Seeker owners get the SKR lesson at the top; everyone else sees it at the end as optional.
-  const ordered = isSeeker ? [...LESSONS].sort((a, b) => Number(!!b.seekerFeatured) - Number(!!a.seekerFeatured)) : LESSONS;
+  const ordered = isSeeker
+    ? [...LESSONS].sort((a, b) => Number(!!b.seekerFeatured) - Number(!!a.seekerFeatured))
+    : LESSONS
 
   const confirmSkip = () =>
     Alert.alert(t('learn.skip'), t('learn.skipConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('learn.skipYes'), onPress: () => { skipToReal(); router.push('/wallet'); } },
-    ]);
+      {
+        text: t('learn.skipYes'),
+        onPress: () => {
+          skipToReal()
+          router.push('/wallet')
+        },
+      },
+    ])
 
   return (
     <Screen>
@@ -44,7 +57,9 @@ export function HomeScreen() {
       <Card>
         <Row style={styles.between}>
           <Body style={styles.bold}>{t('learn.progress', { done: requiredDone, total: REQUIRED_IDS.length })}</Body>
-          <Mono bold style={styles.xp}>{t('learn.xp', { xp: progress.xp })}</Mono>
+          <Mono bold style={styles.xp}>
+            {t('learn.xp', { xp: progress.xp })}
+          </Mono>
         </Row>
         <ProgressBar value={requiredDone / REQUIRED_IDS.length} />
       </Card>
@@ -91,15 +106,14 @@ export function HomeScreen() {
         )}
       </Card>
     </Screen>
-  );
-
+  )
 }
 
 function LessonRow({ lesson, featured, progress }: { lesson: Lesson; featured: boolean; progress: Progress }) {
-  const done = progress.completed.includes(lesson.id);
-  const unlocked = isLessonUnlocked(progress, REQUIRED_IDS, lesson.id);
-  const iconName = done ? 'check-circle' : unlocked ? 'play-circle-filled' : 'lock';
-  const iconColor = done ? colors.success : unlocked ? colors.primary : colors.textSubtle;
+  const done = progress.completed.includes(lesson.id)
+  const unlocked = isLessonUnlocked(progress, REQUIRED_IDS, lesson.id)
+  const iconName = done ? 'check-circle' : unlocked ? 'play-circle-filled' : 'lock'
+  const iconColor = done ? colors.success : unlocked ? colors.primary : colors.textSubtle
   return (
     <Card
       onPress={unlocked ? () => router.push({ pathname: '/learn/lesson/[id]', params: { id: lesson.id } }) : undefined}
@@ -119,7 +133,7 @@ function LessonRow({ lesson, featured, progress }: { lesson: Lesson; featured: b
         </View>
       </Row>
     </Card>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -133,4 +147,4 @@ const styles = StyleSheet.create({
   quiz: { backgroundColor: colors.primary },
   onInk: { color: colors.onPrimary },
   onInkSoft: { color: colors.primarySoft },
-});
+})

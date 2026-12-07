@@ -1,13 +1,13 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Linking } from 'react-native';
-import { t } from '../lib/i18n';
-import { playStoreUrls, WALLET_APPS } from '../lib/walletApps';
-import { Body, Button, Card, Small } from '../ui/kit';
-import { colors } from '../ui/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Linking } from 'react-native'
+import { t } from '../lib/i18n'
+import { playStoreUrls, WALLET_APPS } from '../lib/walletApps'
+import { Body, Button, Card, Small } from '../ui/kit'
+import { colors } from '../ui/theme'
 
 function openStore(packageId: string) {
-  const urls = playStoreUrls(packageId);
-  Linking.openURL(urls.app).catch(() => Linking.openURL(urls.web));
+  const urls = playStoreUrls(packageId)
+  Linking.openURL(urls.app).catch(() => Linking.openURL(urls.web))
 }
 
 /** Install a wallet from the exact Play Store listing, right where the app asks for one. */
@@ -27,5 +27,5 @@ export function WalletAppLinks() {
       ))}
       <Small>{t('walletApps.seeker')}</Small>
     </Card>
-  );
+  )
 }

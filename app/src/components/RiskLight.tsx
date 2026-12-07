@@ -1,23 +1,23 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { StyleSheet, Text, View } from 'react-native';
-import { t } from '../lib/i18n';
-import type { RiskLevel, RiskReason } from '../lib/risk';
-import { Card, Perforation, Stamp } from '../ui/kit';
-import { colors, family, font, space } from '../ui/theme';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { StyleSheet, Text, View } from 'react-native'
+import { t } from '../lib/i18n'
+import type { RiskLevel, RiskReason } from '../lib/risk'
+import { Card, Perforation, Stamp } from '../ui/kit'
+import { colors, family, font, space } from '../ui/theme'
 
-export const RISK_INK: Record<RiskLevel, string> = { green: colors.success, yellow: colors.warning, red: colors.danger };
-const ICON = { green: 'verified', yellow: 'error-outline', red: 'dangerous' } as const;
+export const RISK_INK: Record<RiskLevel, string> = { green: colors.success, yellow: colors.warning, red: colors.danger }
+const ICON = { green: 'verified', yellow: 'error-outline', red: 'dangerous' } as const
 
 /** The verdict slip: a stamp in the risk ink, the word next to it, and every reason in plain language. */
 export function RiskLight({ level, reasons, compact }: { level: RiskLevel; reasons: RiskReason[]; compact?: boolean }) {
-  const ink = RISK_INK[level];
+  const ink = RISK_INK[level]
   if (compact)
     return (
       <View style={styles.compact} accessibilityLabel={t(`risk.level.${level}`)}>
         <MaterialIcons name={ICON[level]} size={18} color={ink} />
         <Text style={[styles.compactText, { color: ink }]}>{t(`risk.level.${level}`)}</Text>
       </View>
-    );
+    )
   return (
     <Card style={styles.slip}>
       <View style={styles.head}>
@@ -35,7 +35,7 @@ export function RiskLight({ level, reasons, compact }: { level: RiskLevel; reaso
         </View>
       ))}
     </Card>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -49,4 +49,4 @@ const styles = StyleSheet.create({
   reasonText: { flex: 1, fontFamily: family.regular, fontSize: 15, lineHeight: 21, color: colors.text },
   compact: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   compactText: { fontFamily: family.bold, fontSize: font.small },
-});
+})

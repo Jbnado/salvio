@@ -15,14 +15,9 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#EEF3EF"
       },
-      "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO"
-      ],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
       "package": "com.salvio.app",
-      "permissions": [
-        "android.permission.CAMERA"
-      ],
+      "permissions": ["android.permission.CAMERA"],
       "versionCode": 2
     },
     "web": {

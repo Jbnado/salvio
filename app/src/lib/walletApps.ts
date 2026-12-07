@@ -5,11 +5,11 @@
 export const WALLET_APPS = [
   { name: 'Phantom', packageId: 'app.phantom' },
   { name: 'Solflare', packageId: 'com.solflare.mobile' },
-] as const;
+] as const
 
 export function playStoreUrls(packageId: string): { app: string; web: string } {
   return {
     app: `market://details?id=${packageId}`,
     web: `https://play.google.com/store/apps/details?id=${packageId}`,
-  };
+  }
 }

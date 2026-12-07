@@ -1,78 +1,78 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useMobileWallet } from '@wallet-ui/react-native-web3js';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Modal, StyleSheet, TextInput, View } from 'react-native';
-import { BONK_MINT } from '../../../lib/balances';
-import { isValidSolanaAddress } from '../../../lib/address';
-import { formatAmount } from '../../../lib/format';
-import { t } from '../../../lib/i18n';
-import { type ActionId, type LessonState, needsWalletSignature, usesPracticeWallet } from '../../../lib/lessonEngine';
-import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit';
-import { colors, family, font, radius } from '../../../ui/theme';
-import { QrScanner } from '../../scanner/QrScanner';
-import { WalletAppLinks } from '../../../components/WalletAppLinks';
-import { usePracticeMode } from '../../../state/practiceMode';
-import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions';
-import { practiceApproval, runPracticeAction, type Approval } from '../practiceActions';
-import { PracticeApprovalSheet } from './PracticeApprovalSheet';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useMobileWallet } from '@wallet-ui/react-native-web3js'
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { Modal, StyleSheet, TextInput, View } from 'react-native'
+import { BONK_MINT } from '../../../lib/balances'
+import { isValidSolanaAddress } from '../../../lib/address'
+import { formatAmount } from '../../../lib/format'
+import { t } from '../../../lib/i18n'
+import { type ActionId, type LessonState, needsWalletSignature, usesPracticeWallet } from '../../../lib/lessonEngine'
+import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit'
+import { colors, family, font, radius } from '../../../ui/theme'
+import { QrScanner } from '../../scanner/QrScanner'
+import { WalletAppLinks } from '../../../components/WalletAppLinks'
+import { usePracticeMode } from '../../../state/practiceMode'
+import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions'
+import { practiceApproval, runPracticeAction, type Approval } from '../practiceActions'
+import { PracticeApprovalSheet } from './PracticeApprovalSheet'
 
 type Props = {
-  action: ActionId;
-  promptKey: string;
-  state: LessonState;
-  onStart(): void;
-  onOk(result: ActionResult): void;
-  onFailed(e: ActionError): void;
-};
+  action: ActionId
+  promptKey: string
+  state: LessonState
+  onStart(): void
+  onOk(result: ActionResult): void
+  onFailed(e: ActionError): void
+}
 
 export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Props) {
-  const wallet = useMobileWallet();
-  const [mode] = usePracticeMode();
-  const sim = usesPracticeWallet(mode, action);
+  const wallet = useMobileWallet()
+  const [mode] = usePracticeMode()
+  const sim = usesPracticeWallet(mode, action)
   /** Open while the practice wallet waits for Approve/Reject. */
-  const [approval, setApproval] = useState<Approval | null>(null);
-  const [target, setTarget] = useState('');
+  const [approval, setApproval] = useState<Approval | null>(null)
+  const [target, setTarget] = useState('')
   /** Sending back to the faucet is the default; another address is opt-in. */
-  const [custom, setCustom] = useState(false);
-  const [scanning, setScanning] = useState(false);
-  const [scannerOpened, setScannerOpened] = useState(false);
-  const [retryAfterSec, setRetryAfterSec] = useState<number | undefined>();
+  const [custom, setCustom] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [scannerOpened, setScannerOpened] = useState(false)
+  const [retryAfterSec, setRetryAfterSec] = useState<number | undefined>()
 
-  const targetInvalid = action === 'send_sol' && custom && target.trim() !== '' && !isValidSolanaAddress(target.trim());
+  const targetInvalid = action === 'send_sol' && custom && target.trim() !== '' && !isValidSolanaAddress(target.trim())
 
   function fail(e: unknown) {
-    const err = e instanceof ActionError ? e : new ActionError('unknown');
-    setRetryAfterSec(err.retryAfterSec);
-    onFailed(err);
+    const err = e instanceof ActionError ? e : new ActionError('unknown')
+    setRetryAfterSec(err.retryAfterSec)
+    onFailed(err)
   }
 
   async function go() {
-    onStart();
-    const to = (custom && target.trim()) || undefined;
+    onStart()
+    const to = (custom && target.trim()) || undefined
     try {
       if (sim) {
-        const a = await practiceApproval(action, to);
-        if (a) return setApproval(a); // the sheet decides
-        return onOk(await runPracticeAction(action, null));
+        const a = await practiceApproval(action, to)
+        if (a) return setApproval(a) // the sheet decides
+        return onOk(await runPracticeAction(action, null))
       }
-      onOk(await runAction(action, { wallet, target: to }));
+      onOk(await runAction(action, { wallet, target: to }))
     } catch (e) {
-      fail(e);
+      fail(e)
     }
   }
 
   async function approve() {
-    const a = approval;
-    setApproval(null);
+    const a = approval
+    setApproval(null)
     try {
-      onOk(await runPracticeAction(action, a));
+      onOk(await runPracticeAction(action, a))
     } catch (e) {
-      fail(e);
+      fail(e)
     }
   }
 
-  const acting = state.status === 'acting';
+  const acting = state.status === 'acting'
 
   return (
     <>
@@ -96,7 +96,14 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
               />
               {targetInvalid && <Small style={styles.error}>{t('scanner.notAddress')}</Small>}
               <Button kind="secondary" label={t('scanner.scanQr')} onPress={() => setScanning(true)} />
-              <Button kind="ghost" label={t('do.send.useFaucet')} onPress={() => { setCustom(false); setTarget(''); }} />
+              <Button
+                kind="ghost"
+                label={t('do.send.useFaucet')}
+                onPress={() => {
+                  setCustom(false)
+                  setTarget('')
+                }}
+              />
             </>
           ) : (
             <>
@@ -117,9 +124,9 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
             <QrScanner
               onCancel={() => setScanning(false)}
               onAddress={(addr) => {
-                setTarget(addr);
-                setCustom(true);
-                setScanning(false);
+                setTarget(addr)
+                setCustom(true)
+                setScanning(false)
               }}
             />
           </Modal>
@@ -142,8 +149,8 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
           <Button
             label={t('do.scan.open')}
             onPress={() => {
-              setScannerOpened(true);
-              router.push({ pathname: '/scan', params: { address: BONK_MINT } });
+              setScannerOpened(true)
+              router.push({ pathname: '/scan', params: { address: BONK_MINT } })
             }}
           />
         )
@@ -170,26 +177,36 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
       )}
 
       {/* No wallet yet, or the connect failed because none is installed: install it from the exact store page. */}
-      {!sim && ((action === 'connect_wallet' && !wallet.account) || state.lastError === 'no_wallet') && <WalletAppLinks />}
+      {!sim && ((action === 'connect_wallet' && !wallet.account) || state.lastError === 'no_wallet') && (
+        <WalletAppLinks />
+      )}
 
       <PracticeApprovalSheet
         approval={approval}
         onApprove={approve}
         onReject={() => {
-          setApproval(null);
-          fail(new ActionError('user_rejected'));
+          setApproval(null)
+          fail(new ActionError('user_rejected'))
         }}
       />
-
     </>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   prompt: { fontSize: font.large, lineHeight: 26 },
-  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+    fontSize: 15,
+    fontFamily: family.mono,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
   inputError: { borderColor: colors.danger },
   error: { color: colors.danger },
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
-});
+})

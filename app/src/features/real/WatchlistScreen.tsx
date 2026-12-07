@@ -1,57 +1,57 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
-import { isValidSolanaAddress } from '../../lib/address';
-import { getTokens } from '../../lib/api';
-import { formatPct } from '../../lib/format';
-import { t, useLocale } from '../../lib/i18n';
-import { loadWatchlist, saveWatchlist } from '../../lib/watchlist';
-import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, family, radius } from '../../ui/theme';
-import { getTokensChunked } from './walletData';
-import { useMoney } from '../../state/currency';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
+import { isValidSolanaAddress } from '../../lib/address'
+import { getTokens } from '../../lib/api'
+import { formatPct } from '../../lib/format'
+import { t, useLocale } from '../../lib/i18n'
+import { loadWatchlist, saveWatchlist } from '../../lib/watchlist'
+import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit'
+import { colors, family, radius } from '../../ui/theme'
+import { getTokensChunked } from './walletData'
+import { useMoney } from '../../state/currency'
 
 export function WatchlistScreen() {
-  const { formatUsd } = useMoney();
-  useLocale();
-  const qc = useQueryClient();
-  const list = useQuery({ queryKey: ['watchlist'], queryFn: loadWatchlist });
+  const { formatUsd } = useMoney()
+  useLocale()
+  const qc = useQueryClient()
+  const list = useQuery({ queryKey: ['watchlist'], queryFn: loadWatchlist })
   const prices = useQuery({
     queryKey: ['watchlist-prices', list.data],
     queryFn: () => getTokensChunked(list.data ?? []),
     enabled: !!list.data,
-  });
-  const [input, setInput] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  })
+  const [input, setInput] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
 
   async function update(next: string[]) {
-    await saveWatchlist(next);
-    await qc.invalidateQueries({ queryKey: ['watchlist'] });
-    await qc.invalidateQueries({ queryKey: ['watchlist-prices'] });
+    await saveWatchlist(next)
+    await qc.invalidateQueries({ queryKey: ['watchlist'] })
+    await qc.invalidateQueries({ queryKey: ['watchlist-prices'] })
   }
 
   async function add() {
-    const mint = input.trim();
-    setError(null);
-    if (!isValidSolanaAddress(mint)) return setError(t('scanner.notAddress'));
-    setAdding(true);
+    const mint = input.trim()
+    setError(null)
+    if (!isValidSolanaAddress(mint)) return setError(t('scanner.notAddress'))
+    setAdding(true)
     try {
-      const [found] = await getTokens([mint]);
-      if (!found) return setError(t('watchlist.notFound'));
-      await update([...(list.data ?? []), mint]);
-      setInput('');
+      const [found] = await getTokens([mint])
+      if (!found) return setError(t('watchlist.notFound'))
+      await update([...(list.data ?? []), mint])
+      setInput('')
     } catch {
-      setError(t('scanner.unavailable'));
+      setError(t('scanner.unavailable'))
     } finally {
-      setAdding(false);
+      setAdding(false)
     }
   }
 
-  const byMint = new Map((prices.data ?? []).map((p) => [p.address, p]));
+  const byMint = new Map((prices.data ?? []).map((p) => [p.address, p]))
 
   return (
     <Screen>
@@ -59,8 +59,8 @@ export function WatchlistScreen() {
       <Body muted>{t('watchlist.subtitle')}</Body>
 
       {(list.data ?? []).map((mint) => {
-        const p = byMint.get(mint);
-        const up = (p?.change24hPct ?? 0) >= 0;
+        const p = byMint.get(mint)
+        const up = (p?.change24hPct ?? 0) >= 0
         return (
           <Card key={mint} onPress={() => router.push({ pathname: '/scan', params: { address: mint } })}>
             <Row style={styles.between}>
@@ -80,7 +80,7 @@ export function WatchlistScreen() {
               </Row>
             </Row>
           </Card>
-        );
+        )
       })}
 
       <TextInput
@@ -95,11 +95,20 @@ export function WatchlistScreen() {
       <Button label={t('watchlist.add')} loading={adding} onPress={add} />
       <CoinGeckoAttribution />
     </Screen>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   between: { justifyContent: 'space-between' },
   bold: { fontWeight: '700' },
-  input: { borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, padding: 14, fontSize: 15, fontFamily: family.mono, color: colors.text, backgroundColor: colors.surface },
-});
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+    fontSize: 15,
+    fontFamily: family.mono,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
+})

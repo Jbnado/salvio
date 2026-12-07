@@ -16,18 +16,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.wallet.c3.q",
-        "optionKeys": [
-          "lesson.wallet.c3.o0",
-          "lesson.wallet.c3.o1",
-          "lesson.wallet.c3.o2"
-        ],
+        "optionKeys": ["lesson.wallet.c3.o0", "lesson.wallet.c3.o1", "lesson.wallet.c3.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.wallet.c3.explain",
-        "feedbackKeys": [
-          "lesson.wallet.c3.f0",
-          "lesson.wallet.c3.f1",
-          "lesson.wallet.c3.f2"
-        ]
+        "feedbackKeys": ["lesson.wallet.c3.f0", "lesson.wallet.c3.f1", "lesson.wallet.c3.f2"]
       },
       {
         "kind": "do",
@@ -65,18 +57,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.prices.c5.q",
-        "optionKeys": [
-          "lesson.prices.c5.o0",
-          "lesson.prices.c5.o1",
-          "lesson.prices.c5.o2"
-        ],
+        "optionKeys": ["lesson.prices.c5.o0", "lesson.prices.c5.o1", "lesson.prices.c5.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.prices.c5.explain",
-        "feedbackKeys": [
-          "lesson.prices.c5.f0",
-          "lesson.prices.c5.f1",
-          "lesson.prices.c5.f2"
-        ]
+        "feedbackKeys": ["lesson.prices.c5.f0", "lesson.prices.c5.f1", "lesson.prices.c5.f2"]
       }
     ]
   },
@@ -106,18 +90,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.receive.c5.q",
-        "optionKeys": [
-          "lesson.receive.c5.o0",
-          "lesson.receive.c5.o1",
-          "lesson.receive.c5.o2"
-        ],
+        "optionKeys": ["lesson.receive.c5.o0", "lesson.receive.c5.o1", "lesson.receive.c5.o2"],
         "correctIndex": 0,
         "explainKey": "lesson.receive.c5.explain",
-        "feedbackKeys": [
-          "lesson.receive.c5.f0",
-          "lesson.receive.c5.f1",
-          "lesson.receive.c5.f2"
-        ]
+        "feedbackKeys": ["lesson.receive.c5.f0", "lesson.receive.c5.f1", "lesson.receive.c5.f2"]
       }
     ]
   },
@@ -143,18 +119,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.risk.c4.q",
-        "optionKeys": [
-          "lesson.risk.c4.o0",
-          "lesson.risk.c4.o1",
-          "lesson.risk.c4.o2"
-        ],
+        "optionKeys": ["lesson.risk.c4.o0", "lesson.risk.c4.o1", "lesson.risk.c4.o2"],
         "correctIndex": 2,
         "explainKey": "lesson.risk.c4.explain",
-        "feedbackKeys": [
-          "lesson.risk.c4.f0",
-          "lesson.risk.c4.f1",
-          "lesson.risk.c4.f2"
-        ]
+        "feedbackKeys": ["lesson.risk.c4.f0", "lesson.risk.c4.f1", "lesson.risk.c4.f2"]
       },
       {
         "kind": "learn",
@@ -184,18 +152,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.send.c3.q",
-        "optionKeys": [
-          "lesson.send.c3.o0",
-          "lesson.send.c3.o1",
-          "lesson.send.c3.o2"
-        ],
+        "optionKeys": ["lesson.send.c3.o0", "lesson.send.c3.o1", "lesson.send.c3.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.send.c3.explain",
-        "feedbackKeys": [
-          "lesson.send.c3.f0",
-          "lesson.send.c3.f1",
-          "lesson.send.c3.f2"
-        ]
+        "feedbackKeys": ["lesson.send.c3.f0", "lesson.send.c3.f1", "lesson.send.c3.f2"]
       },
       {
         "kind": "do",
@@ -226,18 +186,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.swap.c4.q",
-        "optionKeys": [
-          "lesson.swap.c4.o0",
-          "lesson.swap.c4.o1",
-          "lesson.swap.c4.o2"
-        ],
+        "optionKeys": ["lesson.swap.c4.o0", "lesson.swap.c4.o1", "lesson.swap.c4.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.swap.c4.explain",
-        "feedbackKeys": [
-          "lesson.swap.c4.f0",
-          "lesson.swap.c4.f1",
-          "lesson.swap.c4.f2"
-        ]
+        "feedbackKeys": ["lesson.swap.c4.f0", "lesson.swap.c4.f1", "lesson.swap.c4.f2"]
       },
       {
         "kind": "do",
@@ -264,18 +216,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.stablecoins.c3.q",
-        "optionKeys": [
-          "lesson.stablecoins.c3.o0",
-          "lesson.stablecoins.c3.o1",
-          "lesson.stablecoins.c3.o2"
-        ],
+        "optionKeys": ["lesson.stablecoins.c3.o0", "lesson.stablecoins.c3.o1", "lesson.stablecoins.c3.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.stablecoins.c3.explain",
-        "feedbackKeys": [
-          "lesson.stablecoins.c3.f0",
-          "lesson.stablecoins.c3.f1",
-          "lesson.stablecoins.c3.f2"
-        ]
+        "feedbackKeys": ["lesson.stablecoins.c3.f0", "lesson.stablecoins.c3.f1", "lesson.stablecoins.c3.f2"]
       },
       {
         "kind": "do",
@@ -307,18 +251,10 @@
       {
         "kind": "quiz",
         "questionKey": "lesson.skr.c4.q",
-        "optionKeys": [
-          "lesson.skr.c4.o0",
-          "lesson.skr.c4.o1",
-          "lesson.skr.c4.o2"
-        ],
+        "optionKeys": ["lesson.skr.c4.o0", "lesson.skr.c4.o1", "lesson.skr.c4.o2"],
         "correctIndex": 1,
         "explainKey": "lesson.skr.c4.explain",
-        "feedbackKeys": [
-          "lesson.skr.c4.f0",
-          "lesson.skr.c4.f1",
-          "lesson.skr.c4.f2"
-        ]
+        "feedbackKeys": ["lesson.skr.c4.f0", "lesson.skr.c4.f1", "lesson.skr.c4.f2"]
       }
     ]
   }

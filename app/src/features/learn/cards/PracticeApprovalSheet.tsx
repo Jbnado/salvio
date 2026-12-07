@@ -1,14 +1,14 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { formatAmount, shortAddress } from '../../../lib/format';
-import { t } from '../../../lib/i18n';
-import { Body, Button, Mono, Perforation, PracticeMark, Row, Small, Title } from '../../../ui/kit';
-import { colors, paperShadow, radius, space } from '../../../ui/theme';
-import { IDENTITY } from '../../../wallet/WalletProviders';
-import type { Approval } from '../practiceActions';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { formatAmount, shortAddress } from '../../../lib/format'
+import { t } from '../../../lib/i18n'
+import { Body, Button, Mono, Perforation, PracticeMark, Row, Small, Title } from '../../../ui/kit'
+import { colors, paperShadow, radius, space } from '../../../ui/theme'
+import { IDENTITY } from '../../../wallet/WalletProviders'
+import type { Approval } from '../practiceActions'
 
-type Props = { approval: Approval | null; onApprove(): void; onReject(): void };
+type Props = { approval: Approval | null; onApprove(): void; onReject(): void }
 
 /** The practice wallet's approval sheet: the same questions a real wallet asks, so the habit of reading before approving sticks. */
 export function PracticeApprovalSheet({ approval, onApprove, onReject }: Props) {
@@ -24,11 +24,11 @@ export function PracticeApprovalSheet({ approval, onApprove, onReject }: Props) 
         </Row>
       </SafeAreaView>
     </Modal>
-  );
+  )
 }
 
 function Content({ approval }: { approval: Approval }) {
-  const host = IDENTITY.uri.replace(/^https?:\/\//, '');
+  const host = IDENTITY.uri.replace(/^https?:\/\//, '')
   return (
     <View style={styles.content}>
       <Row style={styles.top}>
@@ -54,7 +54,11 @@ function Content({ approval }: { approval: Approval }) {
           <View style={styles.rows}>
             {approval.kind === 'send' ? (
               <>
-                <Line label={t('practice.sheet.to')} value={approval.to ? shortAddress(approval.to) : t('do.send.faucet')} mono={!!approval.to} />
+                <Line
+                  label={t('practice.sheet.to')}
+                  value={approval.to ? shortAddress(approval.to) : t('do.send.faucet')}
+                  mono={!!approval.to}
+                />
                 <Line label={t('practice.sheet.amount')} value={`${formatAmount(approval.amountSol)} SOL`} />
               </>
             ) : (
@@ -70,7 +74,7 @@ function Content({ approval }: { approval: Approval }) {
         </>
       )}
     </View>
-  );
+  )
 }
 
 function Line({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
@@ -79,7 +83,7 @@ function Line({ label, value, mono }: { label: string; value: string; mono?: boo
       <Small>{label}</Small>
       {mono ? <Mono style={styles.value}>{value}</Mono> : <Body style={styles.value}>{value}</Body>}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -102,4 +106,4 @@ const styles = StyleSheet.create({
   value: { fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   hint: { color: colors.textMuted },
   flex: { flex: 1 },
-});
+})

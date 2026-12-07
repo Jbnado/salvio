@@ -1,44 +1,76 @@
-import { useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { RiskLight } from '../../components/RiskLight';
-import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api';
-import { launchCheck, sinceLabel } from '../../lib/discover';
-import { formatPct } from '../../lib/format';
-import { t } from '../../lib/i18n';
-import { Body, Card, Perforation, Small } from '../../ui/kit';
-import { colors, family, radius, space } from '../../ui/theme';
-import { useMoney } from '../../state/currency';
+import { useQuery } from '@tanstack/react-query'
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { RiskLight } from '../../components/RiskLight'
+import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api'
+import { launchCheck, sinceLabel } from '../../lib/discover'
+import { formatPct } from '../../lib/format'
+import { t } from '../../lib/i18n'
+import { Body, Card, Perforation, Small } from '../../ui/kit'
+import { colors, family, radius, space } from '../../ui/theme'
+import { useMoney } from '../../state/currency'
 
-type Pick = (address: string) => void;
+type Pick = (address: string) => void
 
 /** Name search results: one row per Solana token, deepest pool first. */
 export function SearchResults({ query, onPick }: { query: string; onPick: Pick }) {
-  const q = useQuery({ queryKey: ['search', query.trim().toLowerCase()], queryFn: () => searchTokens(query), staleTime: 600_000 });
+  const q = useQuery({
+    queryKey: ['search', query.trim().toLowerCase()],
+    queryFn: () => searchTokens(query),
+    staleTime: 600_000,
+  })
   return (
     <Section title={t('discover.results')} loading={q.isLoading} failed={q.isError}>
       {q.data?.length === 0 && <Body muted>{t('discover.none')}</Body>}
-      {q.data?.map((tk) => <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />)}
+      {q.data?.map((tk) => (
+        <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
+      ))}
     </Section>
-  );
+  )
 }
 
 /** What to look at before typing anything: most searched tokens and the ones launched minutes ago. */
 export function DiscoverHome({ onPick }: { onPick: Pick }) {
-  const trending = useQuery({ queryKey: ['trending'], queryFn: getTrending, staleTime: 300_000 });
-  const radar = useQuery({ queryKey: ['radar'], queryFn: getRadar, staleTime: 120_000 });
+  const trending = useQuery({ queryKey: ['trending'], queryFn: getTrending, staleTime: 300_000 })
+  const radar = useQuery({ queryKey: ['radar'], queryFn: getRadar, staleTime: 120_000 })
   return (
     <>
-      <Section title={t('discover.trending.title')} body={t('discover.trending.body')} loading={trending.isLoading} failed={trending.isError}>
-        {trending.data?.slice(0, 6).map((tk) => <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />)}
+      <Section
+        title={t('discover.trending.title')}
+        body={t('discover.trending.body')}
+        loading={trending.isLoading}
+        failed={trending.isError}
+      >
+        {trending.data?.slice(0, 6).map((tk) => (
+          <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
+        ))}
       </Section>
-      <Section title={t('discover.radar.title')} body={t('discover.radar.body')} loading={radar.isLoading} failed={radar.isError}>
-        {radar.data?.slice(0, 8).map((tk) => <LaunchRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />)}
+      <Section
+        title={t('discover.radar.title')}
+        body={t('discover.radar.body')}
+        loading={radar.isLoading}
+        failed={radar.isError}
+      >
+        {radar.data?.slice(0, 8).map((tk) => (
+          <LaunchRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
+        ))}
       </Section>
     </>
-  );
+  )
 }
 
-function Section({ title, body, loading, failed, children }: { title: string; body?: string; loading: boolean; failed: boolean; children?: React.ReactNode }) {
+function Section({
+  title,
+  body,
+  loading,
+  failed,
+  children,
+}: {
+  title: string
+  body?: string
+  loading: boolean
+  failed: boolean
+  children?: React.ReactNode
+}) {
   return (
     <Card>
       <Body style={styles.sectionTitle}>{title}</Body>
@@ -48,7 +80,7 @@ function Section({ title, body, loading, failed, children }: { title: string; bo
       {failed && <Body muted>{t('discover.unavailable')}</Body>}
       {children}
     </Card>
-  );
+  )
 }
 
 /** The first letter sits under the logo, so a logo that fails to load still leaves something to recognize. */
@@ -58,17 +90,31 @@ function Logo({ uri, symbol }: { uri: string | null; symbol: string }) {
       <Text style={styles.logoLetter}>{initial(symbol)}</Text>
       {uri && <Image source={{ uri }} style={[styles.logoImg, StyleSheet.absoluteFill]} />}
     </View>
-  );
+  )
 }
 
 const initial = (symbol: string) => {
-  const chars = Array.from(symbol); // whole emoji, not half of one
-  return (chars.find((c) => /[A-Za-z0-9]/.test(c)) ?? chars[0] ?? '?').toUpperCase();
-};
+  const chars = Array.from(symbol) // whole emoji, not half of one
+  return (chars.find((c) => /[A-Za-z0-9]/.test(c)) ?? chars[0] ?? '?').toUpperCase()
+}
 
-function RowShell({ token, onPress, right, sub }: { token: { symbol: string; name: string; imageUrl: string | null }; onPress(): void; right: React.ReactNode; sub?: string }) {
+function RowShell({
+  token,
+  onPress,
+  right,
+  sub,
+}: {
+  token: { symbol: string; name: string; imageUrl: string | null }
+  onPress(): void
+  right: React.ReactNode
+  sub?: string
+}) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
       <Logo uri={token.imageUrl} symbol={token.symbol} />
       <View style={styles.names}>
         <Text style={styles.symbol} numberOfLines={1}>
@@ -80,12 +126,12 @@ function RowShell({ token, onPress, right, sub }: { token: { symbol: string; nam
       </View>
       <View style={styles.right}>{right}</View>
     </Pressable>
-  );
+  )
 }
 
 function MarketRow({ token, onPress }: { token: FoundToken; onPress(): void }) {
-  const { formatUsd } = useMoney();
-  const up = (token.change24hPct ?? 0) >= 0;
+  const { formatUsd } = useMoney()
+  const up = (token.change24hPct ?? 0) >= 0
   return (
     <RowShell
       token={token}
@@ -93,27 +139,37 @@ function MarketRow({ token, onPress }: { token: FoundToken; onPress(): void }) {
       right={
         <>
           <Text style={styles.price}>{formatUsd(token.priceUsd)}</Text>
-          <Text style={[styles.change, { color: token.change24hPct === null ? colors.textSubtle : up ? colors.success : colors.danger }]}>
+          <Text
+            style={[
+              styles.change,
+              { color: token.change24hPct === null ? colors.textSubtle : up ? colors.success : colors.danger },
+            ]}
+          >
             {formatPct(token.change24hPct)}
           </Text>
         </>
       }
     />
-  );
+  )
 }
 
 function LaunchRow({ token, onPress }: { token: LaunchedToken; onPress(): void }) {
-  const { formatUsdShort } = useMoney();
-  const check = launchCheck(token);
-  const since = sinceLabel(token.createdAt);
+  const { formatUsdShort } = useMoney()
+  const check = launchCheck(token)
+  const since = sinceLabel(token.createdAt)
   return (
     <RowShell
       token={token}
       onPress={onPress}
-      sub={[since && t(`discover.since.${since.unit}`, { n: since.n }), t('discover.pool', { usd: formatUsdShort(token.liquidityUsd) })].filter(Boolean).join(' · ')}
+      sub={[
+        since && t(`discover.since.${since.unit}`, { n: since.n }),
+        t('discover.pool', { usd: formatUsdShort(token.liquidityUsd) }),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       right={<RiskLight level={check.level} reasons={check.reasons} compact />}
     />
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -131,4 +187,4 @@ const styles = StyleSheet.create({
   right: { alignItems: 'flex-end', gap: 2, maxWidth: '55%' },
   price: { fontFamily: family.monoBold, fontSize: 15, color: colors.text },
   change: { fontFamily: family.mono, fontSize: 12, color: colors.textSubtle },
-});
+})

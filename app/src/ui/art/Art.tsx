@@ -1,8 +1,8 @@
-import { createContext, type ReactNode, useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { colors, family, radius } from '../theme';
-import type { ArtName } from './names';
+import { createContext, type ReactNode, useContext } from 'react'
+import { StyleSheet, View } from 'react-native'
+import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg'
+import { colors, family, radius } from '../theme'
+import type { ArtName } from './names'
 
 /*
  * Lesson drawings in one style: "offset print" (risograph look).
@@ -14,29 +14,35 @@ import type { ArtName } from './names';
  * Labels are numbers or tickers only (no words), so drawings work in every language.
  */
 
-type Tint = 'green' | 'violet' | 'red' | 'amber' | 'mint';
+type Tint = 'green' | 'violet' | 'red' | 'amber' | 'mint'
 const TINT: Record<Tint, string> = {
   green: colors.printGreen,
   violet: colors.printViolet,
   red: '#FF6B5B',
   amber: '#FFC44D',
   mint: '#BFF2DA',
-};
-const INK = colors.primary;
-const W = 3;
-const OFFSET = { x: 5, y: 4 };
+}
+const INK = colors.primary
+const W = 3
+const OFFSET = { x: 5, y: 4 }
 
-const Pass = createContext<'color' | 'ink'>('ink');
+const Pass = createContext<'color' | 'ink'>('ink')
 
-type Common = { tint?: Tint; solid?: boolean; dash?: string };
+type Common = { tint?: Tint; solid?: boolean; dash?: string }
 
 function useProps({ tint, solid, dash }: Common, open = false) {
-  const pass = useContext(Pass);
+  const pass = useContext(Pass)
   if (pass === 'color') {
-    if (!tint) return null;
+    if (!tint) return null
     return open
-      ? { fill: 'none', stroke: TINT[tint], strokeWidth: 9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-      : { fill: TINT[tint], stroke: 'none' };
+      ? {
+          fill: 'none',
+          stroke: TINT[tint],
+          strokeWidth: 9,
+          strokeLinecap: 'round' as const,
+          strokeLinejoin: 'round' as const,
+        }
+      : { fill: TINT[tint], stroke: 'none' }
   }
   return {
     fill: solid ? INK : 'none',
@@ -45,34 +51,46 @@ function useProps({ tint, solid, dash }: Common, open = false) {
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     strokeDasharray: dash,
-  };
+  }
 }
 
 function R(p: Common & { x: number; y: number; w: number; h: number; r?: number }) {
-  const s = useProps(p);
-  return s && <Rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r ?? 4} {...s} />;
+  const s = useProps(p)
+  return s && <Rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r ?? 4} {...s} />
 }
 function C(p: Common & { x: number; y: number; r: number }) {
-  const s = useProps(p);
-  return s && <Circle cx={p.x} cy={p.y} r={p.r} {...s} />;
+  const s = useProps(p)
+  return s && <Circle cx={p.x} cy={p.y} r={p.r} {...s} />
 }
 function E(p: Common & { x: number; y: number; rx: number; ry: number }) {
-  const s = useProps(p);
-  return s && <Ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} {...s} />;
+  const s = useProps(p)
+  return s && <Ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} {...s} />
 }
 /** A path: closed shapes fill with their tint; `open` lines get a thick tinted stroke in the color pass. */
 function P(p: Common & { d: string; open?: boolean }) {
-  const s = useProps(p, p.open);
-  return s && <Path d={p.d} {...s} />;
+  const s = useProps(p, p.open)
+  return s && <Path d={p.d} {...s} />
 }
 /** Ink-only label, in the app's figures font. */
-function T({ x, y, children, size = 13, anchor = 'middle' }: { x: number; y: number; children: string; size?: number; anchor?: 'start' | 'middle' | 'end' }) {
-  if (useContext(Pass) === 'color') return null;
+function T({
+  x,
+  y,
+  children,
+  size = 13,
+  anchor = 'middle',
+}: {
+  x: number
+  y: number
+  children: string
+  size?: number
+  anchor?: 'start' | 'middle' | 'end'
+}) {
+  if (useContext(Pass) === 'color') return null
   return (
     <SvgText x={x} y={y} fontSize={size} fontFamily={family.monoBold} fill={INK} textAnchor={anchor}>
       {children}
     </SvgText>
-  );
+  )
 }
 
 /* ---------- shared props ---------- */
@@ -87,17 +105,21 @@ const coin = (x: number, y: number, r: number, label = '', tint: Tint = 'green')
       </T>
     ) : null}
   </G>
-);
+)
 
 function arrow(x1: number, y1: number, x2: number, y2: number) {
-  const a = Math.atan2(y2 - y1, x2 - x1);
-  const h = 11;
-  const p = (da: number) => `${x2 - h * Math.cos(a + da)},${y2 - h * Math.sin(a + da)}`;
-  return <P d={`M${x1},${y1} L${x2},${y2} M${p(0.55)} L${x2},${y2} L${p(-0.55)}`} />;
+  const a = Math.atan2(y2 - y1, x2 - x1)
+  const h = 11
+  const p = (da: number) => `${x2 - h * Math.cos(a + da)},${y2 - h * Math.sin(a + da)}`
+  return <P d={`M${x1},${y1} L${x2},${y2} M${p(0.55)} L${x2},${y2} L${p(-0.55)}`} />
 }
 
-const check = (x: number, y: number, tint: Tint = 'green') => <P open tint={tint} d={`M${x - 10},${y} L${x - 3},${y + 7} L${x + 11},${y - 8}`} />;
-const cross = (x: number, y: number, tint: Tint = 'red') => <P open tint={tint} d={`M${x - 8},${y - 8} L${x + 8},${y + 8} M${x + 8},${y - 8} L${x - 8},${y + 8}`} />;
+const check = (x: number, y: number, tint: Tint = 'green') => (
+  <P open tint={tint} d={`M${x - 10},${y} L${x - 3},${y + 7} L${x + 11},${y - 8}`} />
+)
+const cross = (x: number, y: number, tint: Tint = 'red') => (
+  <P open tint={tint} d={`M${x - 8},${y - 8} L${x + 8},${y + 8} M${x + 8},${y - 8} L${x - 8},${y + 8}`} />
+)
 
 function phone(x: number, y: number, w: number, h: number, tint: Tint = 'violet') {
   return (
@@ -106,16 +128,16 @@ function phone(x: number, y: number, w: number, h: number, tint: Tint = 'violet'
       <R x={x + 7} y={y + 12} w={w - 14} h={h - 28} r={4} />
       <P d={`M${x + w / 2 - 7},${y + h - 8} H${x + w / 2 + 7}`} />
     </G>
-  );
+  )
 }
 
 /** A receipt slip with a torn bottom edge. */
 function slip(x: number, y: number, w: number, h: number, tint?: Tint) {
-  const teeth = Math.max(3, Math.round(w / 14));
-  const step = w / teeth;
-  let d = `M${x},${y} H${x + w} V${y + h}`;
-  for (let i = teeth; i > 0; i--) d += ` L${x + (i - 0.5) * step},${y + h - 7} L${x + (i - 1) * step},${y + h}`;
-  return <P tint={tint} d={`${d} Z`} />;
+  const teeth = Math.max(3, Math.round(w / 14))
+  const step = w / teeth
+  let d = `M${x},${y} H${x + w} V${y + h}`
+  for (let i = teeth; i > 0; i--) d += ` L${x + (i - 0.5) * step},${y + h - 7} L${x + (i - 1) * step},${y + h}`
+  return <P tint={tint} d={`${d} Z`} />
 }
 
 const lines = (x: number, y: number, w: number, n: number, gap = 13) => (
@@ -124,7 +146,7 @@ const lines = (x: number, y: number, w: number, n: number, gap = 13) => (
       <P key={i} d={`M${x},${y + i * gap} H${x + w * (i % 2 ? 0.65 : 1)}`} />
     ))}
   </G>
-);
+)
 
 function key(x: number, y: number, tint: Tint = 'violet') {
   return (
@@ -133,7 +155,7 @@ function key(x: number, y: number, tint: Tint = 'violet') {
       <C x={x} y={y} r={5} />
       <P d={`M${x + 17},${y} H${x + 74} M${x + 60},${y} V${y + 12} M${x + 70},${y} V${y + 9}`} />
     </G>
-  );
+  )
 }
 
 function padlock(x: number, y: number, tint: Tint = 'violet') {
@@ -144,7 +166,7 @@ function padlock(x: number, y: number, tint: Tint = 'violet') {
       <C x={x + 28} y={y + 44} r={5} solid />
       <P d={`M${x + 28},${y + 48} V${y + 57}`} />
     </G>
-  );
+  )
 }
 
 function stamp(x: number, y: number, tint: Tint, mark: ReactNode) {
@@ -155,7 +177,7 @@ function stamp(x: number, y: number, tint: Tint, mark: ReactNode) {
       <C x={x} y={y} r={23} dash="3 5" />
       {mark}
     </G>
-  );
+  )
 }
 
 /* ---------- scenes (240 x 150) ---------- */
@@ -197,7 +219,15 @@ const SCENES: Record<ArtName, () => ReactNode> = {
   longtail: () => (
     <G>
       {[86, 64, 46, 34, 26, 20, 16, 12, 10, 8, 7, 6].map((h, i) => (
-        <R key={i} x={22 + i * 17} y={132 - h} w={11} h={h} r={2} tint={i === 0 ? 'violet' : i === 6 ? 'green' : undefined} />
+        <R
+          key={i}
+          x={22 + i * 17}
+          y={132 - h}
+          w={11}
+          h={h}
+          r={2}
+          tint={i === 0 ? 'violet' : i === 6 ? 'green' : undefined}
+        />
       ))}
       <T x={130} y={104} size={11}>
         BONK
@@ -223,7 +253,10 @@ const SCENES: Record<ArtName, () => ReactNode> = {
   timemachine: () => (
     <G>
       <P d="M96,20 H156 M96,130 H156" />
-      <P tint="green" d="M104,20 C104,62 148,62 148,75 C148,88 104,88 104,130 H148 C148,88 104,88 104,75 C104,62 148,62 148,20 Z" />
+      <P
+        tint="green"
+        d="M104,20 C104,62 148,62 148,75 C148,88 104,88 104,130 H148 C148,88 104,88 104,75 C104,62 148,62 148,20 Z"
+      />
       <P tint="violet" d="M112,124 L126,104 L140,124 Z" />
       {coin(50, 50, 28, '$100', 'violet')}
       {arrow(176, 75, 222, 75)}
@@ -365,8 +398,13 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       <P d="M44,126 A76,76 0 0 1 196,126" />
       <P open tint="amber" d="M160,66 A76,76 0 0 1 196,126" />
       {[0, 1, 2, 3, 4].map((i) => {
-        const a = Math.PI - (i * Math.PI) / 4;
-        return <P key={i} d={`M${120 + 64 * Math.cos(a)},${126 - 64 * Math.sin(a)} L${120 + 76 * Math.cos(a)},${126 - 76 * Math.sin(a)}`} />;
+        const a = Math.PI - (i * Math.PI) / 4
+        return (
+          <P
+            key={i}
+            d={`M${120 + 64 * Math.cos(a)},${126 - 64 * Math.sin(a)} L${120 + 76 * Math.cos(a)},${126 - 76 * Math.sin(a)}`}
+          />
+        )
       })}
       <P d="M120,126 L162,82" />
       <C x={120} y={126} r={7} solid />
@@ -466,11 +504,11 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       {padlock(156, 50, 'green')}
     </G>
   ),
-};
+}
 
 /** A lesson drawing printed on its paper slip: the color pass first, then the ink pass on top. */
 export function Art({ name }: { name: ArtName }) {
-  const scene = SCENES[name];
+  const scene = SCENES[name]
   return (
     <View style={styles.frame} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Svg viewBox="0 0 240 150" width="100%" height="100%">
@@ -480,7 +518,7 @@ export function Art({ name }: { name: ArtName }) {
         <Pass.Provider value="ink">{scene()}</Pass.Provider>
       </Svg>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -493,4 +531,4 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 10,
   },
-});
+})

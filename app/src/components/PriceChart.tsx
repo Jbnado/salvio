@@ -1,26 +1,30 @@
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-import { getChart, type ChartRange } from '../lib/api';
-import { chartShape } from '../lib/chart';
-import { formatPct } from '../lib/format';
-import { t } from '../lib/i18n';
-import { Body, Card, Chip, Small } from '../ui/kit';
-import { colors, family, space } from '../ui/theme';
-import { useMoney } from '../state/currency';
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
+import { getChart, type ChartRange } from '../lib/api'
+import { chartShape } from '../lib/chart'
+import { formatPct } from '../lib/format'
+import { t } from '../lib/i18n'
+import { Body, Card, Chip, Small } from '../ui/kit'
+import { colors, family, space } from '../ui/theme'
+import { useMoney } from '../state/currency'
 
-const RANGES: ChartRange[] = ['1d', '7d', '30d', '1y'];
-const HEIGHT = 140;
+const RANGES: ChartRange[] = ['1d', '7d', '30d', '1y']
+const HEIGHT = 140
 
 /** Price of the token's deepest pool over time (GeckoTerminal OHLCV via CoinGecko). */
 export function PriceChart({ address }: { address: string }) {
-  const { formatUsd } = useMoney();
-  const [range, setRange] = useState<ChartRange>('7d');
-  const [width, setWidth] = useState(0);
-  const q = useQuery({ queryKey: ['chart', address, range], queryFn: () => getChart(address, range), staleTime: 300_000 });
-  const shape = width > 0 && q.data ? chartShape(q.data, width, HEIGHT) : null;
-  const ink = shape ? (shape.up ? colors.success : colors.danger) : colors.primary;
+  const { formatUsd } = useMoney()
+  const [range, setRange] = useState<ChartRange>('7d')
+  const [width, setWidth] = useState(0)
+  const q = useQuery({
+    queryKey: ['chart', address, range],
+    queryFn: () => getChart(address, range),
+    staleTime: 300_000,
+  })
+  const shape = width > 0 && q.data ? chartShape(q.data, width, HEIGHT) : null
+  const ink = shape ? (shape.up ? colors.success : colors.danger) : colors.primary
 
   return (
     <Card>
@@ -39,7 +43,11 @@ export function PriceChart({ address }: { address: string }) {
         {q.isLoading && <ActivityIndicator color={colors.primary} />}
         {!q.isLoading && !shape && <Small>{t('chart.unavailable')}</Small>}
         {shape && (
-          <Svg width={width} height={HEIGHT} accessibilityLabel={t('chart.a11y', { change: formatPct(shape.changePct) })}>
+          <Svg
+            width={width}
+            height={HEIGHT}
+            accessibilityLabel={t('chart.a11y', { change: formatPct(shape.changePct) })}
+          >
             <Defs>
               <LinearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor={ink} stopOpacity={0.22} />
@@ -47,7 +55,14 @@ export function PriceChart({ address }: { address: string }) {
               </LinearGradient>
             </Defs>
             <Path d={shape.area} fill="url(#fill)" />
-            <Path d={shape.line} stroke={ink} strokeWidth={2.25} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+            <Path
+              d={shape.line}
+              stroke={ink}
+              strokeWidth={2.25}
+              fill="none"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
           </Svg>
         )}
       </View>
@@ -63,7 +78,7 @@ export function PriceChart({ address }: { address: string }) {
         ))}
       </View>
     </Card>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -76,4 +91,4 @@ const styles = StyleSheet.create({
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
   scaleText: { fontFamily: family.mono, fontSize: 11, color: colors.textSubtle },
   ranges: { flexDirection: 'row', gap: space.sm, justifyContent: 'space-between' },
-});
+})

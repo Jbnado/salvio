@@ -1,50 +1,63 @@
-import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
-import { RiskLight } from '../../components/RiskLight';
-import { getQuiz } from '../../lib/api';
-import { t, useLocale } from '../../lib/i18n';
-import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult } from '../../lib/quiz';
-import type { RiskLevel } from '../../lib/risk';
-import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
-import { colors, font } from '../../ui/theme';
-import { useMoney } from '../../state/currency';
+import { useQuery } from '@tanstack/react-query'
+import { router } from 'expo-router'
+import { useState } from 'react'
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
+import { RiskLight } from '../../components/RiskLight'
+import { getQuiz } from '../../lib/api'
+import { t, useLocale } from '../../lib/i18n'
+import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult } from '../../lib/quiz'
+import type { RiskLevel } from '../../lib/risk'
+import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit'
+import { colors, font } from '../../ui/theme'
+import { useMoney } from '../../state/currency'
 
 const GUESSES: { level: RiskLevel; color: string }[] = [
   { level: 'green', color: colors.success },
   { level: 'yellow', color: colors.warning },
   { level: 'red', color: colors.danger },
-];
+]
 
 /** "Trap or not?": tokens trending on Solana right now. Guess the risk light from the hype, then see why. */
 export function QuizScreen() {
-  useMoney(); // the clues quote amounts in the chosen currency
-  useLocale();
-  const q = useQuery({ queryKey: ['quiz'], queryFn: getQuiz, staleTime: 600_000 });
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<boolean[]>([]);
-  const [guess, setGuess] = useState<RiskLevel | null>(null);
+  useMoney() // the clues quote amounts in the chosen currency
+  useLocale()
+  const q = useQuery({ queryKey: ['quiz'], queryFn: getQuiz, staleTime: 600_000 })
+  const [index, setIndex] = useState(0)
+  const [answers, setAnswers] = useState<boolean[]>([])
+  const [guess, setGuess] = useState<RiskLevel | null>(null)
 
   const restart = () => {
-    setIndex(0);
-    setAnswers([]);
-    setGuess(null);
-    void q.refetch();
-  };
+    setIndex(0)
+    setAnswers([])
+    setGuess(null)
+    void q.refetch()
+  }
 
-  if (q.isLoading) return <Shell><Body muted>{t('common.loading')}</Body></Shell>;
-  if (!q.data?.length) return <Shell><Banner tone="danger">{t('quiz.error')}</Banner><Button label={t('quiz.retry')} onPress={restart} /></Shell>;
+  if (q.isLoading)
+    return (
+      <Shell>
+        <Body muted>{t('common.loading')}</Body>
+      </Shell>
+    )
+  if (!q.data?.length)
+    return (
+      <Shell>
+        <Banner tone="danger">{t('quiz.error')}</Banner>
+        <Button label={t('quiz.retry')} onPress={restart} />
+      </Shell>
+    )
 
-  const tokens = q.data;
+  const tokens = q.data
   if (index >= tokens.length) {
-    const r = quizResult(answers);
+    const r = quizResult(answers)
     return (
       <Shell>
         <Card torn>
-          <Mono bold style={styles.score}>{r.right}/{r.total}</Mono>
+          <Mono bold style={styles.score}>
+            {r.right}/{r.total}
+          </Mono>
           <Body style={styles.bold}>{t('quiz.result.score', { right: r.right, total: r.total })}</Body>
           <Perforation />
           <Body>{t(r.messageKey)}</Body>
@@ -53,11 +66,11 @@ export function QuizScreen() {
         <Button label={t('quiz.again')} onPress={restart} />
         <Button kind="ghost" label={t('quiz.back')} onPress={() => router.back()} />
       </Shell>
-    );
+    )
   }
 
-  const token = tokens[index];
-  const graded = guess ? gradeGuess(token, guess) : null;
+  const token = tokens[index]
+  const graded = guess ? gradeGuess(token, guess) : null
 
   return (
     <Shell>
@@ -65,7 +78,11 @@ export function QuizScreen() {
       <Small>{t('quiz.counter', { n: index + 1, total: tokens.length })}</Small>
       <Card>
         <Row>
-          {token.imageUrl ? <Image source={{ uri: token.imageUrl }} style={styles.logo} /> : <View style={[styles.logo, styles.noLogo]} />}
+          {token.imageUrl ? (
+            <Image source={{ uri: token.imageUrl }} style={styles.logo} />
+          ) : (
+            <View style={[styles.logo, styles.noLogo]} />
+          )}
           <View style={styles.flex}>
             <Body style={styles.symbol}>{token.symbol}</Body>
             <Small>{token.name}</Small>
@@ -93,13 +110,20 @@ export function QuizScreen() {
           <Body style={styles.symbol}>{t('quiz.ask')}</Body>
           <Row>
             {GUESSES.map((g) => (
-              <Button key={g.level} label={t(`quiz.guess.${g.level}`)} onPress={() => setGuess(g.level)} style={[styles.flex, { backgroundColor: g.color, borderColor: g.color }]} />
+              <Button
+                key={g.level}
+                label={t(`quiz.guess.${g.level}`)}
+                onPress={() => setGuess(g.level)}
+                style={[styles.flex, { backgroundColor: g.color, borderColor: g.color }]}
+              />
             ))}
           </Row>
         </>
       ) : (
         <>
-          <Banner tone={graded.correct ? 'success' : 'danger'}>{t(graded.correct ? 'quiz.right' : 'quiz.wrong')}</Banner>
+          <Banner tone={graded.correct ? 'success' : 'danger'}>
+            {t(graded.correct ? 'quiz.right' : 'quiz.wrong')}
+          </Banner>
           <Body>{t(guessFeedbackKey(guess!, graded.level))}</Body>
           <RiskLight level={graded.level} reasons={graded.reasons} />
           <Row>
@@ -113,21 +137,21 @@ export function QuizScreen() {
               label={t('quiz.next')}
               style={styles.flex}
               onPress={() => {
-                setAnswers((a) => [...a, graded.correct]);
-                setGuess(null);
-                setIndex((i) => i + 1);
+                setAnswers((a) => [...a, graded.correct])
+                setGuess(null)
+                setIndex((i) => i + 1)
               }}
             />
           </Row>
         </>
       )}
     </Shell>
-  );
+  )
 }
 
 /** The light's rules, one tap away: the quiz is about reading clues, not guessing. */
 function Rules() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false)
   return (
     <Card>
       <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.rulesHead}>
@@ -145,7 +169,7 @@ function Rules() {
         </>
       )}
     </Card>
-  );
+  )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -155,7 +179,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <Body muted>{t('quiz.subtitle')}</Body>
       {children}
     </Screen>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -170,4 +194,4 @@ const styles = StyleSheet.create({
   score: { fontSize: 44, lineHeight: 52, letterSpacing: -1.5, color: colors.primary },
   logo: { width: 44, height: 44, borderRadius: 22 },
   noLogo: { backgroundColor: colors.border },
-});
+})

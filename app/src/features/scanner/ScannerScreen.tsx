@@ -1,81 +1,81 @@
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
-import { PriceChart } from '../../components/PriceChart';
-import { RiskLight } from '../../components/RiskLight';
-import { classifyQuery, submitAction } from '../../lib/discover';
-import { getRisk, getSignals } from '../../lib/api';
-import { t, useLocale } from '../../lib/i18n';
-import { scoreRisk } from '../../lib/risk';
-import { describeSignals, type Tone } from '../../lib/signals';
-import type { TokenRiskInput } from '../../lib/types';
-import { Banner, Body, Button, Card, Mono, Perforation, Small, Title } from '../../ui/kit';
-import { colors, family, radius, space } from '../../ui/theme';
-import { DiscoverHome, SearchResults } from './Discover';
-import { QrScanner } from './QrScanner';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useMoney } from '../../state/currency';
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
+import { PriceChart } from '../../components/PriceChart'
+import { RiskLight } from '../../components/RiskLight'
+import { classifyQuery, submitAction } from '../../lib/discover'
+import { getRisk, getSignals } from '../../lib/api'
+import { t, useLocale } from '../../lib/i18n'
+import { scoreRisk } from '../../lib/risk'
+import { describeSignals, type Tone } from '../../lib/signals'
+import type { TokenRiskInput } from '../../lib/types'
+import { Banner, Body, Button, Card, Mono, Perforation, Small, Title } from '../../ui/kit'
+import { colors, family, radius, space } from '../../ui/theme'
+import { DiscoverHome, SearchResults } from './Discover'
+import { QrScanner } from './QrScanner'
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useMoney } from '../../state/currency'
 
 type State =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'invalid' }
   | { kind: 'error' }
-  | { kind: 'result'; token: TokenRiskInput | null; address: string };
+  | { kind: 'result'; token: TokenRiskInput | null; address: string }
 
 /** onClose: when opened on top of something else (a lesson, the quiz, a deep link), there is a way back. */
 export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: string; onClose?: () => void }) {
-  const [input, setInput] = useState(initialAddress ?? '');
-  const [state, setState] = useState<State>({ kind: 'idle' });
-  const [cameraOpen, setCameraOpen] = useState(false);
-  const latest = useRef(0);
-  const [debounced, setDebounced] = useState(input);
-  useLocale();
-  const kind = classifyQuery(input);
+  const [input, setInput] = useState(initialAddress ?? '')
+  const [state, setState] = useState<State>({ kind: 'idle' })
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const latest = useRef(0)
+  const [debounced, setDebounced] = useState(input)
+  useLocale()
+  const kind = classifyQuery(input)
 
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(input), 400);
-    return () => clearTimeout(id);
-  }, [input]);
+    const id = setTimeout(() => setDebounced(input), 400)
+    return () => clearTimeout(id)
+  }, [input])
 
   function edit(text: string) {
-    setInput(text);
-    if (state.kind !== 'loading') setState({ kind: 'idle' });
+    setInput(text)
+    if (state.kind !== 'loading') setState({ kind: 'idle' })
   }
 
   function pick(address: string) {
-    setInput(address);
-    void scan(address);
+    setInput(address)
+    void scan(address)
   }
 
   async function scan(raw: string) {
-    const id = ++latest.current; // a slow earlier lookup must not overwrite a newer one
-    const address = raw.trim();
-    const action = submitAction(address);
-    if (action === 'nothing') return; // empty box: keep the lists, no error
+    const id = ++latest.current // a slow earlier lookup must not overwrite a newer one
+    const address = raw.trim()
+    const action = submitAction(address)
+    if (action === 'nothing') return // empty box: keep the lists, no error
     if (action === 'search') {
-      setDebounced(address); // search now instead of waiting for the pause
-      return;
+      setDebounced(address) // search now instead of waiting for the pause
+      return
     }
     if (action === 'too_short') {
-      setState({ kind: 'invalid' });
-      return;
+      setState({ kind: 'invalid' })
+      return
     }
-    setState({ kind: 'loading' });
+    setState({ kind: 'loading' })
     try {
-      const token = await getRisk(address);
-      if (id === latest.current) setState({ kind: 'result', token, address });
+      const token = await getRisk(address)
+      if (id === latest.current) setState({ kind: 'result', token, address })
     } catch {
-      if (id === latest.current) setState({ kind: 'error' });
+      if (id === latest.current) setState({ kind: 'error' })
     }
   }
 
   useEffect(() => {
-    if (initialAddress) void scan(initialAddress);
-  }, [initialAddress]);
+    if (initialAddress) void scan(initialAddress)
+  }, [initialAddress])
 
-  const risk = state.kind === 'result' ? scoreRisk(state.token) : null;
+  const risk = state.kind === 'result' ? scoreRisk(state.token) : null
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -94,7 +94,11 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
           onSubmitEditing={() => scan(input)}
         />
         <View style={styles.row}>
-          <Button label={t(kind === 'name' ? 'scanner.search' : 'scanner.check')} onPress={() => scan(input)} style={styles.flex} />
+          <Button
+            label={t(kind === 'name' ? 'scanner.search' : 'scanner.check')}
+            onPress={() => scan(input)}
+            style={styles.flex}
+          />
           <Button
             kind="secondary"
             label={t('scanner.scanQr')}
@@ -105,7 +109,9 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
       </Card>
 
       {state.kind === 'invalid' && <Banner tone="info">{t('scanner.tooShort')}</Banner>}
-      {state.kind === 'idle' && kind === 'name' && classifyQuery(debounced) === 'name' && <SearchResults query={debounced} onPick={pick} />}
+      {state.kind === 'idle' && kind === 'name' && classifyQuery(debounced) === 'name' && (
+        <SearchResults query={debounced} onPick={pick} />
+      )}
       {(state.kind === 'idle' || state.kind === 'invalid') && kind === 'empty' && <DiscoverHome onPick={pick} />}
       {state.kind === 'loading' && <ActivityIndicator size="large" color={colors.primary} />}
       {state.kind === 'error' && <Banner tone="danger">{t('scanner.unavailable')}</Banner>}
@@ -124,31 +130,33 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
           <CoinGeckoAttribution />
         </View>
       )}
-      {onClose && <Button kind={state.kind === 'result' ? 'primary' : 'ghost'} label={t('common.back')} onPress={onClose} />}
+      {onClose && (
+        <Button kind={state.kind === 'result' ? 'primary' : 'ghost'} label={t('common.back')} onPress={onClose} />
+      )}
 
       <Modal visible={cameraOpen} animationType="slide" onRequestClose={() => setCameraOpen(false)}>
         <QrScanner
           onCancel={() => setCameraOpen(false)}
           onAddress={(addr) => {
-            setCameraOpen(false);
-            pick(addr);
+            setCameraOpen(false)
+            pick(addr)
           }}
         />
       </Modal>
     </ScrollView>
-  );
+  )
 }
 
-const TONE: Record<Tone, string> = { good: colors.success, neutral: colors.textSubtle, bad: colors.danger };
-const TONE_ICON = { good: 'trending-up', neutral: 'trending-flat', bad: 'trending-down' } as const;
+const TONE: Record<Tone, string> = { good: colors.success, neutral: colors.textSubtle, bad: colors.danger }
+const TONE_ICON = { good: 'trending-up', neutral: 'trending-flat', bad: 'trending-down' } as const
 
 /** What the market is doing with this token right now: holders coming or going, one big wallet, big trades. */
 function LiveSignals({ address }: { address: string }) {
-  useMoney(); // the signal lines quote amounts in the chosen currency
-  const q = useQuery({ queryKey: ['signals', address], queryFn: () => getSignals(address), staleTime: 600_000 });
-  if (q.isLoading) return <ActivityIndicator color={colors.primary} />;
-  const lines = q.data ? describeSignals(q.data) : [];
-  if (!lines.length) return null;
+  useMoney() // the signal lines quote amounts in the chosen currency
+  const q = useQuery({ queryKey: ['signals', address], queryFn: () => getSignals(address), staleTime: 600_000 })
+  if (q.isLoading) return <ActivityIndicator color={colors.primary} />
+  const lines = q.data ? describeSignals(q.data) : []
+  if (!lines.length) return null
   return (
     <Card>
       <Body style={styles.signalsTitle}>{t('signals.title')}</Body>
@@ -160,7 +168,7 @@ function LiveSignals({ address }: { address: string }) {
         </View>
       ))}
     </Card>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -183,4 +191,4 @@ const styles = StyleSheet.create({
   result: { gap: space.md },
   tokenName: { fontSize: 22, fontFamily: family.black, color: colors.text, letterSpacing: -0.3 },
   address: { fontSize: 12, color: colors.textSubtle, marginTop: 2 },
-});
+})

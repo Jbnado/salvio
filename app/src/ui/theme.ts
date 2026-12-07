@@ -39,11 +39,11 @@ export const colors = {
   /** Print colors for the drawings only (Solana green and violet). */
   printGreen: '#14F195',
   printViolet: '#9945FF',
-} as const;
+} as const
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
-export const radius = { sm: 4, md: 6, lg: 8, pill: 999 } as const;
-export const font = { small: 13, body: 16, large: 18, title: 28, hero: 34 } as const;
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const
+export const radius = { sm: 4, md: 6, lg: 8, pill: 999 } as const
+export const font = { small: 13, body: 16, large: 18, title: 28, hero: 34 } as const
 
 /** Custom fonts on Android ignore fontWeight: each weight is its own family. */
 export const family = {
@@ -54,16 +54,16 @@ export const family = {
   black: 'Archivo_800ExtraBold',
   mono: 'JetBrainsMono_500Medium',
   monoBold: 'JetBrainsMono_700Bold',
-} as const;
+} as const
 
 /** Picks the Archivo file for a fontWeight, so `fontWeight: '700'` styles keep working with the custom font. */
 export function familyFor(weight: string | number | undefined): string {
-  const w = Number(weight === 'bold' ? 700 : weight === 'normal' || weight === undefined ? 400 : weight);
-  if (w >= 800) return family.black;
-  if (w >= 700) return family.bold;
-  if (w >= 600) return family.semibold;
-  if (w >= 500) return family.medium;
-  return family.regular;
+  const w = Number(weight === 'bold' ? 700 : weight === 'normal' || weight === undefined ? 400 : weight)
+  if (w >= 800) return family.black
+  if (w >= 700) return family.bold
+  if (w >= 600) return family.semibold
+  if (w >= 500) return family.medium
+  return family.regular
 }
 
 /** One soft paper shadow: offset down, blurred. */
@@ -73,4 +73,4 @@ export const paperShadow = {
   shadowOpacity: 0.08,
   shadowRadius: 6,
   elevation: 2,
-} as const;
+} as const
