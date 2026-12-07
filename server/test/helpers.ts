@@ -1,12 +1,12 @@
-import type { Env, KVLike } from '../src/types';
+import type { Env, KVLike } from '../src/types'
 
 export class MemoryKV implements KVLike {
-  store = new Map<string, string>();
+  store = new Map<string, string>()
   async get(key: string) {
-    return this.store.get(key) ?? null;
+    return this.store.get(key) ?? null
   }
   async put(key: string, value: string) {
-    this.store.set(key, value);
+    this.store.set(key, value)
   }
 }
 
@@ -20,7 +20,7 @@ export function makeEnv(over: Partial<Env> = {}): Env {
     DEVNET_RPC_URL: 'https://api.devnet.solana.com',
     MAINNET_RPC_URL: 'https://api.mainnet-beta.solana.com',
     ...over,
-  };
+  }
 }
 
-export const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
+export const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
