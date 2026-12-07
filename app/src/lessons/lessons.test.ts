@@ -2,6 +2,7 @@ import en from '../i18n/en.json';
 import pt from '../i18n/pt.json';
 import { isValidSolanaAddress } from '../lib/address';
 import type { Card, Lesson } from '../lib/lessonEngine';
+import { artFor } from '../ui/art/names';
 import { LESSONS, REQUIRED_IDS } from './index';
 
 const keysOf = (c: Card): string[] =>
@@ -41,5 +42,13 @@ describe('lessons.json', () => {
 
   it('example token addresses are valid', () => {
     for (const l of LESSONS) for (const c of l.cards) if (c.kind === 'learn' && c.tokenAddress) expect(isValidSolanaAddress(c.tokenAddress)).toBe(true);
+  });
+});
+
+describe('illustrations', () => {
+  it('every learn card has its own drawing, and no drawing repeats', () => {
+    const arts = LESSONS.flatMap((l) => l.cards.map((c, i) => (c.kind === 'learn' ? artFor(l.id, i) : 'skip')).filter((a) => a !== 'skip'));
+    expect(arts).not.toContain(null);
+    expect(new Set(arts).size).toBe(arts.length);
   });
 });

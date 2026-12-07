@@ -9,12 +9,15 @@ import { t } from '../../../lib/i18n';
 import { formatAmount, formatPct, formatUsd } from '../../../lib/format';
 import type { LearnWidget } from '../../../lib/lessonEngine';
 import { inParts, lumpSum, timeMachineTakeaway } from '../../../lib/timeMachine';
+import { Art } from '../../../ui/art/Art';
+import type { ArtName } from '../../../ui/art/names';
 import { Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, font } from '../../../ui/theme';
 
-export function LearnCard({ textKey, tokenAddress, widget }: { textKey: string; tokenAddress?: string; widget?: LearnWidget }) {
+export function LearnCard({ textKey, tokenAddress, widget, art }: { textKey: string; tokenAddress?: string; widget?: LearnWidget; art?: ArtName | null }) {
   return (
     <>
+      {art && <Art name={art} />}
       <Body style={styles.text}>{t(textKey)}</Body>
       {tokenAddress && <TokenPrice address={tokenAddress} />}
       {widget === 'dex_compare' && <DexCompare />}

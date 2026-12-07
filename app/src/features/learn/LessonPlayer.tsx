@@ -7,6 +7,7 @@ import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { type ActionId, initialLessonState, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
 import { useProgress } from '../../state/ProgressProvider';
+import { artFor } from '../../ui/art/names';
 import { Banner, Body, Button, Card, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { DEVNET, explorerTx } from '../../wallet/WalletProviders';
@@ -77,7 +78,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         </>
       ) : card.kind === 'learn' ? (
         <>
-          <LearnCard textKey={card.textKey} tokenAddress={card.tokenAddress} widget={card.widget} />
+          <LearnCard textKey={card.textKey} tokenAddress={card.tokenAddress} widget={card.widget} art={artFor(lesson.id, state.cardIndex)} />
           <Button label={t('common.next')} onPress={() => dispatch({ type: 'NEXT' })} />
         </>
       ) : card.kind === 'quiz' ? (

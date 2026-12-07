@@ -119,6 +119,7 @@ Small radii (4–8px): paper, not pills. The torn zigzag edge marks a receipt th
 - `PracticeMark`: dashed `TREINO · DEVNET` label on practice screens.
 - `Mono`: amounts and data.
 - `Button`: primary (filled stamp-blue), secondary (paper with blue outline), danger, ghost (underlined).
+- `Art` (`src/ui/art`): one drawing per learn card, mapped in `names.ts`. Every drawing is a 240x140 paper slip standing on the dashed counter line, ink line art at stroke 3 with round caps, white or `primarySoft` fills, gold only for coins, at most one meaning color (success, danger or warning), labels in JetBrains Mono. New drawings reuse the primitives (`coin`, `slip`, `phone`, `arrow`, `check`, `cross`, `key`, `padlock`); no photos, gradients, or drawings in another style.
 
 ## Do's and Don'ts
 
