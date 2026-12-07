@@ -19,12 +19,21 @@ describe('lessonReducer', () => {
 
   it('wrong ANSWER keeps the card, marks it wrong and remembers the pick', () => {
     const s = lessonReducer(lesson, { cardIndex: 1, status: 'idle' }, { type: 'ANSWER', index: 0 });
-    expect(s).toEqual({ cardIndex: 1, status: 'wrong', picked: 0 });
+    expect(s).toEqual({ cardIndex: 1, status: 'wrong', picked: 0, ruledOut: [0] });
+  });
+
+  it('a wrong option is ruled out: picking it again does nothing', () => {
+    const three: Lesson = { ...lesson, cards: [{ kind: 'quiz', questionKey: 'q', optionKeys: ['a', 'b', 'c'], correctIndex: 2, explainKey: 'e' }] };
+    const s1 = lessonReducer(three, initialLessonState, { type: 'ANSWER', index: 0 });
+    expect(lessonReducer(three, s1, { type: 'ANSWER', index: 0 })).toBe(s1);
+    const s2 = lessonReducer(three, s1, { type: 'ANSWER', index: 1 });
+    expect(s2).toEqual({ cardIndex: 0, status: 'wrong', picked: 1, ruledOut: [0, 1] });
+    expect(lessonReducer(three, s2, { type: 'ANSWER', index: 2 })).toEqual({ cardIndex: 0, status: 'right', picked: 2, ruledOut: [0, 1] });
   });
 
   it('right ANSWER stays on the card to show why, then NEXT advances', () => {
-    const s = lessonReducer(lesson, { cardIndex: 1, status: 'wrong', picked: 0 }, { type: 'ANSWER', index: 1 });
-    expect(s).toEqual({ cardIndex: 1, status: 'right', picked: 1 });
+    const s = lessonReducer(lesson, { cardIndex: 1, status: 'wrong', picked: 0, ruledOut: [0] }, { type: 'ANSWER', index: 1 });
+    expect(s).toEqual({ cardIndex: 1, status: 'right', picked: 1, ruledOut: [0] });
     expect(lessonReducer(lesson, s, { type: 'NEXT' })).toEqual({ cardIndex: 2, status: 'idle' });
   });
 

@@ -12,12 +12,14 @@ type Props = {
   feedbackKeys?: string[];
   status: 'idle' | 'wrong' | 'right';
   picked?: number;
+  /** Wrong options already tried: the latest stays to show why; older ones are gone. */
+  ruledOut?: number[];
   onAnswer(index: number): void;
   onNext(): void;
 };
 
 /** A question with immediate feedback: the picked option turns green or red and its story appears right under it. */
-export function QuizCard({ questionKey, optionKeys, explainKey, feedbackKeys, status, picked, onAnswer, onNext }: Props) {
+export function QuizCard({ questionKey, optionKeys, explainKey, feedbackKeys, status, picked, ruledOut = [], onAnswer, onNext }: Props) {
   const answered = status !== 'idle' && picked !== undefined;
   const right = status === 'right';
   const story = answered ? t(feedbackKeys?.[picked] ?? explainKey) : null;
@@ -26,11 +28,13 @@ export function QuizCard({ questionKey, optionKeys, explainKey, feedbackKeys, st
       <Body style={styles.q}>{t(questionKey)}</Body>
       {optionKeys.map((k, i) => {
         const isPicked = answered && picked === i;
+        if (ruledOut.includes(i) && !isPicked) return null;
+        const locked = right || ruledOut.includes(i);
         const ink = isPicked ? (right ? colors.success : colors.danger) : null;
         return (
           <View key={k} style={styles.option}>
             <Card
-              onPress={right ? undefined : () => onAnswer(i)}
+              onPress={locked ? undefined : () => onAnswer(i)}
               style={[isPicked && { backgroundColor: right ? colors.successSoft : colors.dangerSoft }, right && !isPicked && styles.faded]}
             >
               <View style={styles.row}>
@@ -39,7 +43,7 @@ export function QuizCard({ questionKey, optionKeys, explainKey, feedbackKeys, st
                   size={24}
                   color={ink ?? colors.textSubtle}
                 />
-                <Body style={[styles.flex, isPicked && styles.bold]}>{t(k)}</Body>
+                <Body style={[styles.flex, isPicked && styles.bold, isPicked && !right && styles.struck]}>{t(k)}</Body>
               </View>
             </Card>
             {isPicked && story && (
@@ -64,5 +68,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
   faded: { opacity: 0.55 },
+  struck: { textDecorationLine: 'line-through' },
   story: { paddingHorizontal: space.xs, marginTop: space.sm, lineHeight: 23 },
 });

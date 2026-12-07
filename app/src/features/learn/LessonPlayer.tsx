@@ -90,6 +90,7 @@ function Player({ lesson }: { lesson: Lesson }) {
           feedbackKeys={card.feedbackKeys}
           status={state.status === 'wrong' || state.status === 'right' ? state.status : 'idle'}
           picked={state.picked}
+          ruledOut={state.ruledOut}
           onAnswer={(index) => dispatch({ type: 'ANSWER', index })}
           onNext={() => dispatch({ type: 'NEXT' })}
         />

@@ -16,6 +16,8 @@ export type LessonState = {
   status: 'idle' | 'wrong' | 'right' | 'acting' | 'action_failed' | 'done';
   /** The option the person picked last on a quiz card, to show what that choice means. */
   picked?: number;
+  /** Wrong options already tried on this quiz card: they can't be picked again. */
+  ruledOut?: number[];
   lastError?: ActionErrorKind;
   signature?: string;
 };
@@ -43,8 +45,9 @@ export function lessonReducer(lesson: Lesson, state: LessonState, ev: LessonEven
       if (card?.kind === 'learn' || (card?.kind === 'quiz' && state.status === 'right')) return advance(lesson, state);
       return state;
     case 'ANSWER':
-      if (card?.kind !== 'quiz' || state.status === 'right') return state;
-      return { cardIndex: state.cardIndex, status: ev.index === card.correctIndex ? 'right' : 'wrong', picked: ev.index };
+      if (card?.kind !== 'quiz' || state.status === 'right' || state.ruledOut?.includes(ev.index)) return state;
+      if (ev.index === card.correctIndex) return { cardIndex: state.cardIndex, status: 'right', picked: ev.index, ruledOut: state.ruledOut ?? [] };
+      return { cardIndex: state.cardIndex, status: 'wrong', picked: ev.index, ruledOut: [...(state.ruledOut ?? []), ev.index] };
     case 'ACTION_START':
       return card?.kind === 'do' ? { cardIndex: state.cardIndex, status: 'acting' } : state;
     case 'ACTION_OK':
