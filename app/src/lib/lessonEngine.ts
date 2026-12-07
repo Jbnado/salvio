@@ -29,6 +29,11 @@ export type LessonEvent =
   | { type: 'ACTION_OK'; signature?: string }
   | { type: 'ACTION_FAILED'; error: ActionErrorKind };
 
+/** Actions that open the wallet to sign a devnet transaction: the wallet must be on Devnet. */
+export function needsWalletSignature(a: ActionId): boolean {
+  return a === 'send_sol' || a === 'swap_sim_memo' || a === 'stable_sim_memo';
+}
+
 export const initialLessonState: LessonState = { cardIndex: 0, status: 'idle' };
 
 function advance(lesson: Lesson, s: LessonState, signature?: string): LessonState {

@@ -1,4 +1,4 @@
-import { initialLessonState, lessonReducer, type Lesson } from './lessonEngine';
+import { initialLessonState, lessonReducer, needsWalletSignature, type Lesson } from './lessonEngine';
 
 const lesson: Lesson = {
   id: 'send',
@@ -65,5 +65,12 @@ describe('lessonReducer', () => {
   it('NEXT on the last learn card finishes the lesson', () => {
     const short: Lesson = { ...lesson, cards: [{ kind: 'learn', textKey: 'a' }] };
     expect(lessonReducer(short, initialLessonState, { type: 'NEXT' })).toEqual({ cardIndex: 0, status: 'done' });
+  });
+});
+
+describe('needsWalletSignature', () => {
+  it('is true only for actions the wallet must sign on devnet', () => {
+    expect(['send_sol', 'swap_sim_memo', 'stable_sim_memo'].every((a) => needsWalletSignature(a as never))).toBe(true);
+    expect(['connect_wallet', 'receive_faucet', 'scan_token'].some((a) => needsWalletSignature(a as never))).toBe(false);
   });
 });

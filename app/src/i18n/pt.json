@@ -399,5 +399,7 @@
   "do.send.faucet": "Faucet do Salvio",
   "do.send.faucetHint": "De onde veio seu SOL de treino. Nada para preencher.",
   "do.send.other": "Mandar para outro endereço",
-  "do.send.useFaucet": "Usar o faucet do Salvio"
+  "do.send.useFaucet": "Usar o faucet do Salvio",
+  "do.devnetTip": "Sua carteira precisa estar na rede de teste (Devnet). Solflare: Configurações › Rede › Devnet. Phantom: Configurações › Configurações de desenvolvedor › Modo testnet › Solana Devnet.",
+  "tx.error.lesson.user_rejected": "A carteira não assinou. Se ela falou em rede diferente (mainnet x devnet), mude para Devnet como explicado acima e tente de novo."
 }

@@ -7,7 +7,7 @@ import { BONK_MINT } from '../../../lib/balances';
 import { isValidSolanaAddress } from '../../../lib/address';
 import { formatAmount } from '../../../lib/format';
 import { t } from '../../../lib/i18n';
-import type { ActionId, LessonState } from '../../../lib/lessonEngine';
+import { type ActionId, type LessonState, needsWalletSignature } from '../../../lib/lessonEngine';
 import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, family, font, radius } from '../../../ui/theme';
 import { QrScanner } from '../../scanner/QrScanner';
@@ -100,6 +100,15 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
         </>
       )}
 
+      {needsWalletSignature(action) && (
+        <Card>
+          <Row>
+            <MaterialIcons name="swap-horiz" size={22} color={colors.primary} />
+            <Small style={styles.flex}>{t('do.devnetTip')}</Small>
+          </Row>
+        </Card>
+      )}
+
       {action === 'scan_token' ? (
         scannerOpened ? (
           <Button label={t('do.scan.gotIt')} onPress={() => onOk({})} />
@@ -126,7 +135,9 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
           <Banner tone="danger">
             {state.lastError === 'faucet_rate_limited'
               ? t('tx.error.faucet_rate_limited', { min: Math.ceil((retryAfterSec ?? 3600) / 60) })
-              : t(`tx.error.${state.lastError}`)}
+              : state.lastError === 'user_rejected' && needsWalletSignature(action)
+                ? t('tx.error.lesson.user_rejected')
+                : t(`tx.error.${state.lastError}`)}
           </Banner>
           <Small>{t('do.cardKept')}</Small>
         </>

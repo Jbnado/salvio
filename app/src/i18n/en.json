@@ -399,5 +399,7 @@
   "do.send.faucet": "Salvio's faucet",
   "do.send.faucetHint": "Where your practice SOL came from. Nothing to fill in.",
   "do.send.other": "Send to another address",
-  "do.send.useFaucet": "Use Salvio's faucet"
+  "do.send.useFaucet": "Use Salvio's faucet",
+  "do.devnetTip": "Your wallet must be on the test network (Devnet). Solflare: Settings › Network › Devnet. Phantom: Settings › Developer settings › Testnet mode › Solana Devnet.",
+  "tx.error.lesson.user_rejected": "The wallet didn't sign. If it said network mismatch (mainnet vs devnet), switch it to Devnet as shown above and try again."
 }
