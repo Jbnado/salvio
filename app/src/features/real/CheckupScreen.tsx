@@ -9,14 +9,14 @@ import { RealMoneyBanner } from '../../components/RealMoneyBanner';
 import { getTokensChunked, fetchAllTokenAccounts, useWalletData } from './walletData';
 import { LAMPORTS_PER_SOL, SOL_MINT } from '../../lib/balances';
 import { burnable, checkupActions, planCheckup, type CheckupPlan, type CheckupSection } from '../../lib/checkup';
-import { formatAmount, formatSol, formatUsd, shortAddress } from '../../lib/format';
+import { formatAmount, formatSol, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { buildCheckupTxs, CHECKUP_ACTIONS_PER_TX, confirmOrThrow } from '../../lib/tx';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Mono, Perforation, Row, Screen, Small, Stamp, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
-import { useCurrency } from '../../state/currency';
+import { useMoney } from '../../state/currency';
 
 type Section = CheckupSection;
 const SECTIONS: Section[] = ['empty', 'wrapped', 'junk', 'delegations'];
@@ -28,7 +28,7 @@ const FIXES_PER_ROUND = TXS_PER_APPROVAL * CHECKUP_ACTIONS_PER_TX;
 
 /** Wallet check-up: SOL stuck in empty accounts, wrapped SOL, spam to burn, and permissions someone could use to drain you. */
 export function CheckupScreen() {
-  useCurrency(); // redraw prices when the currency changes
+  const { formatUsd } = useMoney();
   useLocale();
   const qc = useQueryClient();
   const { account, connection, signAndSendTransactions } = useMobileWallet();

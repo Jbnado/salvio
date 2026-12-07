@@ -13,7 +13,7 @@ import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RealMoneyBanner } from '../../components/RealMoneyBanner';
 import { WalletAppLinks } from '../../components/WalletAppLinks';
 import type { Holding } from '../../lib/balances';
-import { formatAmount, formatPct, formatUsd, shortAddress } from '../../lib/format';
+import { formatAmount, formatPct, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { loadWatchlist } from '../../lib/watchlist';
@@ -21,10 +21,10 @@ import { useProgress } from '../../state/ProgressProvider';
 import { Banner, Body, Button, Card, Mono, Row, Small, Title } from '../../ui/kit';
 import { colors, font, space } from '../../ui/theme';
 import { getTokensChunked, useWalletData } from './walletData';
-import { useCurrency } from '../../state/currency';
+import { useMoney } from '../../state/currency';
 
 export function WalletScreen() {
-  useCurrency(); // redraw prices when the currency changes
+  const { formatUsd } = useMoney();
   useLocale();
   const { progress } = useProgress();
   const { account, connect, connection } = useMobileWallet();
@@ -168,6 +168,7 @@ export function WalletScreen() {
 }
 
 function HoldingRow({ h }: { h: Holding }) {
+  const { formatUsd } = useMoney();
   const up = (h.change24hPct ?? 0) >= 0;
   return (
     <Card onPress={() => router.push({ pathname: '/scan', params: { address: h.mint } })}>
@@ -186,6 +187,7 @@ function HoldingRow({ h }: { h: Holding }) {
 }
 
 function WatchlistPreview() {
+  const { formatUsd } = useMoney();
   const q = useQuery({ queryKey: ['watchlist-prices'], queryFn: async () => getTokensChunked(await loadWatchlist()) });
   return (
     <Card>

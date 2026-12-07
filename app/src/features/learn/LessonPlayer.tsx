@@ -17,10 +17,8 @@ import type { ActionResult } from './actions';
 import { DoCard } from './cards/DoCard';
 import { LearnCard } from './cards/LearnCard';
 import { QuizCard } from './cards/QuizCard';
-import { useCurrency } from '../../state/currency';
 
 export function LessonPlayer({ lessonId }: { lessonId: string }) {
-  useCurrency(); // redraw prices when the currency changes
   const lesson = lessonById(lessonId);
   if (!lesson) {
     return (

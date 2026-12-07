@@ -4,16 +4,18 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { getChart, type ChartRange } from '../lib/api';
 import { chartShape } from '../lib/chart';
-import { formatPct, formatUsd } from '../lib/format';
+import { formatPct } from '../lib/format';
 import { t } from '../lib/i18n';
 import { Body, Card, Chip, Small } from '../ui/kit';
 import { colors, family, space } from '../ui/theme';
+import { useMoney } from '../state/currency';
 
 const RANGES: ChartRange[] = ['1d', '7d', '30d', '1y'];
 const HEIGHT = 140;
 
 /** Price of the token's deepest pool over time (GeckoTerminal OHLCV via CoinGecko). */
 export function PriceChart({ address }: { address: string }) {
+  const { formatUsd } = useMoney();
   const [range, setRange] = useState<ChartRange>('7d');
   const [width, setWidth] = useState(0);
   const q = useQuery({ queryKey: ['chart', address, range], queryFn: () => getChart(address, range), staleTime: 300_000 });

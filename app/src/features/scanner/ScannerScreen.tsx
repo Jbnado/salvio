@@ -15,7 +15,7 @@ import { colors, family, radius, space } from '../../ui/theme';
 import { DiscoverHome, SearchResults } from './Discover';
 import { QrScanner } from './QrScanner';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useCurrency } from '../../state/currency';
+import { useMoney } from '../../state/currency';
 
 type State =
   | { kind: 'idle' }
@@ -26,7 +26,6 @@ type State =
 
 /** onClose: when opened on top of something else (a lesson, the quiz, a deep link), there is a way back. */
 export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: string; onClose?: () => void }) {
-  useCurrency(); // redraw prices when the currency changes
   const [input, setInput] = useState(initialAddress ?? '');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -145,6 +144,7 @@ const TONE_ICON = { good: 'trending-up', neutral: 'trending-flat', bad: 'trendin
 
 /** What the market is doing with this token right now: holders coming or going, one big wallet, big trades. */
 function LiveSignals({ address }: { address: string }) {
+  useMoney(); // the signal lines quote amounts in the chosen currency
   const q = useQuery({ queryKey: ['signals', address], queryFn: () => getSignals(address), staleTime: 600_000 });
   if (q.isLoading) return <ActivityIndicator color={colors.primary} />;
   const lines = q.data ? describeSignals(q.data) : [];

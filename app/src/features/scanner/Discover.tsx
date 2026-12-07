@@ -3,10 +3,11 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import { RiskLight } from '../../components/RiskLight';
 import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api';
 import { launchCheck, sinceLabel } from '../../lib/discover';
-import { formatPct, formatUsd, formatUsdShort } from '../../lib/format';
+import { formatPct } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { Body, Card, Perforation, Small } from '../../ui/kit';
 import { colors, family, radius, space } from '../../ui/theme';
+import { useMoney } from '../../state/currency';
 
 type Pick = (address: string) => void;
 
@@ -83,6 +84,7 @@ function RowShell({ token, onPress, right, sub }: { token: { symbol: string; nam
 }
 
 function MarketRow({ token, onPress }: { token: FoundToken; onPress(): void }) {
+  const { formatUsd } = useMoney();
   const up = (token.change24hPct ?? 0) >= 0;
   return (
     <RowShell
@@ -101,6 +103,7 @@ function MarketRow({ token, onPress }: { token: FoundToken; onPress(): void }) {
 }
 
 function LaunchRow({ token, onPress }: { token: LaunchedToken; onPress(): void }) {
+  const { formatUsdShort } = useMoney();
   const check = launchCheck(token);
   const since = sinceLabel(token.createdAt);
   return (

@@ -1,38 +1,34 @@
-import { useEffect, useState } from 'react';
 import { applyCurrency, initCurrency, saveCurrency, type Currency } from '../lib/currency';
+import { formatUsd, formatUsdShort } from '../lib/format';
 import { getLocale } from '../lib/i18n';
+import { createSharedState } from '../lib/sharedState';
 
-/**
- * The currency every price is shown in. Screens that show money call this hook so they redraw when it changes;
- * formatUsd() itself reads the applied currency.
- */
-let current: Currency = 'usd';
+/** The currency every price is shown in. formatUsd() reads the applied rate; this tells components when it changed. */
+const currency = createSharedState<Currency>('usd');
 let started: Promise<void> | null = null;
-const listeners = new Set<(c: Currency) => void>();
-
-function publish(c: Currency) {
-  current = c;
-  listeners.forEach((fn) => fn(c));
-}
 
 /** Runs once, after the locale is known (ProgressProvider). */
 export function startCurrency(): Promise<void> {
-  started ??= initCurrency(getLocale()).then(publish, () => {});
+  started ??= initCurrency(getLocale()).then(currency.set, () => {});
   return started;
 }
 
+/** The chosen currency and a setter, for Settings. */
 export function useCurrency(): [Currency, (c: Currency) => void] {
-  const [currency, setCurrency] = useState<Currency>(current);
-  useEffect(() => {
-    listeners.add(setCurrency);
-    setCurrency(current);
-    return () => void listeners.delete(setCurrency);
-  }, []);
   return [
-    currency,
+    currency.use(),
     (c) => {
       void saveCurrency(c);
-      void applyCurrency(c).then(publish);
+      void applyCurrency(c).then(currency.set);
     },
   ];
+}
+
+/**
+ * Money formatters for a component that shows prices. Using them through this hook redraws the component
+ * when the person picks another currency.
+ */
+export function useMoney() {
+  currency.use();
+  return { formatUsd, formatUsdShort };
 }

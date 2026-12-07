@@ -6,16 +6,16 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { isValidSolanaAddress } from '../../lib/address';
 import { getTokens } from '../../lib/api';
-import { formatPct, formatUsd } from '../../lib/format';
+import { formatPct } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
 import { loadWatchlist, saveWatchlist } from '../../lib/watchlist';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, family, radius } from '../../ui/theme';
 import { getTokensChunked } from './walletData';
-import { useCurrency } from '../../state/currency';
+import { useMoney } from '../../state/currency';
 
 export function WatchlistScreen() {
-  useCurrency(); // redraw prices when the currency changes
+  const { formatUsd } = useMoney();
   useLocale();
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ['watchlist'], queryFn: loadWatchlist });

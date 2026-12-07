@@ -6,13 +6,14 @@ import { CoinGeckoAttribution } from '../../../components/CoinGeckoAttribution';
 import { getHistory, getSwapCompare, getTokens } from '../../../lib/api';
 import { compareRows, compareTakeaway } from '../../../lib/compare';
 import { t } from '../../../lib/i18n';
-import { formatAmount, formatPct, formatUsd } from '../../../lib/format';
+import { formatAmount, formatPct } from '../../../lib/format';
 import type { LearnWidget } from '../../../lib/lessonEngine';
 import { inParts, lumpSum, timeMachineTakeaway } from '../../../lib/timeMachine';
 import { Art } from '../../../ui/art/Art';
 import type { ArtName } from '../../../ui/art/names';
 import { Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, font } from '../../../ui/theme';
+import { useMoney } from '../../../state/currency';
 
 export function LearnCard({ textKey, tokenAddress, widget, art }: { textKey: string; tokenAddress?: string; widget?: LearnWidget; art?: ArtName | null }) {
   return (
@@ -77,6 +78,7 @@ const TM_USD = 100;
 
 /** $100 put in a coin 30 days or a year ago, from CoinGecko's daily price history: the ride, not just the result. */
 export function TimeMachine() {
+  const { formatUsd } = useMoney();
   const [coin, setCoin] = useState<(typeof TM_COINS)[number]>(TM_COINS[0]);
   const [period, setPeriod] = useState<(typeof TM_PERIODS)[number]>(TM_PERIODS[1]);
   const q = useQuery({ queryKey: ['history', coin.id], queryFn: () => getHistory(coin.id), staleTime: 3_600_000 });
@@ -122,6 +124,7 @@ export function TimeMachine() {
 
 /** Live price from CoinGecko for the lesson's example token. */
 export function TokenPrice({ address }: { address: string }) {
+  const { formatUsd } = useMoney();
   const q = useQuery({ queryKey: ['tokens', address], queryFn: () => getTokens([address]) });
   const token = q.data?.[0];
   if (q.isLoading) return <Small>{t('common.loading')}</Small>;
