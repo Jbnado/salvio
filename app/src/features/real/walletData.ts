@@ -5,6 +5,7 @@ import { getRisk, getTokens } from '../../lib/api';
 import { DEFAULT_WATCHLIST, type Holding, LAMPORTS_PER_SOL, mergeBalances, SOL_MINT } from '../../lib/balances';
 import { counterparties, incomingSolTransfers, type ParsedTxLike } from '../../lib/history';
 import { scoreRisk, type RiskLevel } from '../../lib/risk';
+import { parseTokenAccount, type TokenAccountInfo } from '../../lib/checkup';
 import { classifySpam, dustFromLookalikes, type SpamReason } from '../../lib/spam';
 import type { TokenSnapshot } from '../../lib/types';
 
@@ -44,6 +45,17 @@ async function tokenAccounts(connection: Connection, owner: PublicKey) {
     }),
   );
   return all.flat().filter((a) => a.uiAmount > 0);
+}
+
+/** Every token account of the wallet, empty ones included, for the check-up. */
+export async function fetchAllTokenAccounts(connection: Connection, owner: PublicKey): Promise<TokenAccountInfo[]> {
+  const all = await Promise.all(
+    [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map(async (programId) => {
+      const r = await connection.getParsedTokenAccountsByOwner(owner, { programId });
+      return r.value.map((a) => parseTokenAccount({ pubkey: a.pubkey.toBase58(), account: { ...a.account, owner: a.account.owner.toBase58() } }));
+    }),
+  );
+  return all.flat();
 }
 
 /** Last sends of this wallet: who it pays (for lookalike checks) and tiny incoming transfers (poisoning dust). */

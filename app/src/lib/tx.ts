@@ -1,6 +1,9 @@
 import { Buffer } from 'buffer';
 import {
   createAssociatedTokenAccountIdempotentInstruction,
+  createBurnCheckedInstruction,
+  createCloseAccountInstruction,
+  createRevokeInstruction,
   createTransferCheckedInstruction,
   getAssociatedTokenAddressSync,
 } from '@solana/spl-token';
@@ -109,4 +112,48 @@ export function buildSplTransferTx(
     createAssociatedTokenAccountIdempotentInstruction(owner, toAta, dest, mint, tokenProgram),
     createTransferCheckedInstruction(fromAta, mint, toAta, owner, amount, decimals, [], tokenProgram),
   ]);
+}
+
+/** A fix the wallet check-up proposes. Amounts are base units; program is the token program the account lives in. */
+export type CheckupAction =
+  | { kind: 'close'; account: string; program: string }
+  | { kind: 'burn_close'; account: string; mint: string; amount: bigint; decimals: number; program: string }
+  | { kind: 'revoke'; account: string; program: string };
+
+/** Fixes per transaction: burn+close needs the account and the mint, so 8 stays well under the 1232-byte limit. */
+export const CHECKUP_ACTIONS_PER_TX = 8;
+
+export function checkupInstructions(owner: PublicKey, a: CheckupAction): TransactionInstruction[] {
+  const account = new PublicKey(a.account);
+  const program = new PublicKey(a.program);
+  switch (a.kind) {
+    case 'close':
+      return [createCloseAccountInstruction(account, owner, owner, [], program)];
+    case 'burn_close':
+      return [
+        createBurnCheckedInstruction(account, new PublicKey(a.mint), owner, a.amount, a.decimals, [], program),
+        createCloseAccountInstruction(account, owner, owner, [], program),
+      ];
+    case 'revoke':
+      return [createRevokeInstruction(account, owner, [], program)];
+  }
+}
+
+/** All the check-up fixes as transactions sharing one blockhash, so the wallet signs them in a single approval. */
+export async function buildCheckupTxs(
+  connection: Pick<Connection, 'getLatestBlockhashAndContext'>,
+  owner: PublicKey,
+  actions: CheckupAction[],
+): Promise<{ transactions: VersionedTransaction[]; latestBlockhash: { blockhash: string; lastValidBlockHeight: number }; minContextSlot: number }> {
+  const {
+    context: { slot: minContextSlot },
+    value: latestBlockhash,
+  } = await connection.getLatestBlockhashAndContext();
+  const transactions: VersionedTransaction[] = [];
+  for (let i = 0; i < actions.length; i += CHECKUP_ACTIONS_PER_TX) {
+    const instructions = actions.slice(i, i + CHECKUP_ACTIONS_PER_TX).flatMap((a) => checkupInstructions(owner, a));
+    const message = new TransactionMessage({ payerKey: owner, recentBlockhash: latestBlockhash.blockhash, instructions }).compileToV0Message();
+    transactions.push(new VersionedTransaction(message));
+  }
+  return { transactions, latestBlockhash, minContextSlot };
 }

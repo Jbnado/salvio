@@ -104,6 +104,16 @@ export function WalletScreen() {
         </Row>
       </Card>
 
+      <Card onPress={() => router.push('/wallet/checkup')} style={styles.checkup}>
+        <Row>
+          <MaterialIcons name="health-and-safety" size={28} color={colors.success} />
+          <View style={styles.flex}>
+            <Body style={styles.bold}>{t('checkup.title')}</Body>
+            <Small>{t('checkup.hint')}</Small>
+          </View>
+        </Row>
+      </Card>
+
       {data.isError && <Banner tone="danger">{t('wallet.loadError')}</Banner>}
 
       {d && d.dust.length > 0 && (
@@ -220,4 +230,5 @@ const styles = StyleSheet.create({
   qr: { alignItems: 'center', padding: space.lg, backgroundColor: colors.surface },
   center: { textAlign: 'center', fontSize: font.small },
   hiddenRow: { paddingVertical: space.xs },
+  checkup: { borderColor: colors.success, borderWidth: 2 },
 });

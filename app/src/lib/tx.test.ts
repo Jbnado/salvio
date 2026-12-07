@@ -104,3 +104,51 @@ describe('confirmOrThrow', () => {
     await expect(confirmOrThrow(conn([null], 101), strategy, fast)).rejects.toThrow(/expired/);
   });
 });
+
+describe('check-up transactions', () => {
+  const { checkupInstructions, buildCheckupTxs, CHECKUP_ACTIONS_PER_TX } = require('./tx');
+  const { Keypair, PublicKey } = require('@solana/web3.js');
+  const { TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } = require('@solana/spl-token');
+  const owner = Keypair.generate().publicKey;
+  const account = Keypair.generate().publicKey.toBase58();
+  const mint = Keypair.generate().publicKey.toBase58();
+
+  it('closes an empty account back to the owner', () => {
+    const ixs = checkupInstructions(owner, { kind: 'close', account, program: TOKEN_PROGRAM_ID.toBase58() });
+    expect(ixs).toHaveLength(1);
+    expect(ixs[0].programId.equals(TOKEN_PROGRAM_ID)).toBe(true);
+    expect(ixs[0].data[0]).toBe(9); // CloseAccount
+    expect(ixs[0].keys.map((k: any) => k.pubkey.toBase58())).toEqual([account, owner.toBase58(), owner.toBase58()]);
+  });
+
+  it('burns the whole spam balance before closing, on the token program it lives in', () => {
+    const ixs = checkupInstructions(owner, { kind: 'burn_close', account, mint, amount: 1000n, decimals: 6, program: TOKEN_2022_PROGRAM_ID.toBase58() });
+    expect(ixs.map((i: any) => i.data[0])).toEqual([15, 9]); // BurnChecked, CloseAccount
+    expect(ixs.every((i: any) => i.programId.equals(TOKEN_2022_PROGRAM_ID))).toBe(true);
+  });
+
+  it('revokes a delegation', () => {
+    const ixs = checkupInstructions(owner, { kind: 'revoke', account, program: TOKEN_PROGRAM_ID.toBase58() });
+    expect(ixs[0].data[0]).toBe(5); // Revoke
+  });
+
+  it('splits many fixes into several transactions under one blockhash', async () => {
+    const connection = {
+      getLatestBlockhashAndContext: jest.fn(async () => ({
+        context: { slot: 7 },
+        value: { blockhash: new PublicKey(mint).toBase58(), lastValidBlockHeight: 99 },
+      })),
+    };
+    const actions = Array.from({ length: CHECKUP_ACTIONS_PER_TX + 1 }, () => ({
+      kind: 'close',
+      account: Keypair.generate().publicKey.toBase58(),
+      program: TOKEN_PROGRAM_ID.toBase58(),
+    }));
+    const built = await buildCheckupTxs(connection, owner, actions);
+    expect(built.transactions).toHaveLength(2);
+    expect(built.minContextSlot).toBe(7);
+    expect(built.latestBlockhash.lastValidBlockHeight).toBe(99);
+    expect(connection.getLatestBlockhashAndContext).toHaveBeenCalledTimes(1);
+    for (const tx of built.transactions) expect(tx.serialize().length).toBeLessThanOrEqual(1232);
+  });
+});
