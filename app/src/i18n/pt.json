@@ -32,6 +32,8 @@
   "scanner.notAddress": "Endereço inválido",
   "scanner.unavailable": "Não deu para checar agora. Tente de novo em um minuto.",
   "scanner.unknownToken": "Token desconhecido",
+  "scanner.buy": "Comprar {symbol}",
+  "scanner.noBuyRed": "Farol vermelho: o Salvio não oferece compra rápida deste token. Leia os motivos acima antes.",
   "scanner.disclaimer": "É uma checagem rápida, não conselho financeiro. Verde não quer dizer que vai subir.",
   "scanner.cameraPermission": "O Salvio precisa da câmera para ler QR codes.",
   "scanner.allowCamera": "Permitir câmera",

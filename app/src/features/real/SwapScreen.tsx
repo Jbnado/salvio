@@ -2,7 +2,7 @@ import { type ParsedAccountData, PublicKey, VersionedTransaction } from '@solana
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { Buffer } from 'buffer'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Linking, Pressable, StyleSheet, Switch, TextInput } from 'react-native'
 import { CoachNote } from '../../components/CoachNote'
@@ -14,7 +14,7 @@ import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSwap } from '../../lib/coach'
 import { formatAmount } from '../../lib/format'
 import { t, useLocale } from '../../lib/i18n'
-import { resolveSwapOutput, riskGate } from '../../lib/gates'
+import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
 import { confirmOrThrow, toRawAmount } from '../../lib/tx'
 import { classifyTxError, txErrorKey } from '../../lib/txErrors'
@@ -34,11 +34,19 @@ const SLIPPAGES = [50, 100, 300]
 export function SwapScreen() {
   useLocale()
   const qc = useQueryClient()
-  const { account, connection, signAndSendTransaction } = useMobileWallet()
+  const { account, connect, connection, signAndSendTransaction } = useMobileWallet()
   const owner = account?.address
   const wallet = useWalletData(connection, owner)
-  const [outMint, setOutMint] = useState(USDC_MINT)
-  const [customMint, setCustomMint] = useState('')
+  const { mint: preset } = useLocalSearchParams<{ mint?: string }>()
+  const [initial] = useState(() =>
+    swapPreset(
+      typeof preset === 'string' ? preset : undefined,
+      OUTPUTS.map((o) => o.mint),
+      USDC_MINT,
+    ),
+  )
+  const [outMint, setOutMint] = useState(initial.outMint)
+  const [customMint, setCustomMint] = useState(initial.customMint)
   const [amount, setAmount] = useState('0.01')
   const [slippageBps, setSlippageBps] = useState(50)
   const [quote, setQuote] = useState<SwapQuote | null>(null)
@@ -145,6 +153,15 @@ export function SwapScreen() {
     <Screen>
       <RealMoneyBanner />
       <Title>{t('wallet.swap')}</Title>
+      {!owner && (
+        <Button
+          kind="secondary"
+          label={t('do.connect')}
+          onPress={() => {
+            connect().catch((e) => setError(t(txErrorKey(classifyTxError(e), 'mainnet'))))
+          }}
+        />
+      )}
 
       <Small>{t('swap.from')}</Small>
       <TextInput

@@ -1,9 +1,11 @@
+import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { PriceChart } from '../../components/PriceChart'
 import { RiskLight } from '../../components/RiskLight'
+import { buyOffer } from '../../lib/gates'
 import { classifyQuery, submitAction } from '../../lib/discover'
 import { getRisk, getSignals } from '../../lib/api'
 import { t, useLocale } from '../../lib/i18n'
@@ -124,6 +126,16 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
             <Mono style={styles.address}>{state.address}</Mono>
           </View>
           <RiskLight level={risk.level} reasons={risk.reasons} />
+          {state.token &&
+            (buyOffer(state.address, risk.level) ? (
+              <Button
+                label={t('scanner.buy', { symbol: state.token.symbol })}
+                icon={<MaterialIcons name="shopping-cart" size={20} color={colors.onPrimary} />}
+                onPress={() => router.push({ pathname: '/wallet/swap', params: { mint: state.address } })}
+              />
+            ) : (
+              risk.level === 'red' && <Small>{t('scanner.noBuyRed')}</Small>
+            ))}
           {state.token && <PriceChart address={state.address} />}
           {state.token && <LiveSignals address={state.address} />}
           <Small>{t('scanner.disclaimer')}</Small>

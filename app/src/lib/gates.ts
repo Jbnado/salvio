@@ -24,3 +24,18 @@ export function riskGate(
   if (status === 'error') return { blocked: false, needsAck: true, unchecked: true }
   return { blocked: false, needsAck: status === 'success' && level === 'red', unchecked: false }
 }
+
+/** Quick buy straight from a checked token: never for a red token, and never for SOL (SOL is what pays). */
+export function buyOffer(mint: string, level: RiskLevel): boolean {
+  return mint !== WSOL_MINT && level !== 'red'
+}
+
+/** Where a token handed to the swap screen goes: its chip if it has one, otherwise the pasted-address field. */
+export function swapPreset(
+  mint: string | undefined,
+  chipMints: string[],
+  fallback: string,
+): { outMint: string; customMint: string } {
+  if (!mint) return { outMint: fallback, customMint: '' }
+  return chipMints.includes(mint) ? { outMint: mint, customMint: '' } : { outMint: fallback, customMint: mint }
+}
