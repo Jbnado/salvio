@@ -6,6 +6,7 @@ import { BASE58_ADDRESS } from './address';
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet';
 import { handleSeeker, realSeekerDeps } from './seeker';
 import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter';
+import { fetchChart, fetchFx, fetchRadar, fetchTrending, isChartRange, searchTokens } from './discover';
 import { buildQuiz, fetchHistory, fetchSignals, HISTORY_COINS } from './live';
 import { handleRpc } from './rpc';
 import type { Env } from './types';
@@ -152,6 +153,39 @@ app.post('/v1/swap/tx', async (c) => {
 app.get('/v1/seeker/:address', async (c) => {
   const r = await handleSeeker(c.env, c.req.param('address'), realSeekerDeps(c.env));
   return c.json(r.body, r.status);
+});
+
+/** Discovery: currency rates, name search, new launches, most searched and price charts — all from CoinGecko. */
+function cachedRoute(key: (c: any) => string, ttl: number, producer: (c: any) => Promise<unknown>, notFound = 'token_not_found') {
+  return async (c: any) => {
+    try {
+      const { body, stale } = await cached(c.env.CACHE, key(c), ttl, () => producer(c));
+      return c.json(stale ? { ...(body as object), stale: true } : body);
+    } catch (e) {
+      const f = upstreamFailure(e, notFound);
+      return c.json(f.body, f.status);
+    }
+  };
+}
+
+app.get('/v1/fx', cachedRoute(() => 'fx', 3600, (c) => fetchFx(c.env.COINGECKO_API_KEY)));
+app.get('/v1/radar', cachedRoute(() => 'radar', 120, (c) => fetchRadar(c.env.COINGECKO_API_KEY)));
+app.get('/v1/trending', cachedRoute(() => 'trending', 300, (c) => fetchTrending(c.env.COINGECKO_API_KEY)));
+
+app.get('/v1/search', async (c) => {
+  const q = (c.req.query('q') ?? '').trim().toLowerCase();
+  if (!q || q.length > 40) return c.json({ error: 'invalid_query' }, 400);
+  return cachedRoute(() => `search:${q}`, 600, (cc) => searchTokens(q, cc.env.COINGECKO_API_KEY))(c);
+});
+
+app.get('/v1/chart/:address', async (c) => {
+  const address = c.req.param('address');
+  const range = c.req.query('range') ?? '7d';
+  if (!BASE58_ADDRESS.test(address)) return c.json({ error: 'invalid_address' }, 400);
+  if (!isChartRange(range)) return c.json({ error: 'invalid_range' }, 400);
+  return cachedRoute(() => `chart:${address}:${range}`, range === '1d' ? 300 : 1800, (cc) =>
+    fetchChart(address, range, cc.env.COINGECKO_API_KEY),
+  )(c);
 });
 
 export default app;

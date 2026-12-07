@@ -1,0 +1,122 @@
+import { UpstreamError } from './cache';
+import { cgGet, num } from './coingecko';
+
+/** Fiat currencies the app lets people pick. */
+export const FIAT = ['usd', 'brl', 'eur', 'gbp', 'mxn', 'ars', 'inr', 'jpy', 'cad', 'aud'] as const;
+
+export async function fetchFx(apiKey: string) {
+  const { rates } = await cgGet('/exchange_rates', apiKey);
+  const usd = num(rates?.usd?.value);
+  if (!usd) throw new UpstreamError(502);
+  const out: Record<string, { unit: string; perUsd: number }> = {};
+  for (const code of FIAT) {
+    const r = rates?.[code];
+    const v = num(r?.value);
+    if (r?.type === 'fiat' && v) out[code] = { unit: r.unit, perUsd: code === 'usd' ? 1 : v / usd };
+  }
+  return { rates: out };
+}
+
+const SOLANA = 'solana_';
+const NOT_A_LAUNCH = new Set([
+  'So11111111111111111111111111111111111111112', // SOL
+  'EPjFWWHUo1q2kEzaBQRfxWpDPeVhm1NNmz7w3yzvNmRi', // USDC
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+]);
+
+const image = (u: unknown) => (typeof u === 'string' && u && u !== 'missing.png' ? u : null);
+
+/** Solana pools with their base token joined in from `included`. */
+function solanaPools(json: any) {
+  const tokens = new Map<string, any>((json?.included ?? []).map((t: any) => [t.id, t.attributes ?? {}]));
+  return (json?.data ?? [])
+    .filter((p: any) => typeof p?.id === 'string' && p.id.startsWith(SOLANA))
+    .map((p: any) => {
+      const baseId: string = p.relationships?.base_token?.data?.id ?? '';
+      return { a: p.attributes ?? {}, base: tokens.get(baseId) ?? {}, mint: baseId.slice(SOLANA.length) };
+    })
+    .filter((p: { mint: string }) => p.mint);
+}
+
+const tokenOf = (p: { a: any; base: any; mint: string }) => ({
+  address: p.mint,
+  symbol: p.base.symbol ?? '',
+  name: p.base.name ?? '',
+  imageUrl: image(p.base.image_url),
+  priceUsd: num(p.a.base_token_price_usd),
+  liquidityUsd: num(p.a.reserve_in_usd),
+  change24hPct: num(p.a.price_change_percentage?.h24),
+});
+
+/** One entry per token: the deepest pool decides the numbers. */
+function deepestPerToken(pools: ReturnType<typeof solanaPools>) {
+  const best = new Map<string, any>();
+  for (const p of pools) {
+    const cur = best.get(p.mint);
+    if (!cur || (num(p.a.reserve_in_usd) ?? 0) > (num(cur.a.reserve_in_usd) ?? 0)) best.set(p.mint, p);
+  }
+  return [...best.values()].map(tokenOf);
+}
+
+export async function searchTokens(query: string, apiKey: string) {
+  const json = await cgGet(`/onchain/search/pools?query=${encodeURIComponent(query)}&include=base_token`, apiKey);
+  return { tokens: deepestPerToken(solanaPools(json)) };
+}
+
+export async function fetchTrending(apiKey: string) {
+  const json = await cgGet('/onchain/pools/trending_search?pools=10&include=base_token', apiKey);
+  return { tokens: deepestPerToken(solanaPools(json)) };
+}
+
+export async function fetchRadar(apiKey: string) {
+  const json = await cgGet('/onchain/networks/solana/new_pools?include=base_token&include_gt_community_data=true', apiKey);
+  const seen = new Set<string>();
+  const tokens = [];
+  for (const p of solanaPools(json)) {
+    if (NOT_A_LAUNCH.has(p.mint) || seen.has(p.mint)) continue;
+    seen.add(p.mint);
+    tokens.push({
+      address: p.mint,
+      symbol: p.base.symbol ?? '',
+      name: p.base.name ?? '',
+      imageUrl: image(p.base.image_url),
+      poolAddress: p.a.address,
+      createdAt: p.a.pool_created_at ?? null,
+      priceUsd: num(p.a.base_token_price_usd),
+      liquidityUsd: num(p.a.reserve_in_usd),
+      fdvUsd: num(p.a.fdv_usd),
+      change1hPct: num(p.a.price_change_percentage?.h1),
+      buys1h: num(p.a.transactions?.h1?.buys),
+      sells1h: num(p.a.transactions?.h1?.sells),
+      susReports: num(p.a.community_sus_report),
+    });
+  }
+  return { tokens };
+}
+
+export const CHART_RANGES = {
+  '1d': 'minute?aggregate=15&limit=96',
+  '7d': 'hour?aggregate=4&limit=42',
+  '30d': 'hour?aggregate=12&limit=60',
+  '1y': 'day?aggregate=1&limit=365',
+} as const;
+export type ChartRange = keyof typeof CHART_RANGES;
+export const isChartRange = (r: string): r is ChartRange => r in CHART_RANGES;
+
+export async function fetchChart(address: string, range: ChartRange, apiKey: string) {
+  const pools = await cgGet(`/onchain/networks/solana/tokens/${address}/pools`, apiKey);
+  let top: string | null = null;
+  let reserve = -1;
+  for (const p of pools?.data ?? []) {
+    const r = num(p?.attributes?.reserve_in_usd) ?? 0;
+    if (p?.attributes?.address && r > reserve) [top, reserve] = [p.attributes.address, r];
+  }
+  if (!top) throw new UpstreamError(404);
+  const json = await cgGet(`/onchain/networks/solana/pools/${top}/ohlcv/${CHART_RANGES[range]}`, apiKey);
+  const list: unknown[][] = json?.data?.attributes?.ohlcv_list ?? [];
+  const points = list
+    .map((row) => ({ t: num(row[0]), usd: num(row[4]) }))
+    .filter((p): p is { t: number; usd: number } => p.t !== null && p.usd !== null)
+    .sort((x, y) => x.t - y.t);
+  return { points };
+}
