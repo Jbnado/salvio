@@ -50,16 +50,17 @@ function Section({ title, body, loading, failed, children }: { title: string; bo
   );
 }
 
+/** The first letter sits under the logo, so a logo that fails to load still leaves something to recognize. */
 function Logo({ uri, symbol }: { uri: string | null; symbol: string }) {
-  if (uri) return <Image source={{ uri }} style={styles.logo} />;
   return (
     <View style={[styles.logo, styles.logoBlank]}>
       <Text style={styles.logoLetter}>{symbol.slice(0, 1).toUpperCase() || '?'}</Text>
+      {uri && <Image source={{ uri }} style={[styles.logo, StyleSheet.absoluteFill]} />}
     </View>
   );
 }
 
-function RowShell({ token, onPress, right }: { token: { symbol: string; name: string; imageUrl: string | null }; onPress(): void; right: React.ReactNode }) {
+function RowShell({ token, onPress, right, sub }: { token: { symbol: string; name: string; imageUrl: string | null }; onPress(): void; right: React.ReactNode; sub?: string }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Logo uri={token.imageUrl} symbol={token.symbol} />
@@ -67,8 +68,8 @@ function RowShell({ token, onPress, right }: { token: { symbol: string; name: st
         <Text style={styles.symbol} numberOfLines={1}>
           {token.symbol}
         </Text>
-        <Text style={styles.name} numberOfLines={1}>
-          {token.name}
+        <Text style={sub ? styles.sub : styles.name} numberOfLines={1}>
+          {sub ?? token.name}
         </Text>
       </View>
       <View style={styles.right}>{right}</View>
@@ -101,14 +102,8 @@ function LaunchRow({ token, onPress }: { token: LaunchedToken; onPress(): void }
     <RowShell
       token={token}
       onPress={onPress}
-      right={
-        <>
-          <RiskLight level={check.level} reasons={check.reasons} compact />
-          <Text style={styles.change}>
-            {since ? t(`discover.since.${since.unit}`, { n: since.n }) : ''} · {t('discover.pool', { usd: formatUsd(token.liquidityUsd) })}
-          </Text>
-        </>
-      }
+      sub={[since && t(`discover.since.${since.unit}`, { n: since.n }), t('discover.pool', { usd: formatUsd(token.liquidityUsd) })].filter(Boolean).join(' · ')}
+      right={<RiskLight level={check.level} reasons={check.reasons} compact />}
     />
   );
 }
@@ -117,12 +112,13 @@ const styles = StyleSheet.create({
   sectionTitle: { fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, minHeight: 52 },
   pressed: { opacity: 0.7 },
-  logo: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  logo: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' },
   logoBlank: { alignItems: 'center', justifyContent: 'center' },
   logoLetter: { fontFamily: family.bold, color: colors.primary, fontSize: 16 },
   names: { flex: 1, minWidth: 0 },
   symbol: { fontFamily: family.bold, fontSize: 16, color: colors.text },
   name: { fontSize: 13, color: colors.textSubtle, fontFamily: family.regular },
+  sub: { fontSize: 12, color: colors.textSubtle, fontFamily: family.mono },
   right: { alignItems: 'flex-end', gap: 2, maxWidth: '55%' },
   price: { fontFamily: family.monoBold, fontSize: 15, color: colors.text },
   change: { fontFamily: family.mono, fontSize: 12, color: colors.textSubtle },
