@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RiskLight } from '../../components/RiskLight';
 import { isValidSolanaAddress } from '../../lib/address';
@@ -21,7 +21,8 @@ type State =
   | { kind: 'error' }
   | { kind: 'result'; token: TokenRiskInput | null; address: string };
 
-export function ScannerScreen({ initialAddress }: { initialAddress?: string }) {
+/** onClose: when opened on top of something else (a lesson, the quiz, a deep link), there is a way back. */
+export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: string; onClose?: () => void }) {
   const [input, setInput] = useState(initialAddress ?? '');
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -52,6 +53,11 @@ export function ScannerScreen({ initialAddress }: { initialAddress?: string }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      {onClose && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onClose} hitSlop={12} style={styles.close}>
+          <MaterialIcons name="close" size={28} color={colors.text} />
+        </Pressable>
+      )}
       <Title>{t('scanner.title')}</Title>
       <Body muted>{t('scanner.subtitle')}</Body>
       <Card>
@@ -93,6 +99,9 @@ export function ScannerScreen({ initialAddress }: { initialAddress?: string }) {
           <CoinGeckoAttribution />
         </View>
       )}
+      {onClose && state.kind !== 'idle' && state.kind !== 'loading' && (
+        <Button label={t('common.back')} onPress={onClose} />
+      )}
 
       <Modal visible={cameraOpen} animationType="slide" onRequestClose={() => setCameraOpen(false)}>
         <QrScanner
@@ -132,6 +141,7 @@ function LiveSignals({ address }: { address: string }) {
 }
 
 const styles = StyleSheet.create({
+  close: { alignSelf: 'flex-start' },
   signalsTitle: { fontWeight: '700' },
   signalRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   signalText: { flex: 1, fontSize: 15, lineHeight: 21 },
