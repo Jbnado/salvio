@@ -3,6 +3,12 @@ import { resolveSwapOutput, riskGate } from './gates';
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
+describe('resolveSwapOutput with SOL', () => {
+  it('rejects SOL as the output: the input is already SOL', () => {
+    expect(resolveSwapOutput('So11111111111111111111111111111111111111112', 'x')).toEqual({ mint: null, invalid: true });
+  });
+});
+
 describe('resolveSwapOutput', () => {
   it('uses the chip when nothing is pasted', () => {
     expect(resolveSwapOutput('  ', USDC)).toEqual({ mint: USDC, invalid: false });

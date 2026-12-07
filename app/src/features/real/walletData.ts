@@ -108,7 +108,7 @@ export async function fetchWalletData(connection: Connection, owner: PublicKey):
       visible.push(h);
       continue;
     }
-    const reasons = classifySpam({ symbol: h.symbol, name: byMint.get(h.mint)?.name ?? '', usd: h.usd }, risk[h.mint] ?? null);
+    const reasons = classifySpam({ symbol: h.symbol, name: byMint.get(h.mint)?.name ?? '', usd: h.usd }, risk[h.mint] ?? null, snapshots.length > 0);
     if (reasons.length) hidden.push({ holding: h, reasons });
     else visible.push(h);
   }

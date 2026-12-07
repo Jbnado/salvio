@@ -14,6 +14,9 @@ describe('classifySpam', () => {
   it('flags red risk', () => {
     expect(classifySpam({ symbol: 'ABC', name: 'Abc', usd: 3 }, 'red')).toEqual(['red_risk']);
   });
+  it('does not call a token spam for a missing price when prices could not be loaded at all', () => {
+    expect(classifySpam({ symbol: 'JITOSOL', name: 'Jito SOL', usd: null }, null, false)).toEqual([]);
+  });
   it('is empty for a normal token', () => {
     expect(classifySpam({ symbol: 'USDC', name: 'USD Coin', usd: 5 }, 'green')).toEqual([]);
   });

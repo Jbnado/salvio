@@ -57,7 +57,7 @@ export function SwapScreen() {
     enabled: !!output,
     queryFn: async () => {
       const info = await connection.getParsedAccountInfo(new PublicKey(output!));
-      return ((info.value?.data as ParsedAccountData | undefined)?.parsed?.info?.decimals as number | undefined) ?? 0;
+      return ((info.value?.data as ParsedAccountData | undefined)?.parsed?.info?.decimals as number | undefined) ?? null;
     },
   });
   const outRisk = useQuery({ queryKey: ['risk', output], queryFn: () => getRisk(output!), enabled: !!output });
@@ -113,7 +113,7 @@ export function SwapScreen() {
   }
 
   const outSymbol = OUTPUTS.find((o) => o.mint === output)?.symbol ?? outRisk.data?.symbol ?? '?';
-  const outUi = quote && outDecimals.data !== undefined ? Number(quote.outAmount) / 10 ** outDecimals.data : null;
+  const outUi = quote && typeof outDecimals.data === 'number' ? Number(quote.outAmount) / 10 ** outDecimals.data : null;
 
   if (signature) {
     return (

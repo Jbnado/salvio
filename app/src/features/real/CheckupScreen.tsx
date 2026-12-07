@@ -8,28 +8,22 @@ import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RealMoneyBanner } from '../../components/RealMoneyBanner';
 import { getTokensChunked, fetchAllTokenAccounts, useWalletData } from './walletData';
 import { LAMPORTS_PER_SOL, SOL_MINT } from '../../lib/balances';
-import { planCheckup, type CheckupItem, type CheckupPlan } from '../../lib/checkup';
+import { burnable, checkupActions, planCheckup, type CheckupPlan, type CheckupSection } from '../../lib/checkup';
 import { formatAmount, formatSol, formatUsd, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
-import { buildCheckupTxs, CHECKUP_ACTIONS_PER_TX, confirmOrThrow, type CheckupAction } from '../../lib/tx';
+import { buildCheckupTxs, CHECKUP_ACTIONS_PER_TX, confirmOrThrow } from '../../lib/tx';
 import { classifyTxError, txErrorKey } from '../../lib/txErrors';
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders';
 
-type Section = 'empty' | 'wrapped' | 'junk' | 'delegations';
+type Section = CheckupSection;
 const SECTIONS: Section[] = ['empty', 'wrapped', 'junk', 'delegations'];
 /** Below this the wallet cannot pay the network fee for the fixes. */
 const MIN_FEE_LAMPORTS = 10_000;
 /** Wallets cap how many transactions one approval can carry: big clean-ups go in rounds. */
 const TXS_PER_APPROVAL = 5;
 const FIXES_PER_ROUND = TXS_PER_APPROVAL * CHECKUP_ACTIONS_PER_TX;
-
-function toAction(section: Section, { account: a }: CheckupItem): CheckupAction {
-  if (section === 'delegations') return { kind: 'revoke', account: a.pubkey, program: a.program };
-  if (section === 'junk') return { kind: 'burn_close', account: a.pubkey, mint: a.mint, amount: BigInt(a.rawAmount), decimals: a.decimals, program: a.program };
-  return { kind: 'close', account: a.pubkey, program: a.program };
-}
 
 /** Wallet check-up: SOL stuck in empty accounts, wrapped SOL, spam to burn, and permissions someone could use to drain you. */
 export function CheckupScreen() {
@@ -44,7 +38,8 @@ export function CheckupScreen() {
     enabled: !!owner,
   });
 
-  const spam = useMemo(() => new Map((wallet.data?.hidden ?? []).map((h) => [h.holding.mint, h])), [wallet.data]);
+  // Only real spam signals make a token burnable; a missing price alone just keeps it hidden.
+  const spam = useMemo(() => new Map((wallet.data?.hidden ?? []).filter((h) => burnable(h.reasons)).map((h) => [h.holding.mint, h])), [wallet.data]);
   const plan: CheckupPlan | null = useMemo(
     () => (accounts.data && wallet.data && owner ? planCheckup(accounts.data, owner.toBase58(), new Set(spam.keys())) : null),
     [accounts.data, wallet.data, owner, spam],
@@ -81,7 +76,7 @@ export function CheckupScreen() {
     setFixing(true);
     setError(null);
     try {
-      const built = await buildCheckupTxs(connection, owner, round.map((c) => toAction(c.section, c.item)));
+      const built = await buildCheckupTxs(connection, owner, checkupActions(round.map((c) => ({ section: c.section, account: c.item.account }))));
       const signatures = await signAndSendTransactions(built.transactions, built.minContextSlot);
       for (const signature of signatures) await confirmOrThrow(connection, { signature, ...built.latestBlockhash });
       setDone({ signatures, lamports: roundLamports, more: chosen.length > round.length });

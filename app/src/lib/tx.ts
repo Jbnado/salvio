@@ -114,11 +114,8 @@ export function buildSplTransferTx(
   ]);
 }
 
-/** A fix the wallet check-up proposes. Amounts are base units; program is the token program the account lives in. */
-export type CheckupAction =
-  | { kind: 'close'; account: string; program: string }
-  | { kind: 'burn_close'; account: string; mint: string; amount: bigint; decimals: number; program: string }
-  | { kind: 'revoke'; account: string; program: string };
+import type { CheckupAction } from './checkup';
+export type { CheckupAction } from './checkup';
 
 /** Fixes per transaction: burn+close needs the account and the mint, so 8 stays well under the 1232-byte limit. */
 export const CHECKUP_ACTIONS_PER_TX = 8;

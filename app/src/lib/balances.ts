@@ -13,8 +13,11 @@ const shortMint = (m: string) => `${m.slice(0, 4)}…${m.slice(-4)}`;
 
 export function mergeBalances(raw: { mint: string; uiAmount: number }[], solLamports: number, snapshots: TokenSnapshot[]): Holding[] {
   const byMint = new Map(snapshots.map((s) => [s.address, s]));
-  const entries = [...(solLamports > 0 ? [{ mint: SOL_MINT, uiAmount: solLamports / LAMPORTS_PER_SOL }] : []), ...raw];
-  const holdings = entries
+  const totals = new Map<string, number>();
+  for (const e of [...(solLamports > 0 ? [{ mint: SOL_MINT, uiAmount: solLamports / LAMPORTS_PER_SOL }] : []), ...raw]) {
+    totals.set(e.mint, (totals.get(e.mint) ?? 0) + e.uiAmount);
+  }
+  const holdings = [...totals].map(([mint, uiAmount]) => ({ mint, uiAmount }))
     .filter((e) => e.uiAmount > 0)
     .map((e): Holding => {
       const s = byMint.get(e.mint);

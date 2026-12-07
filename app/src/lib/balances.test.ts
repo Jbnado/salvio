@@ -29,6 +29,11 @@ describe('mergeBalances', () => {
     expect(h).toEqual([{ mint: SOL_MINT, symbol: 'SOL', amount: 1.5, usd: 150, change24hPct: -2 }]);
   });
 
+  it('adds up several accounts of the same mint into one holding', () => {
+    const h = mergeBalances([{ mint: USDC, uiAmount: 2 }, { mint: USDC, uiAmount: 3 }], 0, [snap(USDC, 'USDC', 1)]);
+    expect(h).toEqual([{ mint: USDC, symbol: 'USDC', amount: 5, usd: 5, change24hPct: 1 }]);
+  });
+
   it('skips zero-amount token accounts', () => {
     expect(mergeBalances([{ mint: USDC, uiAmount: 0 }], 0, [])).toEqual([]);
   });
