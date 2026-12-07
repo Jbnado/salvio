@@ -1,4 +1,4 @@
-import { formatPct, formatSol, formatUsd, shortAddress } from './format';
+import { formatPct, formatSol, formatUsd, formatUsdShort, shortAddress } from './format';
 
 describe('format', () => {
   it('formats usd for big and tiny prices', () => {
@@ -6,6 +6,12 @@ describe('format', () => {
     expect(formatUsd(0.5)).toBe('$0.50');
     expect(formatUsd(0.00002134)).toBe('$0.00002134');
     expect(formatUsd(null)).toBe('—');
+  });
+  it('shortens big amounts for tight spaces', () => {
+    expect(formatUsdShort(950)).toBe('$950');
+    expect(formatUsdShort(8130.4)).toBe('$8.1K');
+    expect(formatUsdShort(2_400_000)).toBe('$2.4M');
+    expect(formatUsdShort(null)).toBe('—');
   });
   it('formats signed percent', () => {
     expect(formatPct(3.456)).toBe('+3.5%');

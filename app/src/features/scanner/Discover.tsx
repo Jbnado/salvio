@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import { RiskLight } from '../../components/RiskLight';
 import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api';
 import { launchCheck, sinceLabel } from '../../lib/discover';
-import { formatPct, formatUsd } from '../../lib/format';
+import { formatPct, formatUsd, formatUsdShort } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { Body, Card, Perforation, Small } from '../../ui/kit';
 import { colors, family, radius, space } from '../../ui/theme';
@@ -54,11 +54,16 @@ function Section({ title, body, loading, failed, children }: { title: string; bo
 function Logo({ uri, symbol }: { uri: string | null; symbol: string }) {
   return (
     <View style={[styles.logo, styles.logoBlank]}>
-      <Text style={styles.logoLetter}>{symbol.slice(0, 1).toUpperCase() || '?'}</Text>
-      {uri && <Image source={{ uri }} style={[styles.logo, StyleSheet.absoluteFill]} />}
+      <Text style={styles.logoLetter}>{initial(symbol)}</Text>
+      {uri && <Image source={{ uri }} style={[styles.logoImg, StyleSheet.absoluteFill]} />}
     </View>
   );
 }
+
+const initial = (symbol: string) => {
+  const chars = Array.from(symbol); // whole emoji, not half of one
+  return (chars.find((c) => /[A-Za-z0-9]/.test(c)) ?? chars[0] ?? '?').toUpperCase();
+};
 
 function RowShell({ token, onPress, right, sub }: { token: { symbol: string; name: string; imageUrl: string | null }; onPress(): void; right: React.ReactNode; sub?: string }) {
   return (
@@ -102,7 +107,7 @@ function LaunchRow({ token, onPress }: { token: LaunchedToken; onPress(): void }
     <RowShell
       token={token}
       onPress={onPress}
-      sub={[since && t(`discover.since.${since.unit}`, { n: since.n }), t('discover.pool', { usd: formatUsd(token.liquidityUsd) })].filter(Boolean).join(' · ')}
+      sub={[since && t(`discover.since.${since.unit}`, { n: since.n }), t('discover.pool', { usd: formatUsdShort(token.liquidityUsd) })].filter(Boolean).join(' · ')}
       right={<RiskLight level={check.level} reasons={check.reasons} compact />}
     />
   );
@@ -113,6 +118,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, minHeight: 52 },
   pressed: { opacity: 0.7 },
   logo: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' },
+  logoImg: { width: 36, height: 36, borderRadius: radius.pill },
   logoBlank: { alignItems: 'center', justifyContent: 'center' },
   logoLetter: { fontFamily: family.bold, color: colors.primary, fontSize: 16 },
   names: { flex: 1, minWidth: 0 },

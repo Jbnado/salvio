@@ -17,6 +17,15 @@ export function formatUsd(usd: number | null | undefined): string {
   return unit + n.toLocaleString(display.locale, { minimumFractionDigits: display.decimals, maximumFractionDigits: display.decimals });
 }
 
+/** Like formatUsd but short for tight rows: $950, $8.1K, $2.4M. */
+export function formatUsdShort(usd: number | null | undefined): string {
+  if (usd === null || usd === undefined) return '—';
+  const n = usd * display.perUsd;
+  const unit = display.unit.length > 1 ? `${display.unit} ` : display.unit;
+  const [v, s] = Math.abs(n) >= 1e9 ? [n / 1e9, 'B'] : Math.abs(n) >= 1e6 ? [n / 1e6, 'M'] : Math.abs(n) >= 1e3 ? [n / 1e3, 'K'] : [n, ''];
+  return unit + v.toLocaleString(display.locale, { maximumFractionDigits: s ? 1 : 0 }) + s;
+}
+
 export function formatPct(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—';
   return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
