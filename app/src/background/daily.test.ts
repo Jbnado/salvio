@@ -106,8 +106,18 @@ describe('runDaily', () => {
     expect(d.sent).toHaveLength(before) // not again the same day
   })
 
-  it('no wallet saved: the watchdog stays quiet', async () => {
+  it('no wallet saved: the watchdog checks the watchlist instead', async () => {
+    const d = deps()
+    await runDaily(d)
+    const last = JSON.parse(d.store.get('watch:last')!)
+    expect(last.source).toBe('watchlist')
+    expect(last.results.map((r: { symbol: string }) => r.symbol)).toEqual(['SOL', 'BONK'])
+  })
+
+  it('nothing worth watching anywhere (only SOL): the watchdog stays quiet', async () => {
+    const SOL = 'So11111111111111111111111111111111111111112'
     const d = deps({
+      fetchWatch: async () => [snap(SOL, 'SOL', 1)],
       fetchSignals: async () => {
         throw new Error('should not be called')
       },

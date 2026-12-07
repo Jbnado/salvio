@@ -6,9 +6,11 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { getRisk, getSignals } from '../../lib/api'
 import type { Holding } from '../../lib/balances'
 import { t } from '../../lib/i18n'
-import { checkHoldings, pickWatched } from '../../lib/watchdog'
+import { loadWatchlist } from '../../lib/watchlist'
+import { checkHoldings, pickWatched, watchTargets } from '../../lib/watchdog'
 import { Body, Card, Perforation, Small } from '../../ui/kit'
 import { colors, space } from '../../ui/theme'
+import { getTokensChunked } from './walletData'
 
 const deps = {
   fetchSignals: getSignals,
@@ -19,13 +21,22 @@ const deps = {
 
 /** The wallet watchdog on screen: the same check the daily job runs, so the person sees why a warning came. */
 export function WatchdogCard({ holdings }: { holdings: Holding[] }) {
-  const watched = pickWatched(holdings)
-  const q = useQuery({
-    queryKey: ['watchdog', watched.map((h) => h.mint).join(',')],
-    queryFn: () => checkHoldings(holdings, deps),
-    enabled: watched.length > 0,
+  const holdsSomething = pickWatched(holdings).length > 0
+  // Only needed when the wallet has nothing to watch: then the watchdog looks at the watchlist.
+  const list = useQuery({
+    queryKey: ['watchdog-list'],
+    queryFn: async () => getTokensChunked(await loadWatchlist()),
+    enabled: !holdsSomething,
     staleTime: 600_000,
   })
+  const targets = watchTargets(holdings, list.data ?? [])
+  const q = useQuery({
+    queryKey: ['watchdog', targets.tokens.map((h) => h.mint).join(',')],
+    queryFn: () => checkHoldings(targets.tokens, deps),
+    enabled: targets.tokens.length > 0,
+    staleTime: 600_000,
+  })
+  const loading = list.isLoading || (q.isLoading && targets.tokens.length > 0)
   const flagged = q.data?.filter((r) => r.reasons.length > 0) ?? []
 
   return (
@@ -38,8 +49,9 @@ export function WatchdogCard({ holdings }: { holdings: Holding[] }) {
         </View>
       </View>
       <Perforation />
-      {watched.length === 0 && <Body muted>{t('watch.nothing')}</Body>}
-      {q.isLoading && watched.length > 0 && <ActivityIndicator color={colors.primary} />}
+      {loading && <ActivityIndicator color={colors.primary} />}
+      {!loading && targets.tokens.length === 0 && <Body muted>{t('watch.nothing')}</Body>}
+      {targets.source === 'watchlist' && targets.tokens.length > 0 && <Small>{t('watch.fromWatchlist')}</Small>}
       {q.data && flagged.length === 0 && (
         <View style={styles.row}>
           <MaterialIcons name="check-circle-outline" size={20} color={colors.success} />

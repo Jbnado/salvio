@@ -1,6 +1,7 @@
 import type { Holding } from './balances'
 import type { TokenSignals } from './signals'
-import { checkHoldings, pickWatched, watchNotification, watchReasons } from './watchdog'
+import type { TokenSnapshot } from './types'
+import { checkHoldings, pickWatched, watchNotification, watchReasons, watchTargets } from './watchdog'
 
 const SOL = 'So11111111111111111111111111111111111111112'
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
@@ -36,6 +37,22 @@ describe('pickWatched', () => {
   it('caps how many tokens it checks', () => {
     const many = Array.from({ length: 9 }, (_, i) => h(`M${i}`, `T${i}`, 10 + i))
     expect(pickWatched(many)).toHaveLength(5)
+  })
+})
+
+describe('watchTargets', () => {
+  const snap = (address: string, symbol: string) => ({ address, symbol }) as TokenSnapshot
+  it('watches the wallet when it holds something worth watching', () => {
+    expect(watchTargets([h('A', 'BONK', 40)], [snap('B', 'JUP')])).toEqual({
+      source: 'wallet',
+      tokens: [{ mint: 'A', symbol: 'BONK' }],
+    })
+  })
+  it('an empty wallet (or only SOL and stablecoins) falls back to the watchlist, without SOL and stablecoins', () => {
+    expect(watchTargets([h(SOL, 'SOL', 5)], [snap(SOL, 'SOL'), snap(USDC, 'USDC'), snap('B', 'JUP')])).toEqual({
+      source: 'watchlist',
+      tokens: [{ mint: 'B', symbol: 'JUP' }],
+    })
   })
 })
 
@@ -75,13 +92,19 @@ describe('watchReasons', () => {
 describe('checkHoldings', () => {
   it('checks each watched token, remembers liquidity for next time, and survives a failing lookup', async () => {
     const store = new Map<string, string>([['watch:liquidity', JSON.stringify({ A: 100_000 })]])
-    const result = await checkHoldings([h('A', 'BONK', 50), h('B', 'WIF', 40)], {
-      fetchSignals: async (m) =>
-        m === 'B' ? Promise.reject(new Error('down')) : { ...quiet, bigSellUsd: 50_000, bigBuyUsd: 1000 },
-      fetchLiquidity: async (m) => (m === 'A' ? 50_000 : 70_000),
-      getItem: async (k) => store.get(k) ?? null,
-      setItem: async (k, v) => void store.set(k, v),
-    })
+    const result = await checkHoldings(
+      [
+        { mint: 'A', symbol: 'BONK' },
+        { mint: 'B', symbol: 'WIF' },
+      ],
+      {
+        fetchSignals: async (m) =>
+          m === 'B' ? Promise.reject(new Error('down')) : { ...quiet, bigSellUsd: 50_000, bigBuyUsd: 1000 },
+        fetchLiquidity: async (m) => (m === 'A' ? 50_000 : 70_000),
+        getItem: async (k) => store.get(k) ?? null,
+        setItem: async (k, v) => void store.set(k, v),
+      },
+    )
     expect(result).toEqual([
       { mint: 'A', symbol: 'BONK', reasons: ['big_selling', 'liquidity_drop'] },
       { mint: 'B', symbol: 'WIF', reasons: [] },

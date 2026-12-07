@@ -3,7 +3,7 @@ import { formatPct } from '../lib/format'
 import { bigMoves, dailyMessage, type PortfolioSummary, summarize } from '../lib/portfolio'
 import type { TokenSignals } from '../lib/signals'
 import type { TokenSnapshot } from '../lib/types'
-import { checkHoldings, watchNotification } from '../lib/watchdog'
+import { checkHoldings, watchNotification, watchTargets } from '../lib/watchdog'
 
 export const OWNER_KEY = 'owner:mainnet'
 export const SUMMARY_KEY = 'widget:summary'
@@ -77,9 +77,10 @@ export async function runDaily(deps: DailyDeps): Promise<void> {
     }
     await deps.setItem(ALERTS_KEY, JSON.stringify(alerted))
 
-    if (holdings.length > 0) {
-      const results = await checkHoldings(holdings, deps)
-      await deps.setItem(WATCH_LAST_KEY, JSON.stringify({ at: now.toISOString(), results }))
+    const targets = watchTargets(holdings, watch)
+    if (targets.tokens.length > 0) {
+      const results = await checkHoldings(targets.tokens, deps)
+      await deps.setItem(WATCH_LAST_KEY, JSON.stringify({ at: now.toISOString(), source: targets.source, results }))
       const n = watchNotification(results)
       if (n && (await deps.getItem(WATCH_SENT_KEY)) !== today) {
         await deps.notify(n)

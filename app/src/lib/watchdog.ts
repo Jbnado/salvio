@@ -1,5 +1,6 @@
 import { SOL_MINT, type Holding } from './balances'
 import { TRUSTED_ISSUED_MINTS } from './risk'
+import type { TokenSnapshot } from './types'
 import { PRESSURE_RATIO, HOLDERS_LEAVING_PCT, type TokenSignals } from './signals'
 
 /**
@@ -21,7 +22,7 @@ const LIQUIDITY_KEY = 'watch:liquidity'
 /** SOL and issued tokens (stablecoins, liquid staking) are not watched: their holder signals mean nothing here. */
 export function pickWatched(holdings: Holding[]): Holding[] {
   return holdings
-    .filter((h) => h.mint !== SOL_MINT && !TRUSTED_ISSUED_MINTS.has(h.mint) && (h.usd ?? 0) >= MIN_WATCH_USD)
+    .filter((h) => watchable(h.mint) && (h.usd ?? 0) >= MIN_WATCH_USD)
     .sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0))
     .slice(0, MAX_WATCHED)
 }
@@ -52,12 +53,32 @@ export type WatchDeps = {
   setItem(key: string, value: string): Promise<void>
 }
 
-/** Checks the biggest positions; a token whose data fails is reported quiet rather than breaking the rest. */
-export async function checkHoldings(holdings: Holding[], deps: WatchDeps): Promise<WatchResult[]> {
+export type WatchToken = { mint: string; symbol: string }
+
+const watchable = (mint: string) => mint !== SOL_MINT && !TRUSTED_ISSUED_MINTS.has(mint)
+
+/** The wallet's biggest tokens; with nothing worth watching there, the watchlist instead, so the watchdog is never idle. */
+export function watchTargets(
+  holdings: Holding[],
+  watchlist: TokenSnapshot[],
+): { source: 'wallet' | 'watchlist'; tokens: WatchToken[] } {
+  const held = pickWatched(holdings)
+  if (held.length > 0) return { source: 'wallet', tokens: held.map((h) => ({ mint: h.mint, symbol: h.symbol })) }
+  return {
+    source: 'watchlist',
+    tokens: watchlist
+      .filter((w) => watchable(w.address))
+      .slice(0, MAX_WATCHED)
+      .map((w) => ({ mint: w.address, symbol: w.symbol })),
+  }
+}
+
+/** Checks each token; one whose data fails is reported quiet rather than breaking the rest. */
+export async function checkHoldings(tokens: WatchToken[], deps: WatchDeps): Promise<WatchResult[]> {
   const prev: Record<string, number> = JSON.parse((await deps.getItem(LIQUIDITY_KEY)) ?? '{}')
   const next = { ...prev }
   const results = await Promise.all(
-    pickWatched(holdings).map(async (h): Promise<WatchResult> => {
+    tokens.map(async (h): Promise<WatchResult> => {
       const [signals, liquidityUsd] = await Promise.all([
         deps.fetchSignals(h.mint).catch(() => null),
         deps.fetchLiquidity(h.mint).catch(() => null),
