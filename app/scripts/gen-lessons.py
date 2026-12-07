@@ -25,6 +25,75 @@ def do(action, en, pt):
     return {'kind': 'do', 'action': action, 'en': en, 'pt': pt}
 
 
+# What each option means, keyed by the English question: a right pick gets the why, a wrong pick gets the story of how it goes wrong.
+FEEDBACK = {
+    'Someone in a DM asks for your secret phrase to "verify" your wallet. What do you do?': [
+        ('That is how most wallets get emptied: the "support agent" takes the phrase, moves everything out in seconds and disappears. No real support ever asks for it.',
+         'É assim que a maioria das carteiras é esvaziada: o "suporte" pega a frase, tira tudo em segundos e some. Nenhum suporte de verdade pede isso.'),
+        ('Exactly. Block, report, move on. Whoever has the phrase owns the wallet, so it never leaves you.',
+         'Isso. Bloqueia, denuncia e segue a vida. Quem tem a frase é dono da carteira, então ela nunca sai de você.'),
+        ('Half is still part of your key: it gives the scammer a head start, and they will be back asking for the rest. Zero words, always.',
+         'Metade ainda é parte da sua chave: dá uma vantagem ao golpista, e ele volta pedindo o resto. Zero palavras, sempre.'),
+    ],
+    'BONK costs $0.00002. Does that make it cheap?': [
+        ('A classic trap: "imagine if it reaches $1". With trillions of units, at $1 it would be worth more than all the money in the world. Price per unit says nothing.',
+         'Armadilha clássica: "imagina se chega a US$ 1". Com trilhões de unidades, a US$ 1 ele valeria mais que todo o dinheiro do mundo. Preço por unidade não diz nada.'),
+        ('Right. What matters is the total value (price × units), who holds it and whether you can sell. A $0.00002 token can be expensive and a $100 one cheap.',
+         'Isso. Importa o valor total (preço × unidades), quem tem e se dá para vender. Um token de US$ 0,00002 pode ser caro e um de US$ 100 pode ser barato.'),
+        ('A million BONK is about $20. Holding "a lot of units" feels good, but you spend the same dollars: the count is just a big number.',
+         'Um milhão de BONK dá uns US$ 20. Ter "muitas unidades" parece bom, mas você gasta os mesmos dólares: a quantidade é só um número grande.'),
+    ],
+    'Why keep some SOL even if you only hold USDC?': [
+        ('Right. Every transaction pays a tiny fee in SOL, even moving USDC. With zero SOL your USDC is stuck until someone sends you a little.',
+         'Isso. Toda transação paga uma taxa pequena em SOL, até para mover USDC. Com zero SOL seu USDC fica preso até alguém te mandar um pouco.'),
+        ('No law involved. It is how the network works: fees are paid in SOL, so without it nothing moves.',
+         'Não tem lei nisso. É como a rede funciona: a taxa é paga em SOL, então sem SOL nada se move.'),
+        ('There is one: picture sending your USDC and the wallet saying "not enough SOL for the fee". It happens a lot to people who only bought stablecoins.',
+         'Tem motivo sim: imagine ir mandar seu USDC e a carteira dizer "SOL insuficiente para a taxa". Acontece muito com quem só comprou stablecoin.'),
+    ],
+    '10 wallets hold 80% of a token and its pool has $3k. Which light?': [
+        ('Green means fewer known traps. Here 10 wallets can dump 80% at once into a $3k pool: the price collapses and you are the one left holding it.',
+         'Verde é poucas armadilhas conhecidas. Aqui 10 carteiras podem despejar 80% de uma vez numa pool de US$ 3 mil: o preço desaba e quem fica segurando é você.'),
+        ('Yellow fits one warning sign. Here there are two serious ones together, concentration and almost no liquidity, and that combination is red.',
+         'Amarelo serve para um sinal de alerta. Aqui são dois graves juntos, concentração e quase nenhuma liquidez, e essa combinação é vermelho.'),
+        ('Right. With $3k in the pool, selling even $500 moves the price a lot, and the big holders can get out first.',
+         'Isso. Com US$ 3 mil na pool, vender só US$ 500 já mexe muito no preço, e os grandes podem sair primeiro.'),
+    ],
+    'Your history shows 7xKp…9fQ2. Before sending, you…': [
+        ('That is what the lookalike scam counts on: someone sends you a tiny amount from an address that starts and ends like your friend\'s, so it shows up in your history. Copy it and the money goes to them.',
+         'É com isso que o golpe do endereço parecido conta: alguém te manda uma quantia mínima de um endereço que começa e termina igual ao do seu amigo, para aparecer no seu histórico. Copiou, o dinheiro vai para ele.'),
+        ('Right. Ask the person for the address again in a channel you trust and check all of it. Salvio also warns when an address looks like one you have used.',
+         'Isso. Peça o endereço de novo à pessoa num canal de confiança e confira inteiro. O Salvio também avisa quando um endereço parece com um que você já usou.'),
+        ('Scammers generate addresses with the same first and last characters in minutes. Checking 4 characters is exactly what they expect.',
+         'Golpistas geram em minutos endereços com os mesmos primeiros e últimos caracteres. Conferir 4 caracteres é exatamente o que eles esperam.'),
+    ],
+    'Quote: 1 SOL → 135 USDC with 3% slippage. The least you get is about…': [
+        ('135 is the quote, not a promise. The price moves between your tap and the network confirming; slippage is how much worse you accept.',
+         '135 é a cotação, não uma promessa. O preço anda entre o seu toque e a confirmação da rede; o slippage é o quanto pior você aceita.'),
+        ('Right: 3% of 135 is about 4. If the price moves more than that, the swap is cancelled and you only lose the tiny fee.',
+         'Isso: 3% de 135 dá uns 4. Se o preço andar mais que isso, a troca é cancelada e você só perde a taxinha.'),
+        ('That would be about 26% slippage. With 3% the swap never gives you less than about 131: it is cancelled first.',
+         'Isso seria uns 26% de slippage. Com 3% a troca nunca te dá menos que uns 131: ela é cancelada antes.'),
+    ],
+    'A stablecoin is "stable" because…': [
+        ('No law fixes a crypto price. Several "stable" coins without real reserves have lost their dollar value overnight.',
+         'Nenhuma lei fixa preço de cripto. Várias moedas "estáveis" sem reserva de verdade já perderam o valor de um dólar de um dia para o outro.'),
+        ('Right. Each USDC can be redeemed for about $1 because Circle holds the reserves and publishes reports on them.',
+         'Isso. Cada USDC pode ser trocado por uns US$ 1 porque a Circle guarda as reservas e publica relatórios sobre elas.'),
+        ('Solana is only the road it travels on. Many tokens on Solana swing wildly; the reserve is what keeps USDC near $1.',
+         'A Solana é só a estrada por onde ela anda. Muitos tokens na Solana oscilam muito; o que segura o USDC perto de US$ 1 é a reserva.'),
+    ],
+    'Two tokens are called SKR. Which one is real?': [
+        ('A copy can have any price, especially with a tiny pool. Price proves nothing about who made it.',
+         'Uma cópia pode ter qualquer preço, ainda mais com uma pool pequena. Preço não prova quem criou.'),
+        ('Right. Anyone can name a token SKR; only the official address is the real one. Salvio\'s scanner shows the full address.',
+         'Isso. Qualquer um pode chamar um token de SKR; só o endereço oficial é o verdadeiro. O scanner do Salvio mostra o endereço inteiro.'),
+        ('Not the same at all: a fake usually cannot be sold, or its creator can freeze it or print more. You would hold a ticket to nowhere.',
+         'Não é igual não: o falso normalmente não dá para vender, ou o criador pode congelar ou imprimir mais. Você ficaria com um bilhete para lugar nenhum.'),
+    ],
+}
+
+
 LESSONS = [
     ('wallet', 10, True, False, ('Your wallet', 'Sua carteira'), [
         learn('A wallet is an app that holds your keys. The keys prove the coins are yours: nobody else, not even Salvio, can move them.',
@@ -172,6 +241,12 @@ def main():
                     en[f'{k}.o{j}'], pt[f'{k}.o{j}'] = o_en, o_pt
                     opt_keys.append(f'{k}.o{j}')
                 card = {'kind': 'quiz', 'questionKey': f'{k}.q', 'optionKeys': opt_keys, 'correctIndex': c['correct'], 'explainKey': f'{k}.explain'}
+                fb = FEEDBACK[c['q'][0]]
+                assert len(fb) == len(c['options']), c['q'][0]
+                card['feedbackKeys'] = []
+                for j, (f_en, f_pt) in enumerate(fb):
+                    en[f'{k}.f{j}'], pt[f'{k}.f{j}'] = f_en, f_pt
+                    card['feedbackKeys'].append(f'{k}.f{j}')
             else:
                 en[k], pt[k] = c['en'], c['pt']
                 card = {'kind': 'do', 'action': c['action'], 'promptKey': k}

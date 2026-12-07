@@ -11,6 +11,7 @@ import QRCode from 'react-qr-code';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RealMoneyBanner } from '../../components/RealMoneyBanner';
+import { WalletAppLinks } from '../../components/WalletAppLinks';
 import type { Holding } from '../../lib/balances';
 import { formatAmount, formatPct, formatUsd, shortAddress } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
@@ -70,6 +71,7 @@ export function WalletScreen() {
           }}
         />
         {connectError && <Banner tone="danger">{connectError}</Banner>}
+        <WalletAppLinks />
         <WatchlistPreview />
       </Shell>
     );

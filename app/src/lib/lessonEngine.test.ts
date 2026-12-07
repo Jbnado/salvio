@@ -17,18 +17,25 @@ describe('lessonReducer', () => {
     expect(lessonReducer(lesson, initialLessonState, { type: 'NEXT' })).toEqual({ cardIndex: 1, status: 'idle' });
   });
 
-  it('wrong ANSWER keeps cardIndex and sets wrong', () => {
+  it('wrong ANSWER keeps the card, marks it wrong and remembers the pick', () => {
     const s = lessonReducer(lesson, { cardIndex: 1, status: 'idle' }, { type: 'ANSWER', index: 0 });
-    expect(s).toEqual({ cardIndex: 1, status: 'wrong' });
+    expect(s).toEqual({ cardIndex: 1, status: 'wrong', picked: 0 });
   });
 
-  it('right ANSWER advances', () => {
-    const s = lessonReducer(lesson, { cardIndex: 1, status: 'wrong' }, { type: 'ANSWER', index: 1 });
-    expect(s).toEqual({ cardIndex: 2, status: 'idle' });
+  it('right ANSWER stays on the card to show why, then NEXT advances', () => {
+    const s = lessonReducer(lesson, { cardIndex: 1, status: 'wrong', picked: 0 }, { type: 'ANSWER', index: 1 });
+    expect(s).toEqual({ cardIndex: 1, status: 'right', picked: 1 });
+    expect(lessonReducer(lesson, s, { type: 'NEXT' })).toEqual({ cardIndex: 2, status: 'idle' });
+  });
+
+  it('ignores more answers once the right one is picked', () => {
+    const s = lessonReducer(lesson, { cardIndex: 1, status: 'right', picked: 1 }, { type: 'ANSWER', index: 0 });
+    expect(s).toEqual({ cardIndex: 1, status: 'right', picked: 1 });
   });
 
   it('NEXT does not skip a quiz or do card', () => {
     expect(lessonReducer(lesson, { cardIndex: 1, status: 'idle' }, { type: 'NEXT' })).toEqual({ cardIndex: 1, status: 'idle' });
+    expect(lessonReducer(lesson, { cardIndex: 1, status: 'wrong', picked: 0 }, { type: 'NEXT' })).toEqual({ cardIndex: 1, status: 'wrong', picked: 0 });
     expect(lessonReducer(lesson, { cardIndex: 2, status: 'idle' }, { type: 'NEXT' })).toEqual({ cardIndex: 2, status: 'idle' });
   });
 

@@ -10,6 +10,7 @@ import type { ActionId, LessonState } from '../../../lib/lessonEngine';
 import { Banner, Body, Button, Small } from '../../../ui/kit';
 import { colors, family, font, radius } from '../../../ui/theme';
 import { QrScanner } from '../../scanner/QrScanner';
+import { WalletAppLinks } from '../../../components/WalletAppLinks';
 import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions';
 
 type Props = {
@@ -107,6 +108,9 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
           <Small>{t('do.cardKept')}</Small>
         </>
       )}
+
+      {/* No wallet yet, or the connect failed because none is installed: install it from the exact store page. */}
+      {((action === 'connect_wallet' && !wallet.account) || state.lastError === 'no_wallet') && <WalletAppLinks />}
 
     </>
   );

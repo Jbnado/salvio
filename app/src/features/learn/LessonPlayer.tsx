@@ -75,8 +75,11 @@ function Player({ lesson }: { lesson: Lesson }) {
           questionKey={card.questionKey}
           optionKeys={card.optionKeys}
           explainKey={card.explainKey}
-          wrong={state.status === 'wrong'}
+          feedbackKeys={card.feedbackKeys}
+          status={state.status === 'wrong' || state.status === 'right' ? state.status : 'idle'}
+          picked={state.picked}
           onAnswer={(index) => dispatch({ type: 'ANSWER', index })}
+          onNext={() => dispatch({ type: 'NEXT' })}
         />
       ) : (
         <DoCard

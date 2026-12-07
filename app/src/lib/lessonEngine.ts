@@ -6,14 +6,16 @@ export type LearnWidget = 'dex_compare' | 'time_machine' | 'quiz_link';
 
 export type Card =
   | { kind: 'learn'; textKey: string; tokenAddress?: string; widget?: LearnWidget }
-  | { kind: 'quiz'; questionKey: string; optionKeys: string[]; correctIndex: number; explainKey: string }
+  | { kind: 'quiz'; questionKey: string; optionKeys: string[]; correctIndex: number; explainKey: string; feedbackKeys?: string[] }
   | { kind: 'do'; action: ActionId; promptKey: string };
 
 export type Lesson = { id: string; titleKey: string; xp: number; required: boolean; seekerFeatured?: boolean; cards: Card[] };
 
 export type LessonState = {
   cardIndex: number;
-  status: 'idle' | 'wrong' | 'acting' | 'action_failed' | 'done';
+  status: 'idle' | 'wrong' | 'right' | 'acting' | 'action_failed' | 'done';
+  /** The option the person picked last on a quiz card, to show what that choice means. */
+  picked?: number;
   lastError?: ActionErrorKind;
   signature?: string;
 };
@@ -38,10 +40,11 @@ export function lessonReducer(lesson: Lesson, state: LessonState, ev: LessonEven
   const card = lesson.cards[state.cardIndex];
   switch (ev.type) {
     case 'NEXT':
-      return card?.kind === 'learn' ? advance(lesson, state) : state;
+      if (card?.kind === 'learn' || (card?.kind === 'quiz' && state.status === 'right')) return advance(lesson, state);
+      return state;
     case 'ANSWER':
-      if (card?.kind !== 'quiz') return state;
-      return ev.index === card.correctIndex ? advance(lesson, state) : { cardIndex: state.cardIndex, status: 'wrong' };
+      if (card?.kind !== 'quiz' || state.status === 'right') return state;
+      return { cardIndex: state.cardIndex, status: ev.index === card.correctIndex ? 'right' : 'wrong', picked: ev.index };
     case 'ACTION_START':
       return card?.kind === 'do' ? { cardIndex: state.cardIndex, status: 'acting' } : state;
     case 'ACTION_OK':

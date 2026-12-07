@@ -22,7 +22,12 @@
           "lesson.wallet.c3.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.wallet.c3.explain"
+        "explainKey": "lesson.wallet.c3.explain",
+        "feedbackKeys": [
+          "lesson.wallet.c3.f0",
+          "lesson.wallet.c3.f1",
+          "lesson.wallet.c3.f2"
+        ]
       },
       {
         "kind": "do",
@@ -66,7 +71,12 @@
           "lesson.prices.c5.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.prices.c5.explain"
+        "explainKey": "lesson.prices.c5.explain",
+        "feedbackKeys": [
+          "lesson.prices.c5.f0",
+          "lesson.prices.c5.f1",
+          "lesson.prices.c5.f2"
+        ]
       }
     ]
   },
@@ -102,7 +112,12 @@
           "lesson.receive.c5.o2"
         ],
         "correctIndex": 0,
-        "explainKey": "lesson.receive.c5.explain"
+        "explainKey": "lesson.receive.c5.explain",
+        "feedbackKeys": [
+          "lesson.receive.c5.f0",
+          "lesson.receive.c5.f1",
+          "lesson.receive.c5.f2"
+        ]
       }
     ]
   },
@@ -134,7 +149,12 @@
           "lesson.risk.c4.o2"
         ],
         "correctIndex": 2,
-        "explainKey": "lesson.risk.c4.explain"
+        "explainKey": "lesson.risk.c4.explain",
+        "feedbackKeys": [
+          "lesson.risk.c4.f0",
+          "lesson.risk.c4.f1",
+          "lesson.risk.c4.f2"
+        ]
       },
       {
         "kind": "learn",
@@ -170,7 +190,12 @@
           "lesson.send.c3.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.send.c3.explain"
+        "explainKey": "lesson.send.c3.explain",
+        "feedbackKeys": [
+          "lesson.send.c3.f0",
+          "lesson.send.c3.f1",
+          "lesson.send.c3.f2"
+        ]
       },
       {
         "kind": "do",
@@ -207,7 +232,12 @@
           "lesson.swap.c4.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.swap.c4.explain"
+        "explainKey": "lesson.swap.c4.explain",
+        "feedbackKeys": [
+          "lesson.swap.c4.f0",
+          "lesson.swap.c4.f1",
+          "lesson.swap.c4.f2"
+        ]
       },
       {
         "kind": "do",
@@ -240,7 +270,12 @@
           "lesson.stablecoins.c3.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.stablecoins.c3.explain"
+        "explainKey": "lesson.stablecoins.c3.explain",
+        "feedbackKeys": [
+          "lesson.stablecoins.c3.f0",
+          "lesson.stablecoins.c3.f1",
+          "lesson.stablecoins.c3.f2"
+        ]
       },
       {
         "kind": "do",
@@ -278,7 +313,12 @@
           "lesson.skr.c4.o2"
         ],
         "correctIndex": 1,
-        "explainKey": "lesson.skr.c4.explain"
+        "explainKey": "lesson.skr.c4.explain",
+        "feedbackKeys": [
+          "lesson.skr.c4.f0",
+          "lesson.skr.c4.f1",
+          "lesson.skr.c4.f2"
+        ]
       }
     ]
   }
