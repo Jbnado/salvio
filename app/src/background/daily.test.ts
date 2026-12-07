@@ -38,6 +38,8 @@ function deps(
     loadWatchlist: async () => ['a', 'b'],
     fetchWatch: async () => [snap('a', 'SOL', 2), snap('b', 'BONK', -15)],
     fetchHoldings: async () => [],
+    fetchSignals: async () => null,
+    fetchLiquidity: async () => null,
     notify: async (n) => void sent.push(n),
     updateWidget: async (s) => void widgets.push(s),
     ...over,
@@ -73,6 +75,45 @@ describe('runDaily', () => {
     await d.setItem('owner:mainnet', 'OWNER')
     await runDaily(d)
     expect(d.sent[0]).toMatchObject({ titleKey: 'daily.wallet.flat', vars: { total: '$50.00' } })
+  })
+
+  it('the wallet watchdog warns once a day about a held token big wallets are dumping, and saves what it saw', async () => {
+    const d = deps({
+      fetchHoldings: async () => [{ mint: 'MEME', symbol: 'MEME', amount: 1000, usd: 80, change24hPct: -3 }],
+      fetchSignals: async () => ({
+        holdersNow: 500,
+        holdersChange7dPct: 1,
+        topHolderPct: 10,
+        bigBuys: 1,
+        bigSells: 6,
+        bigBuyUsd: 2000,
+        bigSellUsd: 30000,
+      }),
+    })
+    await d.setItem('owner:mainnet', 'OWNER')
+    await runDaily(d)
+    expect(d.sent).toContainEqual({
+      titleKey: 'watch.one.title',
+      bodyKey: 'watch.reason.big_selling',
+      vars: { symbol: 'MEME' },
+      url: 'salvio://scan?address=MEME',
+    })
+    expect(JSON.parse(d.store.get('watch:last')!).results).toEqual([
+      { mint: 'MEME', symbol: 'MEME', reasons: ['big_selling'] },
+    ])
+    const before = d.sent.length
+    await runDaily(d)
+    expect(d.sent).toHaveLength(before) // not again the same day
+  })
+
+  it('no wallet saved: the watchdog stays quiet', async () => {
+    const d = deps({
+      fetchSignals: async () => {
+        throw new Error('should not be called')
+      },
+    })
+    await runDaily(d)
+    expect(d.store.has('watch:last')).toBe(false)
   })
 
   it('keeps going when the network fails', async () => {

@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications'
 import * as TaskManager from 'expo-task-manager'
 import { requestWidgetUpdate } from 'react-native-android-widget'
 import { getTokensChunked, fetchHoldings } from '../features/real/walletData'
+import { getRisk, getSignals } from '../lib/api'
 import { initCurrency } from '../lib/currency'
 import { getLocale, loadLocale, t } from '../lib/i18n'
 import type { PortfolioSummary } from '../lib/portfolio'
@@ -25,6 +26,8 @@ export function realDailyDeps(): DailyDeps {
     loadWatchlist,
     fetchWatch: getTokensChunked,
     fetchHoldings: async (owner) => (await fetchHoldings(connection, new PublicKey(owner))).holdings,
+    fetchSignals: getSignals,
+    fetchLiquidity: async (mint) => (await getRisk(mint))?.liquidityUsd ?? null,
     notify: async (n) => {
       const { status } = await Notifications.getPermissionsAsync()
       if (status !== 'granted') return // user said no: the app keeps working without notifications

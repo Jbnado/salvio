@@ -454,5 +454,15 @@
   "chart.low": "Mín. {usd}",
   "chart.high": "Máx. {usd}",
   "chart.a11y": "Gráfico de preço, {change} no período",
-  "scanner.tooShort": "Digite pelo menos 2 letras do nome, ou cole o endereço."
+  "scanner.tooShort": "Digite pelo menos 2 letras do nome, ou cole o endereço.",
+  "watch.title": "Vigia da carteira",
+  "watch.subtitle": "Olha seus maiores tokens com dados da CoinGecko. Só avisa, nunca vende.",
+  "watch.nothing": "Nada para vigiar ainda: SOL e stablecoins não entram.",
+  "watch.calm": "Tudo calmo em {symbols}.",
+  "watch.one.title": "Vigia: dê uma olhada em {symbol}",
+  "watch.many.title": "Vigia: {count} dos seus tokens pedem atenção",
+  "watch.many.body": "{symbols}. Toque para ver o porquê.",
+  "watch.reason.big_selling": "Carteiras grandes estão vendendo {symbol} muito mais do que comprando nas últimas 24h.",
+  "watch.reason.holders_leaving": "Holders estão saindo de {symbol}: queda de 5% ou mais na semana.",
+  "watch.reason.liquidity_drop": "O dinheiro na pool de {symbol} caiu 30% ou mais desde a última checagem."
 }

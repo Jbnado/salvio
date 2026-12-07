@@ -21,6 +21,7 @@ import { useProgress } from '../../state/ProgressProvider'
 import { Banner, Body, Button, Card, Mono, Row, Small, Title } from '../../ui/kit'
 import { colors, font, space } from '../../ui/theme'
 import { getTokensChunked, useWalletData } from './walletData'
+import { WatchdogCard } from './WatchdogCard'
 import { useMoney } from '../../state/currency'
 
 export function WalletScreen() {
@@ -127,6 +128,8 @@ export function WalletScreen() {
           </View>
         </Row>
       </Card>
+
+      {d && <WatchdogCard holdings={d.holdings} />}
 
       {data.isError && <Banner tone="danger">{t('wallet.loadError')}</Banner>}
 

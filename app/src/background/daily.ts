@@ -1,12 +1,16 @@
 import type { Holding } from '../lib/balances'
 import { formatPct } from '../lib/format'
 import { bigMoves, dailyMessage, type PortfolioSummary, summarize } from '../lib/portfolio'
+import type { TokenSignals } from '../lib/signals'
 import type { TokenSnapshot } from '../lib/types'
+import { checkHoldings, watchNotification } from '../lib/watchdog'
 
 export const OWNER_KEY = 'owner:mainnet'
 export const SUMMARY_KEY = 'widget:summary'
 const DAILY_KEY = 'daily:lastSent'
 const ALERTS_KEY = 'alerts:last'
+export const WATCH_LAST_KEY = 'watch:last'
+const WATCH_SENT_KEY = 'watch:sent'
 const DAILY_HOUR = 9
 
 export type LocalNotification = {
@@ -24,6 +28,8 @@ export type DailyDeps = {
   loadWatchlist(): Promise<string[]>
   fetchWatch(mints: string[]): Promise<TokenSnapshot[]>
   fetchHoldings(owner: string): Promise<Holding[]>
+  fetchSignals(mint: string): Promise<TokenSignals | null>
+  fetchLiquidity(mint: string): Promise<number | null>
   notify(n: LocalNotification): Promise<void>
   updateWidget(s: PortfolioSummary): Promise<void>
 }
@@ -70,6 +76,16 @@ export async function runDaily(deps: DailyDeps): Promise<void> {
       alerted[mint] = today
     }
     await deps.setItem(ALERTS_KEY, JSON.stringify(alerted))
+
+    if (holdings.length > 0) {
+      const results = await checkHoldings(holdings, deps)
+      await deps.setItem(WATCH_LAST_KEY, JSON.stringify({ at: now.toISOString(), results }))
+      const n = watchNotification(results)
+      if (n && (await deps.getItem(WATCH_SENT_KEY)) !== today) {
+        await deps.notify(n)
+        await deps.setItem(WATCH_SENT_KEY, today)
+      }
+    }
   } catch {
     // Background work must never crash: no network now means we try again next run.
   }
