@@ -25,3 +25,13 @@ describe('i18n', () => {
     expect(t('attribution.coingecko')).toBe('Data by CoinGecko API');
   });
 });
+
+describe('lesson explanations', () => {
+  const actions = ['connect_wallet', 'receive_faucet', 'scan_token', 'send_sol', 'swap_sim_memo', 'stable_sim_memo'];
+  const coins = ['SOL', 'BONK', 'JUP', 'WIF', 'USDC'];
+  it.each([['en', en], ['pt', pt]] as const)('%s explains every lesson action and every time-machine coin', (_loc, dict) => {
+    const d = dict as Record<string, string>;
+    for (const a of actions) expect(d[`do.after.${a}`]).toBeTruthy();
+    for (const c of coins) expect(d[`tm.coin.${c}`]).toBeTruthy();
+  });
+});

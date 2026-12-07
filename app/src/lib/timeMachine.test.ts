@@ -1,4 +1,4 @@
-import { inParts, lumpSum, windowOf } from './timeMachine';
+import { inParts, lumpSum, timeMachineTakeaway, windowOf } from './timeMachine';
 
 const DAY = 86_400_000;
 // 11 daily prices: dips to 5 in the middle, ends at 20.
@@ -36,5 +36,21 @@ describe('inParts', () => {
     const r = inParts(prices, 365, 100, 4)!;
     expect(r.investedUsd).toBe(100);
     expect(r.finalUsd).toBeCloseTo(25 * (20 / 10 + 20 / 6 + 20 / 12 + 20 / 20), 6);
+  });
+});
+
+describe('timeMachineTakeaway', () => {
+  const base = { startMs: 0, changePct: 0, worstMs: 0, bestUsd: 100 };
+  it('says how deep the worst moment went', () => {
+    const r = timeMachineTakeaway({ ...base, finalUsd: 150, worstUsd: 40 }, { investedUsd: 100, finalUsd: 120 }, 100);
+    expect(r.dip).toEqual({ key: 'tm.take.dip', vars: { pct: '60%' } });
+  });
+  it('skips the dip line when it never went below the start', () => {
+    expect(timeMachineTakeaway({ ...base, finalUsd: 150, worstUsd: 100 }, null, 100).dip).toBeNull();
+  });
+  it('compares buying at once with buying in parts', () => {
+    expect(timeMachineTakeaway({ ...base, finalUsd: 150, worstUsd: 90 }, { investedUsd: 100, finalUsd: 120 }, 100).parts?.key).toBe('tm.take.lumpWon');
+    expect(timeMachineTakeaway({ ...base, finalUsd: 80, worstUsd: 60 }, { investedUsd: 100, finalUsd: 95 }, 100).parts?.key).toBe('tm.take.partsWon');
+    expect(timeMachineTakeaway({ ...base, finalUsd: 100.4, worstUsd: 99.8 }, { investedUsd: 100, finalUsd: 100.2 }, 100).parts?.key).toBe('tm.take.same');
   });
 });

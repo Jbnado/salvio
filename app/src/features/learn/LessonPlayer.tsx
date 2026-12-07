@@ -5,9 +5,9 @@ import { Linking, Pressable, StyleSheet } from 'react-native';
 import { lessonById } from '../../lessons';
 import { formatAmount } from '../../lib/format';
 import { t, useLocale } from '../../lib/i18n';
-import { initialLessonState, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
+import { type ActionId, initialLessonState, type Lesson, type LessonEvent, lessonReducer, type LessonState } from '../../lib/lessonEngine';
 import { useProgress } from '../../state/ProgressProvider';
-import { Banner, Body, Button, PracticeMark, ProgressBar, Row, Screen, Title } from '../../ui/kit';
+import { Banner, Body, Button, Card, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit';
 import { colors, font } from '../../ui/theme';
 import { DEVNET, explorerTx } from '../../wallet/WalletProviders';
 import type { ActionResult } from './actions';
@@ -33,6 +33,8 @@ function Player({ lesson }: { lesson: Lesson }) {
   const { complete } = useProgress();
   const [state, dispatch] = useReducer((s: LessonState, e: LessonEvent) => lessonReducer(lesson, s, e), initialLessonState);
   const [lastTx, setLastTx] = useState<ActionResult | null>(null);
+  /** The action just finished and the card it was on: its explanation stays for exactly the next card. */
+  const [after, setAfter] = useState<{ action: ActionId; atCard: number } | null>(null);
   const saved = useRef(false);
 
   useEffect(() => {
@@ -57,6 +59,15 @@ function Player({ lesson }: { lesson: Lesson }) {
       <Title>{t(lesson.titleKey)}</Title>
 
       {lastTx && <TxSuccess result={lastTx} />}
+      {after && (after.atCard === state.cardIndex - 1 || (state.status === 'done' && after.atCard === state.cardIndex)) && (
+        <Card>
+          <Row>
+            <MaterialIcons name="lightbulb-outline" size={22} color={colors.primary} />
+            <Small style={styles.afterTitle}>{t('do.after.title')}</Small>
+          </Row>
+          <Body>{t(`do.after.${after.action}`)}</Body>
+        </Card>
+      )}
 
       {state.status === 'done' ? (
         <>
@@ -90,6 +101,7 @@ function Player({ lesson }: { lesson: Lesson }) {
           onStart={() => dispatch({ type: 'ACTION_START' })}
           onOk={(r) => {
             if (r.signature || r.simulated) setLastTx(r);
+            setAfter({ action: card.action, atCard: state.cardIndex });
             dispatch({ type: 'ACTION_OK', signature: r.signature });
           }}
           onFailed={(e) => dispatch({ type: 'ACTION_FAILED', error: e.kind })}
@@ -116,5 +128,6 @@ function TxSuccess({ result }: { result: ActionResult }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  afterTitle: { fontWeight: '700', color: colors.primary, letterSpacing: 0.3 },
   xp: { fontSize: font.title, fontWeight: '800', color: colors.primary, textAlign: 'center' },
 });

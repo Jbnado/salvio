@@ -44,3 +44,22 @@ export function inParts(prices: PricePoint[], days: number, usd: number, parts: 
   }
   return { investedUsd: usd, finalUsd };
 }
+
+export type Line = { key: string; vars: Record<string, string> };
+
+/** Under 1% apart is a tie: the point is the lesson, not a rounding error. */
+const TIE = 0.01;
+
+/** What the numbers mean in words: how deep the worst moment cut, and whether spreading the buys helped this time. */
+export function timeMachineTakeaway(
+  lump: LumpSum,
+  parts: { investedUsd: number; finalUsd: number } | null,
+  usd: number,
+): { dip: Line | null; parts: Line | null } {
+  const dipPct = Math.round(((usd - lump.worstUsd) / usd) * 100);
+  const dip = dipPct > 0 ? { key: 'tm.take.dip', vars: { pct: `${dipPct}%` } } : null;
+  if (!parts) return { dip, parts: null };
+  const gap = (lump.finalUsd - parts.finalUsd) / usd;
+  const key = Math.abs(gap) < TIE ? 'tm.take.same' : gap > 0 ? 'tm.take.lumpWon' : 'tm.take.partsWon';
+  return { dip, parts: { key, vars: {} } };
+}

@@ -3,6 +3,8 @@ export type DexComparison = {
   dexes: { name: string; outAmount: string | null }[];
 };
 
+import { formatAmount } from './format';
+
 export type CompareRows = {
   jupiter: number;
   route: string;
@@ -23,4 +25,11 @@ export function compareRows(cmp: DexComparison, decimals: number): CompareRows {
     })
     .sort((a, b) => b.amount - a.amount);
   return { jupiter, route: cmp.best.routeLabel, dexes };
+}
+
+/** The table's point in one sentence: how much more the combined route gives than the worst single DEX. */
+export function compareTakeaway(rows: CompareRows): { key: string; vars: Record<string, string> } {
+  const worst = rows.dexes.reduce<CompareRows['dexes'][number] | null>((w, d) => (!w || d.lessThanJupiter > w.lessThanJupiter ? d : w), null);
+  if (!worst || worst.lessThanJupiter <= 0) return { key: 'compare.take.same', vars: {} };
+  return { key: 'compare.take.gain', vars: { dex: worst.name, usdc: formatAmount(worst.lessThanJupiter) } };
 }

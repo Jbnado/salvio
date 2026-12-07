@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { CoinGeckoAttribution } from '../../../components/CoinGeckoAttribution';
 import { getHistory, getSwapCompare, getTokens } from '../../../lib/api';
-import { compareRows } from '../../../lib/compare';
+import { compareRows, compareTakeaway } from '../../../lib/compare';
 import { t } from '../../../lib/i18n';
 import { formatAmount, formatPct, formatUsd } from '../../../lib/format';
 import type { LearnWidget } from '../../../lib/lessonEngine';
-import { inParts, lumpSum } from '../../../lib/timeMachine';
+import { inParts, lumpSum, timeMachineTakeaway } from '../../../lib/timeMachine';
 import { Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, font } from '../../../ui/theme';
 
@@ -54,6 +54,7 @@ export function DexCompare() {
         <Body style={[styles.symbol, { color: colors.success }]}>{formatAmount(rows.jupiter)} USDC</Body>
       </Row>
       {rows.route ? <Small>{t('swap.route', { route: rows.route })}</Small> : null}
+      <Body style={styles.take}>{(({ key, vars }) => t(key, vars))(compareTakeaway(rows))}</Body>
     </Card>
   );
 }
@@ -78,6 +79,7 @@ export function TimeMachine() {
   const q = useQuery({ queryKey: ['history', coin.id], queryFn: () => getHistory(coin.id), staleTime: 3_600_000 });
   const lump = q.data ? lumpSum(q.data, period.days, TM_USD) : null;
   const parts = q.data ? inParts(q.data, period.days, TM_USD, period.parts) : null;
+  const take = lump ? timeMachineTakeaway(lump, parts, TM_USD) : null;
 
   return (
     <Card>
@@ -91,6 +93,7 @@ export function TimeMachine() {
           <Button key={p.days} kind={p.days === period.days ? 'primary' : 'ghost'} label={t(p.key)} onPress={() => setPeriod(p)} style={styles.chip} />
         ))}
       </Row>
+      <Small>{t(`tm.coin.${coin.symbol}`)}</Small>
       {q.isLoading && <Small>{t('common.loading')}</Small>}
       {q.isError && <Small>{t('tm.error')}</Small>}
       {lump && (
@@ -104,6 +107,8 @@ export function TimeMachine() {
             {t('tm.best', { usd: formatUsd(lump.bestUsd) })}
           </Small>
           {parts && <Body>{t('tm.parts', { parts: period.parts, usd: formatUsd(parts.finalUsd) })}</Body>}
+          {take?.dip && <Body style={styles.take}>{t(take.dip.key, take.dip.vars)}</Body>}
+          {take?.parts && <Body style={styles.take}>{t(take.parts.key)}</Body>}
           <Small>{t('tm.lesson')}</Small>
         </>
       )}
@@ -137,5 +142,6 @@ const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   chip: { paddingHorizontal: 12, paddingVertical: 8 },
   symbol: { fontWeight: '800' },
+  take: { fontWeight: '600' },
   price: { fontWeight: '800', fontSize: font.large },
 });
