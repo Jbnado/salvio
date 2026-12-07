@@ -5,7 +5,7 @@ import { formatUsd } from './format';
 
 jest.mock('./api');
 const mockedApi = api as jest.Mocked<typeof api>;
-const RATES = { usd: { unit: '$', perUsd: 1 }, brl: { unit: 'R$', perUsd: 5.5 }, eur: { unit: '€', perUsd: 0.9 }, jpy: { unit: '¥', perUsd: 150 } };
+const RATES = { usd: { unit: '$', perUsd: 1 }, brl: { unit: 'R$', perUsd: 5.5 }, eur: { unit: '€', perUsd: 0.9 }, jpy: { unit: '¥', perUsd: 150 }, ars: { unit: '$', perUsd: 1000 } };
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -35,6 +35,8 @@ describe('currency', () => {
     expect(formatUsd(10)).toBe('€9.00');
     await applyCurrency('jpy');
     expect(formatUsd(10)).toBe('¥1,500');
+    await applyCurrency('ars');
+    expect(formatUsd(1)).toBe('AR$ 1.000,00'); // never a bare $ that reads as dollars
   });
 
   it('falls back to the last rates it saw when offline, and to dollars when it never saw any', async () => {

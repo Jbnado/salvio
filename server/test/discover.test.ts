@@ -125,17 +125,24 @@ describe('GET /v1/radar', () => {
 });
 
 describe('GET /v1/trending', () => {
-  it('returns the most searched Solana tokens', async () => {
-    mockFetch((u) =>
-      u === `${CG}/onchain/pools/trending_search?pools=10&include=base_token`
-        ? Response.json({
-            data: [pool('p1', BONK, { reserve_in_usd: '500', base_token_price_usd: '0.00002' }), pool('p2', '0xdef', {}, 'eth')],
-            included: [token(BONK, 'Bonk')],
-          })
-        : undefined,
-    );
+  it('most searched Solana tokens first, topped up with the pools trading hardest on Solana', async () => {
+    mockFetch((u) => {
+      if (u === `${CG}/onchain/pools/trending_search?pools=10&include=base_token`)
+        return Response.json({
+          data: [pool('p1', BONK, { reserve_in_usd: '500' }), pool('p2', '0xdef', {}, 'eth')],
+          included: [token(BONK, 'Bonk')],
+        });
+      if (u === `${CG}/onchain/networks/solana/trending_pools?include=base_token`)
+        return Response.json({
+          data: [pool('p3', BONK, { reserve_in_usd: '9' }), pool('p4', NEWT, { base_token_price_usd: '0.5' })],
+          included: [token(BONK, 'Bonk'), token(NEWT, 'NEWT')],
+        });
+      return undefined;
+    });
     const res = await app.request('/v1/trending', {}, makeEnv());
-    expect(((await res.json()) as any).tokens.map((t: { address: string }) => t.address)).toEqual([BONK]);
+    const { tokens } = (await res.json()) as any;
+    expect(tokens.map((t: { address: string }) => t.address)).toEqual([BONK, NEWT]);
+    expect(tokens[1].priceUsd).toBe(0.5);
   });
 });
 

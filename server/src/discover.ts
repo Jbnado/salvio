@@ -63,9 +63,20 @@ export async function searchTokens(query: string, apiKey: string) {
   return { tokens: deepestPerToken(solanaPools(json)) };
 }
 
+/** Most searched on GeckoTerminal (all chains, so few are Solana), topped up with Solana's trending pools. */
 export async function fetchTrending(apiKey: string) {
-  const json = await cgGet('/onchain/pools/trending_search?pools=10&include=base_token', apiKey);
-  return { tokens: deepestPerToken(solanaPools(json)) };
+  const [searched, trading] = await Promise.all([
+    cgGet('/onchain/pools/trending_search?pools=10&include=base_token', apiKey),
+    cgGet('/onchain/networks/solana/trending_pools?include=base_token', apiKey),
+  ]);
+  const tokens = deepestPerToken(solanaPools(searched));
+  const seen = new Set(tokens.map((t) => t.address));
+  for (const t of solanaPools(trading).map(tokenOf)) {
+    if (seen.has(t.address) || NOT_A_LAUNCH.has(t.address)) continue;
+    seen.add(t.address);
+    tokens.push(t);
+  }
+  return { tokens: tokens.slice(0, 10) };
 }
 
 export async function fetchRadar(apiKey: string) {

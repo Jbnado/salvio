@@ -13,6 +13,8 @@ export const defaultCurrency = (l: Locale): Currency => (l === 'pt' ? 'brl' : 'u
 /** Each currency written the way its own people write it. */
 const NUMBER_LOCALE: Partial<Record<Currency, string>> = { brl: 'pt-BR', ars: 'es-AR', inr: 'en-IN' };
 const NO_DECIMALS: Currency[] = ['jpy'];
+/** CoinGecko writes the peso as a bare "$", which reads as dollars. */
+const UNIT: Partial<Record<Currency, string>> = { ars: 'AR$' };
 
 const CHOICE_KEY = 'currency:v1';
 const RATES_KEY = 'currency:rates:v1';
@@ -45,7 +47,7 @@ export async function applyCurrency(c: Currency): Promise<Currency> {
   const r = c === 'usd' ? null : (await rates())?.[c];
   const applied: Currency = r ? c : 'usd';
   setDisplayCurrency({
-    unit: r?.unit ?? '$',
+    unit: (r && UNIT[applied]) ?? r?.unit ?? '$',
     perUsd: r?.perUsd ?? 1,
     locale: NUMBER_LOCALE[applied] ?? 'en-US',
     decimals: NO_DECIMALS.includes(applied) ? 0 : 2,
