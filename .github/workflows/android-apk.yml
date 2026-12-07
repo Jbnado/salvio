@@ -17,9 +17,6 @@ jobs:
     defaults:
       run:
         working-directory: app
-    env:
-      EXPO_PUBLIC_API_URL: https://salvio.jbnado.dev
-      NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
 
@@ -44,8 +41,12 @@ jobs:
       - name: Generate the native Android project
         run: npx expo prebuild --platform android --no-install
 
+      # EXPO_PUBLIC_* is inlined into the JS bundle, so it is set only for the build (the tests use their own URL).
       - name: Build release APK
         working-directory: app/android
+        env:
+          EXPO_PUBLIC_API_URL: https://salvio.jbnado.dev
+          NODE_ENV: production
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Name the APK after the version
