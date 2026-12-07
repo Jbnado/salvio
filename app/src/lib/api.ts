@@ -118,3 +118,48 @@ export type FxRates = Record<string, { unit: string; perUsd: number }>;
 export async function getFx(): Promise<FxRates> {
   return (await call<{ rates: FxRates }>('/v1/fx')).rates;
 }
+
+export type FoundToken = {
+  address: string;
+  symbol: string;
+  name: string;
+  imageUrl: string | null;
+  priceUsd: number | null;
+  liquidityUsd: number | null;
+  change24hPct: number | null;
+};
+
+export type LaunchedToken = {
+  address: string;
+  symbol: string;
+  name: string;
+  imageUrl: string | null;
+  poolAddress: string;
+  createdAt: string | null;
+  priceUsd: number | null;
+  liquidityUsd: number | null;
+  fdvUsd: number | null;
+  change1hPct: number | null;
+  buys1h: number | null;
+  sells1h: number | null;
+  susReports: number | null;
+};
+
+export type ChartRange = '1d' | '7d' | '30d' | '1y';
+export type ChartPoint = { t: number; usd: number };
+
+export async function searchTokens(q: string): Promise<FoundToken[]> {
+  return (await call<{ tokens: FoundToken[] }>(`/v1/search?q=${encodeURIComponent(q.trim())}`)).tokens;
+}
+
+export async function getTrending(): Promise<FoundToken[]> {
+  return (await call<{ tokens: FoundToken[] }>('/v1/trending')).tokens;
+}
+
+export async function getRadar(): Promise<LaunchedToken[]> {
+  return (await call<{ tokens: LaunchedToken[] }>('/v1/radar')).tokens;
+}
+
+export async function getChart(address: string, range: ChartRange): Promise<ChartPoint[]> {
+  return (await call<{ points: ChartPoint[] }>(`/v1/chart/${address}?range=${range}`)).points;
+}

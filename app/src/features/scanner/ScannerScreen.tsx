@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution';
 import { RiskLight } from '../../components/RiskLight';
-import { isValidSolanaAddress } from '../../lib/address';
+import { classifyQuery } from '../../lib/discover';
 import { getRisk, getSignals } from '../../lib/api';
 import { t, useLocale } from '../../lib/i18n';
 import { scoreRisk } from '../../lib/risk';
@@ -11,6 +11,7 @@ import { describeSignals, type Tone } from '../../lib/signals';
 import type { TokenRiskInput } from '../../lib/types';
 import { Banner, Body, Button, Card, Mono, Perforation, Small, Title } from '../../ui/kit';
 import { colors, family, radius, space } from '../../ui/theme';
+import { DiscoverHome, SearchResults } from './Discover';
 import { QrScanner } from './QrScanner';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useCurrency } from '../../state/currency';
@@ -29,12 +30,34 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [cameraOpen, setCameraOpen] = useState(false);
   const latest = useRef(0);
+  const [debounced, setDebounced] = useState(input);
   useLocale();
+  const kind = classifyQuery(input);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(input), 400);
+    return () => clearTimeout(id);
+  }, [input]);
+
+  function edit(text: string) {
+    setInput(text);
+    if (state.kind !== 'loading') setState({ kind: 'idle' });
+  }
+
+  function pick(address: string) {
+    setInput(address);
+    void scan(address);
+  }
 
   async function scan(raw: string) {
     const id = ++latest.current; // a slow earlier lookup must not overwrite a newer one
     const address = raw.trim();
-    if (!isValidSolanaAddress(address)) {
+    const k = classifyQuery(address);
+    if (k === 'name') {
+      setDebounced(address); // search now instead of waiting for the pause
+      return;
+    }
+    if (k !== 'address') {
       setState({ kind: 'invalid' });
       return;
     }
@@ -61,15 +84,16 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
         <TextInput
           style={styles.input}
           value={input}
-          onChangeText={setInput}
+          onChangeText={edit}
           placeholder={t('scanner.placeholder')}
           placeholderTextColor={colors.textSubtle}
           autoCapitalize="none"
           autoCorrect={false}
+          returnKeyType="search"
           onSubmitEditing={() => scan(input)}
         />
         <View style={styles.row}>
-          <Button label={t('scanner.check')} onPress={() => scan(input)} style={styles.flex} />
+          <Button label={t(kind === 'name' ? 'scanner.search' : 'scanner.check')} onPress={() => scan(input)} style={styles.flex} />
           <Button
             kind="secondary"
             label={t('scanner.scanQr')}
@@ -79,6 +103,8 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
         </View>
       </Card>
 
+      {state.kind === 'idle' && kind === 'name' && classifyQuery(debounced) === 'name' && <SearchResults query={debounced} onPick={pick} />}
+      {state.kind === 'idle' && kind === 'empty' && <DiscoverHome onPick={pick} />}
       {state.kind === 'loading' && <ActivityIndicator size="large" color={colors.primary} />}
       {state.kind === 'invalid' && <Banner tone="danger">{t('scanner.notAddress')}</Banner>}
       {state.kind === 'error' && <Banner tone="danger">{t('scanner.unavailable')}</Banner>}
@@ -103,8 +129,7 @@ export function ScannerScreen({ initialAddress, onClose }: { initialAddress?: st
           onCancel={() => setCameraOpen(false)}
           onAddress={(addr) => {
             setCameraOpen(false);
-            setInput(addr);
-            void scan(addr);
+            pick(addr);
           }}
         />
       </Modal>

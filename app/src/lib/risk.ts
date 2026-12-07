@@ -11,7 +11,9 @@ export type RiskReason =
   | 'very_low_liquidity'
   | 'new_pool'
   | 'low_trust_score'
-  | 'not_enough_data';
+  | 'not_enough_data'
+  | 'reported'
+  | 'dumping';
 
 export const RED_LIQUIDITY_USD = 10_000;
 export const YELLOW_LIQUIDITY_USD = 100_000;

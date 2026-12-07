@@ -20,7 +20,7 @@ export async function fetchFx(apiKey: string) {
 const SOLANA = 'solana_';
 const NOT_A_LAUNCH = new Set([
   'So11111111111111111111111111111111111111112', // SOL
-  'EPjFWWHUo1q2kEzaBQRfxWpDPeVhm1NNmz7w3yzvNmRi', // USDC
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
   'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
 ]);
 
