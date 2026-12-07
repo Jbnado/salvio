@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { cached, UpstreamError } from './cache';
 import { fetchRisk, fetchTokens } from './coingecko';
@@ -155,12 +155,14 @@ app.get('/v1/seeker/:address', async (c) => {
   return c.json(r.body, r.status);
 });
 
-/** Discovery: currency rates, name search, new launches, most searched and price charts — all from CoinGecko. */
-function cachedRoute(key: (c: any) => string, ttl: number, producer: (c: any) => Promise<unknown>, notFound = 'token_not_found') {
-  return async (c: any) => {
+/** Discovery: currency rates, name search, new launches, most searched and price charts, all from CoinGecko. */
+type Ctx = Context<{ Bindings: Env }>;
+
+function cachedRoute(key: (c: Ctx) => string, ttl: number, producer: (c: Ctx) => Promise<object>, notFound = 'token_not_found') {
+  return async (c: Ctx) => {
     try {
       const { body, stale } = await cached(c.env.CACHE, key(c), ttl, () => producer(c));
-      return c.json(stale ? { ...(body as object), stale: true } : body);
+      return c.json(stale ? { ...body, stale: true } : body);
     } catch (e) {
       const f = upstreamFailure(e, notFound);
       return c.json(f.body, f.status);

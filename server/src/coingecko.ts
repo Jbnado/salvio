@@ -1,12 +1,14 @@
 import { UpstreamError } from './cache';
+import type { GtPoolAttrs, GtTokenInfo, GtTokenPools, GtTokensMulti } from './cgTypes';
 import type { TokenRiskInput, TokenSnapshot } from './types';
 
 const CG = 'https://pro-api.coingecko.com/api/v3';
 
-export async function cgGet(path: string, apiKey: string): Promise<any> {
+/** GET a CoinGecko Pro path. T describes the response shape (see cgTypes.ts); fields are still read defensively. */
+export async function cgGet<T>(path: string, apiKey: string): Promise<T> {
   const res = await fetch(`${CG}${path}`, { headers: { 'x-cg-pro-api-key': apiKey, accept: 'application/json' } });
   if (!res.ok) throw new UpstreamError(res.status);
-  return res.json();
+  return (await res.json()) as T;
 }
 
 export const num = (v: unknown): number | null => {
@@ -25,20 +27,20 @@ export async function fetchRisk(address: string, apiKey: string): Promise<TokenR
 export async function fetchRiskDetail(
   address: string,
   apiKey: string,
-): Promise<{ risk: TokenRiskInput; topPool: any | null; imageUrl: string | null }> {
+): Promise<{ risk: TokenRiskInput; topPool: GtPoolAttrs | null; imageUrl: string | null }> {
   const [info, pools] = await Promise.all([
-    cgGet(`/onchain/networks/solana/tokens/${address}/info`, apiKey),
-    cgGet(`/onchain/networks/solana/tokens/${address}/pools`, apiKey),
+    cgGet<GtTokenInfo>(`/onchain/networks/solana/tokens/${address}/info`, apiKey),
+    cgGet<GtTokenPools>(`/onchain/networks/solana/tokens/${address}/pools`, apiKey),
   ]);
   const a = info?.data?.attributes ?? {};
   let liquidityUsd: number | null = null;
   let poolAgeDays: number | null = null;
-  let topPool: any | null = null;
+  let topPool: GtPoolAttrs | null = null;
   for (const p of pools?.data ?? []) {
     const reserve = num(p?.attributes?.reserve_in_usd);
     if (reserve !== null && (liquidityUsd === null || reserve > liquidityUsd)) {
       liquidityUsd = reserve;
-      topPool = p.attributes;
+      topPool = p.attributes ?? null;
       const created = Date.parse(p?.attributes?.pool_created_at ?? '');
       poolAgeDays = Number.isFinite(created) ? Math.floor((Date.now() - created) / 86_400_000) : null;
     }
@@ -60,14 +62,14 @@ export async function fetchRiskDetail(
 }
 
 export async function fetchTokens(addresses: string[], apiKey: string): Promise<TokenSnapshot[]> {
-  const json = await cgGet(`/onchain/networks/solana/tokens/multi/${addresses.join(',')}?include=top_pools`, apiKey);
-  const pools = new Map<string, any>((json?.included ?? []).map((p: any) => [p.id, p]));
-  return (json?.data ?? []).map((t: any): TokenSnapshot => {
+  const json = await cgGet<GtTokensMulti>(`/onchain/networks/solana/tokens/multi/${addresses.join(',')}?include=top_pools`, apiKey);
+  const pools = new Map((json?.included ?? []).map((p) => [p.id, p]));
+  return (json?.data ?? []).map((t): TokenSnapshot => {
     const a = t.attributes ?? {};
     const topPoolId = t.relationships?.top_pools?.data?.[0]?.id;
     const h24 = topPoolId ? pools.get(topPoolId)?.attributes?.price_change_percentage?.h24 : null;
     return {
-      address: a.address,
+      address: a.address ?? '',
       symbol: a.symbol ?? '',
       name: a.name ?? '',
       imageUrl: a.image_url && a.image_url !== 'missing.png' ? a.image_url : null,

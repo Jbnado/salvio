@@ -1,4 +1,5 @@
 import { UpstreamError } from './cache';
+import type { CgMarketChart, GtHoldersChart, GtPoolList, GtTopHolders, GtTrades } from './cgTypes';
 import { cgGet, fetchRiskDetail, num } from './coingecko';
 import type { TokenRiskInput } from './types';
 
@@ -21,9 +22,9 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 /** Holder trend (7 days), the largest single holder, and trades over $1,000 in the last 24 hours. */
 export async function fetchSignals(address: string, apiKey: string): Promise<TokenSignals> {
   const [holders, top, trades] = await Promise.allSettled([
-    cgGet(`${TOK}/${address}/holders_chart?days=7`, apiKey),
-    cgGet(`${TOK}/${address}/top_holders`, apiKey),
-    cgGet(`${TOK}/${address}/trades?trade_volume_in_usd_greater_than=1000`, apiKey),
+    cgGet<GtHoldersChart>(`${TOK}/${address}/holders_chart?days=7`, apiKey),
+    cgGet<GtTopHolders>(`${TOK}/${address}/top_holders`, apiKey),
+    cgGet<GtTrades>(`${TOK}/${address}/trades?trade_volume_in_usd_greater_than=1000`, apiKey),
   ]);
   if ([holders, top, trades].every((r) => r.status === 'rejected')) {
     throw holders.status === 'rejected' ? holders.reason : new UpstreamError(502);
@@ -40,7 +41,7 @@ export async function fetchSignals(address: string, apiKey: string): Promise<Tok
   };
 
   if (holders.status === 'fulfilled') {
-    const list: [string, number][] = holders.value?.data?.attributes?.token_holders_list ?? [];
+    const list = holders.value?.data?.attributes?.token_holders_list ?? [];
     const counts = list.map(([, n]) => num(n)).filter((n): n is number => n !== null);
     if (counts.length) out.holdersNow = counts[counts.length - 1];
     if (counts.length >= 2 && counts[0] > 0) out.holdersChange7dPct = round2(((counts[counts.length - 1] - counts[0]) / counts[0]) * 100);
@@ -65,7 +66,7 @@ export async function fetchSignals(address: string, apiKey: string): Promise<Tok
 export const HISTORY_COINS = ['solana', 'bonk', 'jupiter-exchange-solana', 'dogwifcoin', 'usd-coin'];
 
 export async function fetchHistory(coin: string, apiKey: string): Promise<{ coin: string; prices: [number, number][] }> {
-  const json = await cgGet(`/coins/${coin}/market_chart?vs_currency=usd&days=365&interval=daily`, apiKey);
+  const json = await cgGet<CgMarketChart>(`/coins/${coin}/market_chart?vs_currency=usd&days=365&interval=daily`, apiKey);
   const prices = (json?.prices ?? []).filter((p: unknown) => Array.isArray(p) && p.length === 2) as [number, number][];
   return { coin, prices };
 }
@@ -135,7 +136,7 @@ async function firstOk(addresses: string[], want: number, apiKey: string): Promi
 }
 
 export async function buildQuiz(apiKey: string, random: () => number = Math.random): Promise<{ tokens: QuizToken[] }> {
-  const trending = await cgGet('/onchain/networks/solana/trending_pools?page=1&include=base_token', apiKey);
+  const trending = await cgGet<GtPoolList>('/onchain/networks/solana/trending_pools?page=1&include=base_token', apiKey);
   const seen = new Set<string>();
   const hot: string[] = [];
   for (const p of trending?.data ?? []) {
