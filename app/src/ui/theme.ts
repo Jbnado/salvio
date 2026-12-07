@@ -1,42 +1,44 @@
 /*
- * DIRECTION CONTRACT (seed ec4b70c4)
+ * DIRECTION CONTRACT (seed ec4b70c4, palette C "Solana sobrio")
  * THESIS: Salvio is the receipt you get before money moves. Every answer is a slip of paper:
  *   what will happen, what it costs, and a verdict stamped in ink.
- * OWN-WORLD: a bank counter in daylight. Cool blue-grey counter, white paper slips with
- *   perforated dividers and a torn edge, ink-black type, rubber-stamp inks for verdicts.
- * STORY: practice slips say TREINO/DEVNET; real money always carries a dark security band.
+ * OWN-WORLD: a calm sage counter, white paper slips, deep forest-green ink and stamps;
+ *   Solana's green and violet appear as print colors in the drawings, never as UI chrome.
+ * STORY: practice slips say TREINO/DEVNET; real money always carries a dark violet security band.
  * FIRST VIEWPORT: one slip, one verdict, one action. Numbers in a mono face, like a till printout.
- * FORM: Archivo (grotesque, wide, sturdy) for words; JetBrains Mono for amounts, addresses, data.
- *   Square-ish paper (small radii), one soft shadow; stamps are the only rotated element.
+ * FORM: Archivo for words; JetBrains Mono for amounts, addresses, data. Small radii, one soft shadow.
  * FINISH: green/amber/red are stamp inks with a word next to them, never color alone.
  */
 
 export const colors = {
-  /** The counter the slips sit on. */
-  bg: '#E9EEF2',
+  /** The counter the slips sit on: pale sage. */
+  bg: '#EEF3EF',
   /** Paper. */
   surface: '#FFFFFF',
   /** Perforation, dividers, input outlines. */
-  border: '#C5D0D9',
-  text: '#0E1A24',
-  textMuted: '#3A4A57',
-  textSubtle: '#56636E',
-  /** Stamp ink: ultramarine. */
-  primary: '#1F3FD1',
-  primarySoft: '#E3E8FB',
+  border: '#C9D6CE',
+  text: '#0F2A22',
+  textMuted: '#3B5249',
+  textSubtle: '#566B62',
+  /** Stamp ink and primary actions: forest green. */
+  primary: '#0F3B2E',
+  primarySoft: '#DCE9E1',
   onPrimary: '#FFFFFF',
-  success: '#0F7A43',
-  successSoft: '#E0F2E8',
+  success: '#0B7A4B',
+  successSoft: '#D9F2E5',
   warning: '#9A5B00',
   warningSoft: '#FAEDD5',
   danger: '#C2261F',
   dangerSoft: '#FBE4E1',
-  /** Security band for mainnet (real money): banknote green with a gold line. */
-  realMoney: '#12352D',
-  realMoneyText: '#F2E3B3',
-  realMoneySoft: '#E5EFEA',
+  /** Security band for mainnet (real money): deep violet with a mint line, unlike any practice screen. */
+  realMoney: '#24124A',
+  realMoneyText: '#C9F7E3',
+  realMoneySoft: '#EEE8FB',
   /** Practice (Devnet) watermark ink. */
-  practice: '#7A8B99',
+  practice: '#71857B',
+  /** Print colors for the drawings only (Solana green and violet). */
+  printGreen: '#14F195',
+  printViolet: '#9945FF',
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;

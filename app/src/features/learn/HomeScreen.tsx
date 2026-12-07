@@ -130,5 +130,5 @@ const styles = StyleSheet.create({
   realOpen: { backgroundColor: colors.realMoneySoft },
   quiz: { backgroundColor: colors.primary },
   onInk: { color: colors.onPrimary },
-  onInkSoft: { color: '#D5DCFA' },
+  onInkSoft: { color: colors.primarySoft },
 });

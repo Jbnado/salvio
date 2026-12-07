@@ -1,395 +1,483 @@
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Polygon, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { colors, family, radius } from '../theme';
 import type { ArtName } from './names';
 
 /*
- * Lesson drawings, one visual language for all of them:
- * - a 240x140 slip of paper with a dashed "counter" line near the bottom, like the rest of the receipt world;
- * - ink line art at one weight (3, round caps), white or soft-blue fills;
- * - at most one meaning color per drawing (success / danger / warning), gold only for coins;
- * - labels in JetBrains Mono, the app's figures font.
+ * Lesson drawings in one style: "offset print" (risograph look).
+ * Every drawing is printed twice:
+ *   1. a color pass, shifted down-right, with flat fills in the print colors;
+ *   2. an ink pass on top: forest-green outlines at one weight (3, round caps), no fills.
+ * The misregistration between the two passes is the style. Shapes declare a `tint` once and
+ * both passes read it, so a drawing can't drift into another style.
+ * Labels are numbers or tickers only (no words), so drawings work in every language.
  */
 
-const INK = colors.text;
+type Tint = 'green' | 'violet' | 'red' | 'amber' | 'mint';
+const TINT: Record<Tint, string> = {
+  green: colors.printGreen,
+  violet: colors.printViolet,
+  red: '#FF6B5B',
+  amber: '#FFC44D',
+  mint: '#BFF2DA',
+};
+const INK = colors.primary;
 const W = 3;
-const line = { stroke: INK, strokeWidth: W, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-const GOLD = colors.realMoneyText;
+const OFFSET = { x: 5, y: 4 };
 
-function label(x: number, y: number, text: string, opts: { size?: number; color?: string; anchor?: 'start' | 'middle' | 'end' } = {}) {
+const Pass = createContext<'color' | 'ink'>('ink');
+
+type Common = { tint?: Tint; solid?: boolean; dash?: string };
+
+function useProps({ tint, solid, dash }: Common, open = false) {
+  const pass = useContext(Pass);
+  if (pass === 'color') {
+    if (!tint) return null;
+    return open
+      ? { fill: 'none', stroke: TINT[tint], strokeWidth: 9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+      : { fill: TINT[tint], stroke: 'none' };
+  }
+  return {
+    fill: solid ? INK : 'none',
+    stroke: INK,
+    strokeWidth: W,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    strokeDasharray: dash,
+  };
+}
+
+function R(p: Common & { x: number; y: number; w: number; h: number; r?: number }) {
+  const s = useProps(p);
+  return s && <Rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.r ?? 4} {...s} />;
+}
+function C(p: Common & { x: number; y: number; r: number }) {
+  const s = useProps(p);
+  return s && <Circle cx={p.x} cy={p.y} r={p.r} {...s} />;
+}
+function E(p: Common & { x: number; y: number; rx: number; ry: number }) {
+  const s = useProps(p);
+  return s && <Ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} {...s} />;
+}
+/** A path: closed shapes fill with their tint; `open` lines get a thick tinted stroke in the color pass. */
+function P(p: Common & { d: string; open?: boolean }) {
+  const s = useProps(p, p.open);
+  return s && <Path d={p.d} {...s} />;
+}
+/** Ink-only label, in the app's figures font. */
+function T({ x, y, children, size = 13, anchor = 'middle' }: { x: number; y: number; children: string; size?: number; anchor?: 'start' | 'middle' | 'end' }) {
+  if (useContext(Pass) === 'color') return null;
   return (
-    <SvgText x={x} y={y} fontSize={opts.size ?? 13} fontFamily={family.monoBold} fill={opts.color ?? INK} textAnchor={opts.anchor ?? 'middle'}>
-      {text}
+    <SvgText x={x} y={y} fontSize={size} fontFamily={family.monoBold} fill={INK} textAnchor={anchor}>
+      {children}
     </SvgText>
   );
 }
 
-function coin(x: number, y: number, r: number, text = '', fill: string = GOLD) {
-  return (
-    <G>
-      <Circle cx={x} cy={y} r={r} fill={fill} {...line} />
-      <Circle cx={x} cy={y} r={r - 6} fill="none" stroke={INK} strokeWidth={1.5} />
-      {text ? label(x, y + 4, text, { size: r > 18 ? 12 : 9 }) : null}
-    </G>
-  );
-}
+/* ---------- shared props ---------- */
 
-function arrow(x1: number, y1: number, x2: number, y2: number, color: string = INK) {
-  const a = Math.atan2(y2 - y1, x2 - x1);
-  const h = 10;
-  const p = (da: number) => `${x2 - h * Math.cos(a + da)},${y2 - h * Math.sin(a + da)}`;
-  return (
-    <G>
-      <Line x1={x1} y1={y1} x2={x2} y2={y2} {...line} stroke={color} />
-      <Polyline points={`${p(0.5)} ${x2},${y2} ${p(-0.5)}`} fill="none" {...line} stroke={color} />
-    </G>
-  );
-}
-
-const check = (x: number, y: number, color: string = colors.success) => <Polyline points={`${x - 8},${y} ${x - 2},${y + 6} ${x + 9},${y - 7}`} fill="none" {...line} stroke={color} />;
-const cross = (x: number, y: number, color: string = colors.danger) => (
+const coin = (x: number, y: number, r: number, label = '', tint: Tint = 'green') => (
   <G>
-    <Line x1={x - 7} y1={y - 7} x2={x + 7} y2={y + 7} {...line} stroke={color} />
-    <Line x1={x + 7} y1={y - 7} x2={x - 7} y2={y + 7} {...line} stroke={color} />
+    <C x={x} y={y} r={r} tint={tint} />
+    <C x={x} y={y} r={r - 7} />
+    {label ? (
+      <T x={x} y={y + (r > 20 ? 5 : 4)} size={r > 20 ? 13 : 10}>
+        {label}
+      </T>
+    ) : null}
   </G>
 );
 
-function phone(x: number, y: number, w: number, h: number, screen?: ReactNode) {
+function arrow(x1: number, y1: number, x2: number, y2: number) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const h = 11;
+  const p = (da: number) => `${x2 - h * Math.cos(a + da)},${y2 - h * Math.sin(a + da)}`;
+  return <P d={`M${x1},${y1} L${x2},${y2} M${p(0.55)} L${x2},${y2} L${p(-0.55)}`} />;
+}
+
+const check = (x: number, y: number, tint: Tint = 'green') => <P open tint={tint} d={`M${x - 10},${y} L${x - 3},${y + 7} L${x + 11},${y - 8}`} />;
+const cross = (x: number, y: number, tint: Tint = 'red') => <P open tint={tint} d={`M${x - 8},${y - 8} L${x + 8},${y + 8} M${x + 8},${y - 8} L${x - 8},${y + 8}`} />;
+
+function phone(x: number, y: number, w: number, h: number, tint: Tint = 'violet') {
   return (
     <G>
-      <Rect x={x} y={y} width={w} height={h} rx={8} fill={colors.surface} {...line} />
-      <Rect x={x + 6} y={y + 10} width={w - 12} height={h - 22} rx={3} fill={colors.primarySoft} stroke={INK} strokeWidth={1.5} />
-      <Line x1={x + w / 2 - 6} y1={y + h - 6} x2={x + w / 2 + 6} y2={y + h - 6} {...line} strokeWidth={2} />
-      {screen}
+      <R x={x} y={y} w={w} h={h} r={12} tint={tint} />
+      <R x={x + 7} y={y + 12} w={w - 14} h={h - 28} r={4} />
+      <P d={`M${x + w / 2 - 7},${y + h - 8} H${x + w / 2 + 7}`} />
     </G>
   );
 }
 
 /** A receipt slip with a torn bottom edge. */
-function slip(x: number, y: number, w: number, h: number, fill: string = colors.surface) {
-  const teeth = Math.max(3, Math.round(w / 12));
+function slip(x: number, y: number, w: number, h: number, tint?: Tint) {
+  const teeth = Math.max(3, Math.round(w / 14));
   const step = w / teeth;
   let d = `M${x},${y} H${x + w} V${y + h}`;
-  for (let i = teeth; i > 0; i--) d += ` L${x + (i - 0.5) * step},${y + h - 6} L${x + (i - 1) * step},${y + h}`;
-  return <Path d={`${d} Z`} fill={fill} {...line} />;
+  for (let i = teeth; i > 0; i--) d += ` L${x + (i - 0.5) * step},${y + h - 7} L${x + (i - 1) * step},${y + h}`;
+  return <P tint={tint} d={`${d} Z`} />;
 }
 
-const rows = (x: number, y: number, w: number, n: number, gap = 12) =>
-  Array.from({ length: n }, (_, i) => <Line key={i} x1={x} y1={y + i * gap} x2={x + w * (i % 2 ? 0.7 : 1)} y2={y + i * gap} {...line} strokeWidth={2} />);
+const lines = (x: number, y: number, w: number, n: number, gap = 13) => (
+  <G>
+    {Array.from({ length: n }, (_, i) => (
+      <P key={i} d={`M${x},${y + i * gap} H${x + w * (i % 2 ? 0.65 : 1)}`} />
+    ))}
+  </G>
+);
 
-function key(x: number, y: number) {
+function key(x: number, y: number, tint: Tint = 'violet') {
   return (
     <G>
-      <Circle cx={x} cy={y} r={13} fill={GOLD} {...line} />
-      <Circle cx={x} cy={y} r={4} fill={colors.surface} {...line} strokeWidth={2} />
-      <Path d={`M${x + 13},${y} H${x + 62} M${x + 50},${y} V${y + 10} M${x + 58},${y} V${y + 8}`} fill="none" {...line} />
+      <C x={x} y={y} r={17} tint={tint} />
+      <C x={x} y={y} r={5} />
+      <P d={`M${x + 17},${y} H${x + 74} M${x + 60},${y} V${y + 12} M${x + 70},${y} V${y + 9}`} />
     </G>
   );
 }
 
-function padlock(x: number, y: number, fill: string = colors.surface) {
+function padlock(x: number, y: number, tint: Tint = 'violet') {
   return (
     <G>
-      <Path d={`M${x + 8},${y + 22} V${y + 12} a14,14 0 0 1 28,0 V${y + 22}`} fill="none" {...line} />
-      <Rect x={x} y={y + 22} width={44} height={34} rx={4} fill={fill} {...line} />
-      <Circle cx={x + 22} cy={y + 36} r={4} fill={INK} />
-      <Line x1={x + 22} y1={y + 38} x2={x + 22} y2={y + 46} {...line} />
+      <P d={`M${x + 11},${y + 26} V${y + 14} a17,17 0 0 1 34,0 V${y + 26}`} />
+      <R x={x} y={y + 26} w={56} h={42} r={6} tint={tint} />
+      <C x={x + 28} y={y + 44} r={5} solid />
+      <P d={`M${x + 28},${y + 48} V${y + 57}`} />
     </G>
   );
 }
+
+function stamp(x: number, y: number, tint: Tint, mark: ReactNode) {
+  return (
+    <G>
+      <C x={x} y={y} r={30} tint={tint} />
+      <C x={x} y={y} r={30} />
+      <C x={x} y={y} r={23} dash="3 5" />
+      {mark}
+    </G>
+  );
+}
+
+/* ---------- scenes (240 x 150) ---------- */
 
 const SCENES: Record<ArtName, () => ReactNode> = {
   keys: () => (
     <G>
-      <Path d="M55,48 H165 a6,6 0 0 1 6,6 V112 a6,6 0 0 1 -6,6 H55 a6,6 0 0 1 -6,-6 V54 a6,6 0 0 1 6,-6 Z" fill={colors.primarySoft} {...line} />
-      <Path d="M49,62 H150 a8,8 0 0 1 8,8 V82 a8,8 0 0 1 -8,8 H49" fill={colors.surface} {...line} />
-      <Circle cx={145} cy={76} r={4} fill={INK} />
-      <Path d="M60,48 L120,28 L130,48" fill={colors.surface} {...line} />
-      {key(170, 34)}
+      <R x={40} y={52} w={130} h={80} r={14} tint="green" />
+      <P d="M40,74 H150 a10,10 0 0 1 10,10 V98 a10,10 0 0 1 -10,10 H40" />
+      <C x={146} y={91} r={5} solid />
+      {key(150, 34)}
     </G>
   ),
   address: () => (
     <G>
-      <Rect x={30} y={44} width={78} height={54} rx={3} fill={colors.surface} {...line} />
-      <Polyline points="30,44 69,74 108,44" fill="none" {...line} />
-      {label(69, 118, '7xKX…9fQa', { size: 11 })}
-      {check(69, 28)}
-      {padlock(152, 36, colors.primarySoft)}
-      {label(174, 118, '••••••', { size: 13 })}
-      {cross(174, 24)}
+      <R x={22} y={46} w={92} h={62} tint="green" />
+      <P d="M22,46 L68,80 L114,46" />
+      <T x={68} y={132} size={12}>
+        7xKX…9fQa
+      </T>
+      {check(68, 26)}
+      {padlock(150, 30)}
+      <T x={178} y={132} size={14}>
+        ••••••
+      </T>
+      {cross(178, 14)}
     </G>
   ),
   price: () => (
     <G>
-      {coin(72, 74, 30, 'SOL')}
-      <Path d="M118,50 H196 a4,4 0 0 1 4,4 V94 a4,4 0 0 1 -4,4 H118 L100,74 Z" fill={colors.surface} {...line} />
-      <Circle cx={116} cy={74} r={4} fill="none" {...line} strokeWidth={2} />
-      {label(158, 81, '$ 0.00', { size: 16 })}
-      {arrow(150, 40, 166, 26, colors.success)}
-      {arrow(176, 26, 192, 40, colors.danger)}
+      {coin(60, 76, 34, 'SOL')}
+      <P tint="violet" d="M126,46 H214 a6,6 0 0 1 6,6 V100 a6,6 0 0 1 -6,6 H126 L104,76 Z" />
+      <C x={124} y={76} r={5} />
+      <T x={172} y={84} size={22}>
+        $
+      </T>
     </G>
   ),
   longtail: () => (
     <G>
-      {[78, 60, 44, 32, 24, 18, 14, 11, 9, 7, 6, 5, 4, 4].map((h, i) => (
-        <Rect key={i} x={30 + i * 13} y={118 - h} width={9} height={h} fill={i === 6 ? colors.primary : colors.surface} {...line} strokeWidth={2} />
+      {[86, 64, 46, 34, 26, 20, 16, 12, 10, 8, 7, 6].map((h, i) => (
+        <R key={i} x={22 + i * 17} y={132 - h} w={11} h={h} r={2} tint={i === 0 ? 'violet' : i === 6 ? 'green' : undefined} />
       ))}
-      {label(108, 92, 'BONK', { size: 11, color: colors.primary })}
-      {arrow(120, 30, 210, 30)}
-      {label(165, 50, '+ 1000s', { size: 11 })}
+      <T x={130} y={104} size={11}>
+        BONK
+      </T>
+      {arrow(110, 28, 220, 28)}
+      <T x={166} y={52} size={12}>
+        1000+
+      </T>
     </G>
   ),
   swing: () => (
     <G>
-      <Polyline points="24,88 54,60 76,96 104,40 128,104 156,52 184,96 214,70" fill="none" {...line} />
-      {arrow(104, 34, 104, 14, colors.success)}
-      {label(132, 26, '+30%', { size: 12, color: colors.success })}
-      {arrow(128, 110, 128, 128, colors.danger)}
-      {label(160, 126, '−30%', { size: 12, color: colors.danger })}
+      <P open tint="green" d="M18,96 L50,58 L76,104 L108,36 L134,110 L162,50 L190,98 L222,66" />
+      <P open tint="red" d="M108,36 L134,110" />
+      <T x={108} y={24} size={13}>
+        +30%
+      </T>
+      <T x={150} y={136} size={13}>
+        −30%
+      </T>
     </G>
   ),
   timemachine: () => (
     <G>
-      <Path d="M92,22 H148 M92,118 H148 M98,22 C98,58 142,58 142,70 C142,82 98,82 98,118 M142,22 C142,58 98,58 98,70 C98,82 142,82 142,118" fill="none" {...line} />
-      <Path d="M108,108 L120,92 L132,108 Z" fill={GOLD} stroke={INK} strokeWidth={2} />
-      {coin(52, 52, 22, '$100')}
-      {arrow(176, 70, 214, 70)}
-      {label(195, 92, '1y', { size: 13 })}
+      <P d="M96,20 H156 M96,130 H156" />
+      <P tint="green" d="M104,20 C104,62 148,62 148,75 C148,88 104,88 104,130 H148 C148,88 104,88 104,75 C104,62 148,62 148,20 Z" />
+      <P tint="violet" d="M112,124 L126,104 L140,124 Z" />
+      {coin(50, 50, 28, '$100', 'violet')}
+      {arrow(176, 75, 222, 75)}
+      <T x={199} y={100} size={14}>
+        ?
+      </T>
     </G>
   ),
   qr: () => (
     <G>
-      {phone(130, 14, 70, 112)}
-      {Array.from({ length: 25 }, (_, i) => {
-        const on = [0, 1, 4, 5, 6, 8, 10, 12, 13, 15, 18, 19, 20, 21, 24].includes(i);
-        return on ? <Rect key={i} x={143 + (i % 5) * 9} y={44 + Math.floor(i / 5) * 9} width={8} height={8} fill={INK} /> : null;
-      })}
-      {coin(56, 70, 22, 'SOL')}
-      {arrow(84, 70, 122, 70)}
+      {phone(136, 12, 76, 126)}
+      {[0, 1, 4, 5, 6, 8, 10, 12, 13, 15, 18, 19, 20, 21, 24].map((i) => (
+        <R key={i} x={150 + (i % 5) * 10} y={46 + Math.floor(i / 5) * 10} w={9} h={9} r={1} solid />
+      ))}
+      {coin(52, 75, 26, 'SOL')}
+      {arrow(86, 75, 126, 75)}
     </G>
   ),
   fee: () => (
     <G>
-      {slip(60, 18, 120, 104)}
-      {rows(74, 38, 92, 3)}
-      <Line x1={74} y1={80} x2={166} y2={80} stroke={INK} strokeWidth={1.5} strokeDasharray="4 4" />
-      {label(74, 100, 'fee', { size: 12, anchor: 'start' })}
-      {label(166, 100, '0.000005', { size: 12, anchor: 'end' })}
-      {coin(200, 104, 11)}
+      {slip(54, 14, 132, 118, 'mint')}
+      {lines(70, 36, 100, 3)}
+      <P d="M70,80 H170" dash="5 6" />
+      <T x={170} y={104} size={13} anchor="end">
+        0.000005
+      </T>
+      {coin(206, 112, 14, '', 'violet')}
     </G>
   ),
   account: () => (
     <G>
-      <Rect x={70} y={46} width={100} height={74} rx={4} fill={colors.primarySoft} {...line} />
-      <Rect x={84} y={70} width={72} height={34} rx={3} fill={colors.surface} {...line} />
-      <Line x1={108} y1={87} x2={132} y2={87} {...line} />
-      <Line x1={100} y1={46} x2={140} y2={46} {...line} strokeWidth={5} />
-      {coin(120, 24, 13)}
-      {arrow(150, 26, 196, 26)}
-      {label(206, 54, '≈0.002', { size: 11, anchor: 'end' })}
+      <R x={64} y={52} w={112} h={84} r={8} tint="green" />
+      <R x={80} y={76} w={80} h={40} r={6} />
+      <P d="M106,96 H134" />
+      <P d="M98,52 H142" />
+      {coin(120, 22, 15, '', 'violet')}
+      <T x={216} y={74} size={12} anchor="end">
+        ≈0.002
+      </T>
     </G>
   ),
   trap: () => (
     <G>
-      <Rect x={44} y={92} width={152} height={22} rx={3} fill={colors.surface} {...line} />
-      <Path d="M70,92 V64 H170 V92" fill="none" {...line} stroke={colors.danger} />
-      <Circle cx={70} cy={92} r={5} fill={INK} />
-      <Circle cx={170} cy={92} r={5} fill={INK} />
-      {coin(120, 76, 14)}
-      <Path d="M120,62 L114,40 M120,62 L126,40" fill="none" {...line} strokeWidth={2} />
-      {label(120, 30, 'x100!', { size: 12, color: colors.danger })}
+      <R x={34} y={96} w={172} h={28} r={4} tint="mint" />
+      <P open tint="red" d="M64,96 V62 H176 V96" />
+      <C x={64} y={96} r={6} solid />
+      <C x={176} y={96} r={6} solid />
+      {coin(120, 78, 16, '', 'green')}
+      <T x={120} y={42} size={15}>
+        x100!
+      </T>
     </G>
   ),
   magnifier: () => (
     <G>
-      {slip(40, 16, 110, 108)}
-      {[0, 1, 2].map((i) => (
-        <G key={i}>
-          {i === 1 ? cross(58, 40 + i * 26) : check(58, 40 + i * 26)}
-          <Line x1={76} y1={40 + i * 26} x2={132} y2={40 + i * 26} {...line} strokeWidth={2} />
-        </G>
-      ))}
-      <Circle cx={168} cy={66} r={28} fill={colors.primarySoft} fillOpacity={0.6} {...line} />
-      <Line x1={188} y1={86} x2={210} y2={110} {...line} strokeWidth={6} />
+      {slip(28, 14, 120, 120, 'mint')}
+      {check(54, 40)}
+      <P d="M74,40 H128" />
+      {cross(54, 70)}
+      <P d="M74,70 H120" />
+      {check(54, 100)}
+      <P d="M74,100 H128" />
+      <C x={170} y={68} r={32} tint="violet" />
+      <P d="M193,91 L218,118" />
     </G>
   ),
   light: () => (
     <G>
-      <Rect x={50} y={14} width={50} height={112} rx={12} fill={INK} {...line} />
-      <Circle cx={75} cy={38} r={11} fill={colors.dangerSoft} />
-      <Circle cx={75} cy={70} r={11} fill={colors.warningSoft} />
-      <Circle cx={75} cy={102} r={11} fill={colors.success} />
-      <Polyline points="130,110 156,84 176,96 206,52" fill="none" {...line} />
-      {arrow(196, 60, 206, 50)}
+      <R x={40} y={14} w={56} h={124} r={16} />
+      <C x={68} y={40} r={13} />
+      <C x={68} y={76} r={13} />
+      <C x={68} y={112} r={13} tint="green" />
+      <P open tint="violet" d="M124,118 L152,88 L174,100 L210,52" />
+      {arrow(196, 64, 210, 52)}
       {cross(178, 76)}
     </G>
   ),
   quiz: () => (
     <G>
-      {slip(56, 18, 128, 100, colors.surface)}
-      {label(120, 82, '?', { size: 48, color: colors.primary })}
-      <Circle cx={96} cy={102} r={6} fill={colors.danger} />
-      <Circle cx={120} cy={102} r={6} fill={colors.warning} />
-      <Circle cx={144} cy={102} r={6} fill={colors.success} />
+      {slip(54, 14, 132, 118, 'mint')}
+      <T x={120} y={80} size={52}>
+        ?
+      </T>
+      <C x={94} y={108} r={8} tint="red" />
+      <C x={120} y={108} r={8} tint="amber" />
+      <C x={146} y={108} r={8} tint="green" />
     </G>
   ),
   send: () => (
     <G>
-      {coin(46, 66, 20, 'SOL')}
-      {arrow(72, 66, 140, 66)}
-      {phone(150, 22, 54, 88)}
-      <Path d="M88,108 a14,14 0 1 1 14,14" fill="none" {...line} />
-      <Polyline points="82,102 88,110 96,104" fill="none" {...line} />
-      <Line x1={80} y1={124} x2={112} y2={96} {...line} stroke={colors.danger} />
+      {coin(44, 60, 24, 'SOL')}
+      {arrow(76, 60, 140, 60)}
+      {phone(152, 16, 62, 104)}
+      <P d="M92,118 a15,15 0 1 1 15,15" />
+      <P d="M86,111 L92,120 L101,113" />
+      <P open tint="red" d="M80,138 L118,100" />
     </G>
   ),
   poison: () => (
     <G>
-      <Rect x={28} y={26} width={160} height={34} rx={4} fill={colors.surface} {...line} />
-      {label(108, 48, '7xKX 8d2a…9fQa', { size: 12 })}
-      {check(206, 42)}
-      <Rect x={28} y={78} width={160} height={34} rx={4} fill={colors.dangerSoft} {...line} />
-      {label(108, 100, '7xKX f0c1…9fQa', { size: 12 })}
-      {cross(206, 94)}
-      <Line x1={84} y1={104} x2={136} y2={104} {...line} stroke={colors.danger} strokeWidth={2} />
+      <R x={20} y={22} w={170} h={40} r={6} tint="green" />
+      <T x={105} y={47} size={13}>
+        7xKX 8d2a…9fQa
+      </T>
+      {check(212, 40)}
+      <R x={20} y={86} w={170} h={40} r={6} tint="red" />
+      <T x={105} y={111} size={13}>
+        7xKX f0c1…9fQa
+      </T>
+      {cross(212, 104)}
     </G>
   ),
   swap: () => (
     <G>
-      {coin(64, 70, 28, 'SOL')}
-      {coin(176, 70, 28, 'USDC', colors.surface)}
-      <Path d="M88,48 C108,26 132,26 152,48" fill="none" {...line} />
-      <Polyline points="142,46 152,48 152,38" fill="none" {...line} />
-      <Path d="M152,92 C132,114 108,114 88,92" fill="none" {...line} />
-      <Polyline points="98,94 88,92 88,102" fill="none" {...line} />
+      {coin(60, 78, 32, 'SOL')}
+      {coin(180, 78, 32, 'USDC', 'violet')}
+      <P d="M86,48 C106,22 134,22 154,48" />
+      <P d="M142,46 L154,48 L156,36" />
+      <P d="M154,108 C134,134 106,134 86,108" />
+      <P d="M98,110 L86,108 L84,120" />
     </G>
   ),
   dexes: () => (
     <G>
-      {[30, 70, 110].map((y, i) => (
+      {[32, 75, 118].map((y, i) => (
         <G key={y}>
-          <Rect x={26} y={y - 12} width={50} height={24} rx={12} fill={colors.surface} {...line} />
-          {label(51, y + 4, ['A', 'B', 'C'][i], { size: 12 })}
-          <Path d={`M76,${y} C120,${y} 130,70 168,70`} fill="none" {...line} stroke={i === 1 ? colors.primary : INK} strokeWidth={i === 1 ? 5 : W} />
+          <R x={18} y={y - 14} w={56} h={28} r={14} tint={i === 1 ? 'green' : undefined} />
+          <T x={46} y={y + 5} size={12}>
+            {['A', 'B', 'C'][i]}
+          </T>
+          <P open={i === 1} tint={i === 1 ? 'green' : undefined} d={`M74,${y} C118,${y} 130,75 170,75`} />
         </G>
       ))}
-      {coin(196, 70, 22, 'USDC', colors.surface)}
+      {coin(196, 75, 26, 'USDC', 'violet')}
     </G>
   ),
   slippage: () => (
     <G>
-      <Path d="M50,114 A70,70 0 0 1 190,114" fill="none" {...line} />
-      <Path d="M150,58 A70,70 0 0 1 190,114" fill="none" stroke={colors.warning} strokeWidth={8} />
+      <P d="M44,126 A76,76 0 0 1 196,126" />
+      <P open tint="amber" d="M160,66 A76,76 0 0 1 196,126" />
       {[0, 1, 2, 3, 4].map((i) => {
         const a = Math.PI - (i * Math.PI) / 4;
-        return <Line key={i} x1={120 + 60 * Math.cos(a)} y1={114 - 60 * Math.sin(a)} x2={120 + 70 * Math.cos(a)} y2={114 - 70 * Math.sin(a)} {...line} strokeWidth={2} />;
+        return <P key={i} d={`M${120 + 64 * Math.cos(a)},${126 - 64 * Math.sin(a)} L${120 + 76 * Math.cos(a)},${126 - 76 * Math.sin(a)}`} />;
       })}
-      <Line x1={120} y1={114} x2={158} y2={74} {...line} />
-      <Circle cx={120} cy={114} r={6} fill={INK} />
-      {label(120, 136, '> 1%', { size: 12, color: colors.warning })}
+      <P d="M120,126 L162,82" />
+      <C x={120} y={126} r={7} solid />
+      <T x={206} y={146} size={13} anchor="end">
+        &gt;1%
+      </T>
     </G>
   ),
   stable: () => (
     <G>
-      <Polyline points="20,96 50,64 76,104 104,56 130,98 156,70 182,110 220,60" fill="none" stroke={colors.border} strokeWidth={W} strokeLinecap="round" strokeLinejoin="round" />
-      <Line x1={20} y1={80} x2={220} y2={80} {...line} stroke={colors.success} />
-      {coin(120, 58, 20, '$1', colors.surface)}
-      {label(214, 72, '$1', { size: 12, color: colors.success, anchor: 'end' })}
+      <P open tint="violet" d="M14,104 L44,62 L72,112 L102,54 L130,106 L158,70 L186,116 L226,58" />
+      <P open tint="green" d="M14,86 H226" />
+      {coin(120, 62, 22, '$1', 'mint')}
     </G>
   ),
   world: () => (
     <G>
-      <Circle cx={70} cy={72} r={44} fill={colors.primarySoft} {...line} />
-      <Path d="M26,72 H114 M70,28 C46,50 46,94 70,116 M70,28 C94,50 94,94 70,116" fill="none" {...line} strokeWidth={2} />
-      <Path d="M112,40 C150,8 186,20 196,50" fill="none" {...line} strokeDasharray="6 6" />
-      {phone(176, 58, 42, 66)}
-      {coin(150, 26, 12)}
+      <C x={66} y={78} r={50} tint="green" />
+      <P d="M16,78 H116 M66,28 C40,52 40,104 66,128 M66,28 C92,52 92,104 66,128" />
+      <P d="M110,42 C150,8 190,20 200,52" dash="6 7" />
+      {phone(178, 62, 46, 74)}
+      {coin(150, 24, 12, '', 'violet')}
     </G>
   ),
   seeker: () => (
     <G>
-      {phone(84, 10, 72, 120)}
-      {coin(120, 66, 24, 'SKR')}
-      <Path d="M60,40 l6,6 M180,40 l-6,6 M58,92 l8,-2 M182,92 l-8,-2" fill="none" {...line} strokeWidth={2} />
+      {phone(80, 8, 80, 136, 'green')}
+      {coin(120, 74, 28, 'SKR', 'violet')}
+      <P d="M54,44 L64,52 M186,44 L176,52 M50,96 L62,94 M190,96 L178,94" />
     </G>
   ),
   stake: () => (
     <G>
       {[0, 1, 2].map((i) => (
-        <Rect key={i} x={40} y={98 - i * 18} width={70} height={18} rx={9} fill={GOLD} {...line} />
+        <E key={i} x={72} y={118 - i * 20} rx={40} ry={12} tint="violet" />
       ))}
-      {label(75, 66 - 8, 'SKR', { size: 12 })}
-      <Path d="M168,22 L204,34 V68 C204,92 186,108 168,116 C150,108 132,92 132,68 V34 Z" fill={colors.primarySoft} {...line} />
-      {check(168, 68, colors.primary)}
-      {arrow(114, 82, 128, 76)}
-    </G>
-  ),
-  onb_learn: () => (
-    <G>
-      {phone(86, 8, 68, 120)}
-      <Rect x={98} y={26} width={44} height={6} rx={3} fill={colors.surface} stroke={INK} strokeWidth={1.5} />
-      <Rect x={98} y={26} width={26} height={6} rx={3} fill={colors.primary} />
-      {[0, 1, 2].map((i) => (
-        <G key={i}>
-          {check(106, 50 + i * 20, i < 2 ? colors.success : colors.border)}
-          <Line x1={118} y1={50 + i * 20} x2={138} y2={50 + i * 20} {...line} strokeWidth={2} />
-        </G>
-      ))}
-      {coin(46, 52, 18, 'SOL')}
-      <Rect x={22} y={82} width={50} height={18} rx={3} fill={colors.surface} stroke={colors.practice} strokeWidth={2} strokeDasharray="4 3" />
-      {label(47, 95, 'DEVNET', { size: 9, color: colors.practice })}
-      {label(194, 60, '2 min', { size: 13 })}
-    </G>
-  ),
-  onb_light: () => (
-    <G>
-      {[
-        { x: 52, c: colors.danger, t: 'RED', r: -10 },
-        { x: 120, c: colors.warning, t: 'YEL', r: 6 },
-        { x: 188, c: colors.success, t: 'GRN', r: -6 },
-      ].map((s) => (
-        <G key={s.x} rotation={s.r} origin={`${s.x}, 66`}>
-          <Circle cx={s.x} cy={66} r={30} fill={colors.surface} stroke={s.c} strokeWidth={W + 1} />
-          <Circle cx={s.x} cy={66} r={23} fill="none" stroke={s.c} strokeWidth={1.5} />
-          {s.t === 'RED' ? cross(s.x, 66, s.c) : s.t === 'GRN' ? check(s.x, 66, s.c) : label(s.x, 75, '!', { size: 26, color: s.c })}
-        </G>
-      ))}
-    </G>
-  ),
-  onb_real: () => (
-    <G>
-      {slip(22, 22, 92, 96)}
-      <Rect x={30} y={32} width={76} height={16} rx={2} fill={colors.surface} stroke={colors.practice} strokeWidth={2} strokeDasharray="4 3" />
-      {label(68, 44, 'DEVNET', { size: 10, color: colors.practice })}
-      {rows(34, 66, 68, 3)}
-      {arrow(122, 70, 136, 70)}
-      {slip(144, 22, 80, 96)}
-      <Rect x={144} y={22} width={80} height={20} fill={colors.realMoney} {...line} />
-      {padlock(162, 52, colors.realMoneySoft)}
-      {key(176, 30)}
+      <T x={72} y={83} size={12}>
+        SKR
+      </T>
+      <P tint="green" d="M170,18 L210,32 V70 C210,98 190,116 170,126 C150,116 130,98 130,70 V32 Z" />
+      {check(170, 72)}
+      {arrow(116, 92, 128, 84)}
     </G>
   ),
   fake: () => (
     <G>
-      {coin(72, 70, 30, 'SKR')}
-      {check(72, 22)}
-      {coin(168, 70, 30, 'SKR')}
-      <G rotation={-14} origin="168, 70">
-        <Rect x={134} y={58} width={68} height={24} rx={3} fill={colors.surface} stroke={colors.danger} strokeWidth={W} />
-        {label(168, 75, 'FAKE', { size: 14, color: colors.danger })}
+      {coin(66, 80, 34, 'SKR', 'green')}
+      {check(66, 26)}
+      {coin(174, 80, 34, 'SKR', 'red')}
+      {cross(174, 26)}
+    </G>
+  ),
+  onb_learn: () => (
+    <G>
+      {phone(82, 8, 76, 136)}
+      <R x={96} y={30} w={48} h={9} r={4} />
+      <R x={96} y={30} w={30} h={9} r={4} tint="green" />
+      {check(110, 62)}
+      <P d="M124,62 H144" />
+      {check(110, 88)}
+      <P d="M124,88 H144" />
+      <P d="M104,114 H144" dash="4 5" />
+      {coin(42, 56, 22, 'SOL')}
+      <R x={14} y={92} w={58} h={22} r={4} dash="5 4" />
+      <T x={43} y={108} size={10}>
+        DEVNET
+      </T>
+      <T x={200} y={74} size={15}>
+        2 min
+      </T>
+    </G>
+  ),
+  onb_light: () => (
+    <G>
+      <G rotation={-10} origin="48, 76">
+        {stamp(48, 76, 'red', <P d="M40,68 L56,84 M56,68 L40,84" />)}
       </G>
+      <G rotation={6} origin="120, 76">
+        {stamp(120, 76, 'amber', <P d="M120,62 V80 M120,90 V91" />)}
+      </G>
+      <G rotation={-6} origin="192, 76">
+        {stamp(192, 76, 'green', <P d="M181,76 L188,83 L203,68" />)}
+      </G>
+    </G>
+  ),
+  onb_real: () => (
+    <G>
+      {slip(14, 18, 96, 112, 'mint')}
+      <R x={24} y={30} w={76} h={20} r={3} dash="5 4" />
+      <T x={62} y={45} size={10}>
+        DEVNET
+      </T>
+      {lines(30, 70, 62, 3)}
+      {arrow(118, 74, 134, 74)}
+      {slip(142, 18, 84, 112, 'violet')}
+      <R x={142} y={18} w={84} h={20} r={0} solid />
+      {padlock(156, 50, 'green')}
     </G>
   ),
 };
 
-/** A lesson drawing on its paper slip, with the counter line every drawing stands on. */
+/** A lesson drawing printed on its paper slip: the color pass first, then the ink pass on top. */
 export function Art({ name }: { name: ArtName }) {
+  const scene = SCENES[name];
   return (
     <View style={styles.frame} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg viewBox="0 0 240 140" width="100%" height="100%">
-        <Line x1={12} y1={128} x2={228} y2={128} stroke={colors.border} strokeWidth={2} strokeDasharray="6 5" />
-        {SCENES[name]()}
+      <Svg viewBox="0 0 240 150" width="100%" height="100%">
+        <Pass.Provider value="color">
+          <G transform={`translate(${OFFSET.x}, ${OFFSET.y})`}>{scene()}</G>
+        </Pass.Provider>
+        <Pass.Provider value="ink">{scene()}</Pass.Provider>
       </Svg>
     </View>
   );
@@ -397,12 +485,12 @@ export function Art({ name }: { name: ArtName }) {
 
 const styles = StyleSheet.create({
   frame: {
-    aspectRatio: 240 / 140,
+    aspectRatio: 240 / 150,
     width: '100%',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.border,
-    padding: 8,
+    padding: 10,
   },
 });
