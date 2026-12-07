@@ -37,6 +37,16 @@ describe('runAction', () => {
     expect(w.connect).toHaveBeenCalled();
   });
 
+  it('connect_wallet signs a message that moves no money when the wallet can', async () => {
+    const signMessages = jest.fn(async (m: Uint8Array) => m);
+    const w = wallet({ account: undefined, signMessages });
+    expect(await runAction('connect_wallet', { wallet: w })).toEqual({ signedMessage: true });
+    const text = new TextDecoder().decode(signMessages.mock.calls[0][0]);
+    expect(text).toMatch(/Salvio/);
+    expect(text).toMatch(/moves no money/);
+    expect(w.connect).not.toHaveBeenCalled(); // one trip to the wallet: authorize + sign
+  });
+
   it('receive_faucet waits for the balance to go up', async () => {
     mockedApi.requestFaucet.mockResolvedValue({ ok: true, signature: 'sig-faucet' });
     const w = wallet({}, [0, 0, 50_000_000]);

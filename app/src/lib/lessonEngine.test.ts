@@ -1,4 +1,4 @@
-import { initialLessonState, lessonReducer, needsWalletSignature, type Lesson } from './lessonEngine';
+import { initialLessonState, lessonReducer, needsWalletSignature, usesPracticeWallet, type Lesson } from './lessonEngine';
 
 const lesson: Lesson = {
   id: 'send',
@@ -72,5 +72,16 @@ describe('needsWalletSignature', () => {
   it('is true only for actions the wallet must sign on devnet', () => {
     expect(['send_sol', 'swap_sim_memo', 'stable_sim_memo'].every((a) => needsWalletSignature(a as never))).toBe(true);
     expect(['connect_wallet', 'receive_faucet', 'scan_token'].some((a) => needsWalletSignature(a as never))).toBe(false);
+  });
+});
+
+describe('usesPracticeWallet', () => {
+  it('in practice mode everything runs in the practice wallet except connecting, which always uses the real wallet', () => {
+    expect(usesPracticeWallet('sim', 'connect_wallet')).toBe(false);
+    expect(['receive_faucet', 'send_sol', 'swap_sim_memo', 'stable_sim_memo'].every((a) => usesPracticeWallet('sim', a as never))).toBe(true);
+  });
+
+  it('in devnet mode nothing is simulated', () => {
+    expect(usesPracticeWallet('devnet', 'send_sol')).toBe(false);
   });
 });

@@ -7,7 +7,7 @@ import { BONK_MINT } from '../../../lib/balances';
 import { isValidSolanaAddress } from '../../../lib/address';
 import { formatAmount } from '../../../lib/format';
 import { t } from '../../../lib/i18n';
-import { type ActionId, type LessonState, needsWalletSignature } from '../../../lib/lessonEngine';
+import { type ActionId, type LessonState, needsWalletSignature, usesPracticeWallet } from '../../../lib/lessonEngine';
 import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit';
 import { colors, family, font, radius } from '../../../ui/theme';
 import { QrScanner } from '../../scanner/QrScanner';
@@ -29,7 +29,7 @@ type Props = {
 export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Props) {
   const wallet = useMobileWallet();
   const [mode] = usePracticeMode();
-  const sim = mode === 'sim';
+  const sim = usesPracticeWallet(mode, action);
   /** Open while the practice wallet waits for Approve/Reject. */
   const [approval, setApproval] = useState<Approval | null>(null);
   const [target, setTarget] = useState('');

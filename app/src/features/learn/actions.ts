@@ -21,6 +21,8 @@ export type LessonWallet = {
   account?: { address: PublicKey };
   connect(): Promise<{ address: PublicKey }>;
   signAndSendTransaction(tx: VersionedTransaction, minContextSlot: number): Promise<string>;
+  /** Authorizes and signs in one trip to the wallet. Optional so tests and older shapes still work. */
+  signMessages?(message: Uint8Array): Promise<Uint8Array>;
   connection: Connection;
 };
 
@@ -30,6 +32,8 @@ export type ActionResult = {
   simulated?: { amountSol: number; outUsdc: number };
   /** Done in the practice wallet inside Salvio: nothing on any blockchain, no explorer link. */
   practice?: boolean;
+  /** The wallet signed the lesson's ownership message (no transaction, no fee). */
+  signedMessage?: boolean;
 };
 
 export const LESSON_SEND_SOL = 0.01;
@@ -37,6 +41,10 @@ export const LESSON_SIM_SOL = 0.01;
 const ENOUGH_PRACTICE_LAMPORTS = 0.02 * LAMPORTS_PER_SOL;
 const FEE_LAMPORTS = 10_000;
 export const SIM_SLIPPAGE_BPS = 50;
+
+/** Signed in lesson 1: proves you hold the key without showing it. Not a transaction: no fee, no network needed. */
+export const OWNERSHIP_MESSAGE =
+  'Salvio lesson 1: I own this wallet. Signing this message moves no money and costs no fee.';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,6 +100,10 @@ async function run(action: ActionId, ctx: ActionContext): Promise<ActionResult> 
   const w = ctx.wallet;
   switch (action) {
     case 'connect_wallet':
+      if (w.signMessages) {
+        await w.signMessages(new TextEncoder().encode(OWNERSHIP_MESSAGE));
+        return { signedMessage: true };
+      }
       await w.connect();
       return {};
     case 'receive_faucet':

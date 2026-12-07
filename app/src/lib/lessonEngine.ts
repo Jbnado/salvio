@@ -34,6 +34,14 @@ export function needsWalletSignature(a: ActionId): boolean {
   return a === 'send_sol' || a === 'swap_sim_memo' || a === 'stable_sim_memo';
 }
 
+/**
+ * Practice mode runs lessons in the practice wallet, except connecting: lesson 1 always uses the real wallet
+ * (connect + sign a message, no SOL or network switch needed), so the real Mobile Wallet Adapter flow is part of every run.
+ */
+export function usesPracticeWallet(mode: 'sim' | 'devnet', a: ActionId): boolean {
+  return mode === 'sim' && a !== 'connect_wallet';
+}
+
 export const initialLessonState: LessonState = { cardIndex: 0, status: 'idle' };
 
 function advance(lesson: Lesson, s: LessonState, signature?: string): LessonState {
