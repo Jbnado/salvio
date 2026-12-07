@@ -91,7 +91,7 @@
   "do.doIt": "Fazer",
   "do.connected": "Carteira conectada",
   "do.send.to": "Enviar para",
-  "do.send.placeholder": "Endereço (vazio = volta pro faucet do Salvio)",
+  "do.send.placeholder": "Endereço da carteira",
   "do.send.amount": "Valor: {amount} SOL de treino",
   "do.scan.open": "Abrir o scanner",
   "do.scan.gotIt": "Entendi",
@@ -292,7 +292,7 @@
   "lesson.send.c3.f0": "É com isso que o golpe do endereço parecido conta: alguém te manda uma quantia mínima de um endereço que começa e termina igual ao do seu amigo, para aparecer no seu histórico. Copiou, o dinheiro vai para ele.",
   "lesson.send.c3.f1": "Isso. Peça o endereço de novo à pessoa num canal de confiança e confira inteiro. O Salvio também avisa quando um endereço parece com um que você já usou.",
   "lesson.send.c3.f2": "Golpistas geram em minutos endereços com os mesmos primeiros e últimos caracteres. Conferir 4 caracteres é exatamente o que eles esperam.",
-  "lesson.send.c4": "Envie 0,01 SOL de treino. Leia um QR code ou cole um endereço. Por padrão ele volta para o faucet do Salvio.",
+  "lesson.send.c4": "Envie 0,01 SOL de treino de volta para o faucet do Salvio. Não precisa de endereço: ele volta de onde veio.",
   "lesson.swap.title": "Trocar",
   "lesson.swap.c1": "Uma troca (swap) converte um token em outro por uma pool de liquidez. O Salvio pega cotações da Jupiter, que procura em várias pools.",
   "lesson.swap.c2": "Cada corretora descentralizada (DEX) tem suas próprias pools, então a mesma troca rende diferente em cada uma. Isto é 1 SOL → USDC agora. A Jupiter é um agregador: compara todas e pode dividir sua troca para render mais.",
@@ -395,5 +395,9 @@
   "lesson.back": "Voltar às lições",
   "lesson.complete": "Lição concluída!",
   "lesson.xpEarned": "+{xp} XP",
-  "lesson.notFound": "Lição não encontrada."
+  "lesson.notFound": "Lição não encontrada.",
+  "do.send.faucet": "Faucet do Salvio",
+  "do.send.faucetHint": "De onde veio seu SOL de treino. Nada para preencher.",
+  "do.send.other": "Mandar para outro endereço",
+  "do.send.useFaucet": "Usar o faucet do Salvio"
 }

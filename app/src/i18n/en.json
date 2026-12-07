@@ -91,7 +91,7 @@
   "do.doIt": "Do it",
   "do.connected": "Wallet connected",
   "do.send.to": "Send to",
-  "do.send.placeholder": "Address (empty = back to Salvio's faucet)",
+  "do.send.placeholder": "Wallet address",
   "do.send.amount": "Amount: {amount} practice SOL",
   "do.scan.open": "Open the scanner",
   "do.scan.gotIt": "Got it",
@@ -292,7 +292,7 @@
   "lesson.send.c3.f0": "That is what the lookalike scam counts on: someone sends you a tiny amount from an address that starts and ends like your friend's, so it shows up in your history. Copy it and the money goes to them.",
   "lesson.send.c3.f1": "Right. Ask the person for the address again in a channel you trust and check all of it. Salvio also warns when an address looks like one you have used.",
   "lesson.send.c3.f2": "Scammers generate addresses with the same first and last characters in minutes. Checking 4 characters is exactly what they expect.",
-  "lesson.send.c4": "Send 0.01 practice SOL. Scan a QR code or paste an address. By default it goes back to Salvio's faucet.",
+  "lesson.send.c4": "Send 0.01 practice SOL back to Salvio's faucet. No address needed: it returns where it came from.",
   "lesson.swap.title": "Swapping",
   "lesson.swap.c1": "A swap trades one token for another through a liquidity pool. Salvio gets quotes from Jupiter, which searches many pools.",
   "lesson.swap.c2": "Each exchange (DEX) has its own pools, so the same swap pays differently on each. This is 1 SOL → USDC right now. Jupiter is an aggregator: it compares them all and can split your swap to get more.",
@@ -395,5 +395,9 @@
   "lesson.back": "Back to lessons",
   "lesson.complete": "Lesson complete!",
   "lesson.xpEarned": "+{xp} XP",
-  "lesson.notFound": "Lesson not found."
+  "lesson.notFound": "Lesson not found.",
+  "do.send.faucet": "Salvio's faucet",
+  "do.send.faucetHint": "Where your practice SOL came from. Nothing to fill in.",
+  "do.send.other": "Send to another address",
+  "do.send.useFaucet": "Use Salvio's faucet"
 }
