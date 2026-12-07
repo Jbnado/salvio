@@ -381,5 +381,15 @@
   "tm.take.partsWon": "This time, buying in parts did better: the cheaper buys made up for the drop.",
   "tm.take.same": "Buying at once or in parts ended almost the same over this period.",
   "compare.take.gain": "Jupiter's combined route gives {usdc} USDC more than {dex} alone. That is why Salvio always asks Jupiter.",
-  "compare.take.same": "Right now the DEXs tie with the combined route. On bigger swaps the gap usually shows."
+  "compare.take.same": "Right now the DEXs tie with the combined route. On bigger swaps the gap usually shows.",
+  "onboarding.skip": "Skip",
+  "onboarding.next": "Next",
+  "onboarding.start": "Start the first lesson",
+  "onboarding.step": "{n}/{total}",
+  "onboarding.1.title": "Learn crypto by doing",
+  "onboarding.1.body": "Short, 2-minute lessons with real transactions on Solana's test network. Practice SOL is worth no money: mistakes here cost nothing.",
+  "onboarding.2.title": "The light reads the token for you",
+  "onboarding.2.body": "Before you buy, receive or swap, Salvio checks the token with CoinGecko data: red is a known trap, yellow means careful, green means fewer traps. It never means it will go up.",
+  "onboarding.3.title": "Real money only when you want it",
+  "onboarding.3.body": "Practice carries the PRACTICE · DEVNET mark. Finish the lessons to open the real wallet, always under the dark green real-money band. Your keys stay in your wallet app, never in Salvio."
 }

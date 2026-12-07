@@ -381,5 +381,15 @@
   "tm.take.partsWon": "Desta vez, comprar em partes rendeu mais: as compras mais baratas compensaram a queda.",
   "tm.take.same": "Comprar de uma vez ou em partes deu quase o mesmo resultado neste período.",
   "compare.take.gain": "A rota combinada do Jupiter rende {usdc} USDC a mais que usar só a {dex}. Por isso o Salvio sempre pergunta ao Jupiter.",
-  "compare.take.same": "Agora as DEXs estão empatadas com a rota combinada. Em trocas maiores, a diferença costuma aparecer."
+  "compare.take.same": "Agora as DEXs estão empatadas com a rota combinada. Em trocas maiores, a diferença costuma aparecer.",
+  "onboarding.skip": "Pular",
+  "onboarding.next": "Próximo",
+  "onboarding.start": "Começar a primeira lição",
+  "onboarding.step": "{n}/{total}",
+  "onboarding.1.title": "Aprenda cripto fazendo",
+  "onboarding.1.body": "Lições curtas, de 2 minutos, com transações de verdade na rede de testes da Solana. O SOL de treino não vale dinheiro: errar aqui não custa nada.",
+  "onboarding.2.title": "O semáforo lê o token por você",
+  "onboarding.2.body": "Antes de você comprar, receber ou trocar, o Salvio checa o token com dados da CoinGecko: vermelho é cilada conhecida, amarelo pede cuidado, verde quer dizer menos armadilhas. Nunca quer dizer que vai subir.",
+  "onboarding.3.title": "Dinheiro real só quando você quiser",
+  "onboarding.3.body": "Treino tem a marca TREINO · DEVNET. Termine as lições para abrir a carteira real, sempre com a faixa verde-escura de dinheiro de verdade. Suas chaves ficam no seu app de carteira, nunca no Salvio."
 }

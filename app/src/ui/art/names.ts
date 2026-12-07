@@ -25,7 +25,10 @@ export const ART = {
   'skr.2': 'fake',
 } as const;
 
-export type ArtName = (typeof ART)[keyof typeof ART];
+/** Drawings outside the lessons (first-launch onboarding). */
+export const EXTRA_ART = ['onb_learn', 'onb_light', 'onb_real'] as const;
+
+export type ArtName = (typeof ART)[keyof typeof ART] | (typeof EXTRA_ART)[number];
 
 export function artFor(lessonId: string, cardIndex: number): ArtName | null {
   return (ART as Record<string, ArtName>)[`${lessonId}.${cardIndex}`] ?? null;

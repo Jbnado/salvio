@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { View } from 'react-native'
 import { AppSplashController } from '@/components/app-splash-controller'
 import { DailySetup } from '@/src/background/DailySetup'
+import { OnboardingGate } from '@/src/features/onboarding/OnboardingGate'
 
 SplashScreen.preventAutoHideAsync()
 
@@ -42,6 +43,7 @@ export default function RootLayout() {
           <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
           <Stack.Screen name="+not-found" />
         </Stack>
+        <OnboardingGate />
         <StatusBar style="dark" />
       </AppProviders>
       <PortalHost />

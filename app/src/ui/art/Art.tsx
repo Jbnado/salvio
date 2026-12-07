@@ -325,6 +325,51 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       {arrow(114, 82, 128, 76)}
     </G>
   ),
+  onb_learn: () => (
+    <G>
+      {phone(86, 8, 68, 120)}
+      <Rect x={98} y={26} width={44} height={6} rx={3} fill={colors.surface} stroke={INK} strokeWidth={1.5} />
+      <Rect x={98} y={26} width={26} height={6} rx={3} fill={colors.primary} />
+      {[0, 1, 2].map((i) => (
+        <G key={i}>
+          {check(106, 50 + i * 20, i < 2 ? colors.success : colors.border)}
+          <Line x1={118} y1={50 + i * 20} x2={138} y2={50 + i * 20} {...line} strokeWidth={2} />
+        </G>
+      ))}
+      {coin(46, 52, 18, 'SOL')}
+      <Rect x={22} y={82} width={50} height={18} rx={3} fill={colors.surface} stroke={colors.practice} strokeWidth={2} strokeDasharray="4 3" />
+      {label(47, 95, 'DEVNET', { size: 9, color: colors.practice })}
+      {label(194, 60, '2 min', { size: 13 })}
+    </G>
+  ),
+  onb_light: () => (
+    <G>
+      {[
+        { x: 52, c: colors.danger, t: 'RED', r: -10 },
+        { x: 120, c: colors.warning, t: 'YEL', r: 6 },
+        { x: 188, c: colors.success, t: 'GRN', r: -6 },
+      ].map((s) => (
+        <G key={s.x} rotation={s.r} origin={`${s.x}, 66`}>
+          <Circle cx={s.x} cy={66} r={30} fill={colors.surface} stroke={s.c} strokeWidth={W + 1} />
+          <Circle cx={s.x} cy={66} r={23} fill="none" stroke={s.c} strokeWidth={1.5} />
+          {s.t === 'RED' ? cross(s.x, 66, s.c) : s.t === 'GRN' ? check(s.x, 66, s.c) : label(s.x, 75, '!', { size: 26, color: s.c })}
+        </G>
+      ))}
+    </G>
+  ),
+  onb_real: () => (
+    <G>
+      {slip(22, 22, 92, 96)}
+      <Rect x={30} y={32} width={76} height={16} rx={2} fill={colors.surface} stroke={colors.practice} strokeWidth={2} strokeDasharray="4 3" />
+      {label(68, 44, 'DEVNET', { size: 10, color: colors.practice })}
+      {rows(34, 66, 68, 3)}
+      {arrow(122, 70, 136, 70)}
+      {slip(144, 22, 80, 96)}
+      <Rect x={144} y={22} width={80} height={20} fill={colors.realMoney} {...line} />
+      {padlock(162, 52, colors.realMoneySoft)}
+      {key(176, 30)}
+    </G>
+  ),
   fake: () => (
     <G>
       {coin(72, 70, 30, 'SKR')}
