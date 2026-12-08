@@ -18,7 +18,7 @@ import { t, useLocale } from '../../lib/i18n'
 import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
 import { confirmOrThrow, toRawAmount } from '../../lib/tx'
-import { classifyTxError, txErrorKey } from '../../lib/txErrors'
+import { classifyTxError, connectErrorKey, txErrorKey } from '../../lib/txErrors'
 import type { SwapQuote } from '../../lib/types'
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit'
 import { colors, family, radius } from '../../ui/theme'
@@ -159,7 +159,7 @@ export function SwapScreen() {
           kind="secondary"
           label={t('do.connect')}
           onPress={() => {
-            connect().catch((e) => setError(t(txErrorKey(classifyTxError(e), 'mainnet'))))
+            connect().catch((e) => setError(t(connectErrorKey(classifyTxError(e)))))
           }}
         />
       )}
