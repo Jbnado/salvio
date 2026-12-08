@@ -4,6 +4,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { router } from 'expo-router'
 import { Alert, Pressable, StyleSheet, View } from 'react-native'
 import { LESSONS, REQUIRED_IDS } from '../../lessons'
+import { backOr } from '../../lib/nav'
 import { getSeeker } from '../../lib/api'
 import { formatAmount } from '../../lib/format'
 import { t, useLocale } from '../../lib/i18n'
@@ -51,7 +52,7 @@ export function HomeScreen() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/wallet'))}
+        onPress={() => backOr('/wallet')}
         hitSlop={12}
       >
         <MaterialIcons name="arrow-back" size={26} color={colors.text} />

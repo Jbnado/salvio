@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { router, useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
+import { backOr } from '@/src/lib/nav'
 import { Pressable, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScannerScreen } from '@/src/features/scanner/ScannerScreen'
@@ -7,7 +8,7 @@ import { TokenReport } from '@/src/features/scanner/TokenReport'
 import { t } from '@/src/lib/i18n'
 import { colors, space } from '@/src/ui/theme'
 
-const close = () => (router.canGoBack() ? router.back() : router.replace('/wallet'))
+const close = () => backOr('/wallet')
 
 /** One token's report (salvio://scan?address=<mint>), or the search when no token is given. Works without a wallet. */
 export default function ScanRoute() {

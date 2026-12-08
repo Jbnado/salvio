@@ -1,12 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RealMoneyBanner } from '../../components/RealMoneyBanner'
 import { getTokensChunked, fetchAllTokenAccounts, useWalletData } from './walletData'
+import { backOr } from '../../lib/nav'
 import { LAMPORTS_PER_SOL, SOL_MINT } from '../../lib/balances'
 import { burnable, checkupActions, planCheckup, type CheckupPlan, type CheckupSection } from '../../lib/checkup'
 import { formatAmount, formatSol, shortAddress } from '../../lib/format'
@@ -112,7 +112,7 @@ export function CheckupScreen() {
       <Screen>
         <Title>{t('checkup.title')}</Title>
         <Body muted>{t('checkup.connectFirst')}</Body>
-        <Button label={t('common.back')} onPress={() => router.back()} />
+        <Button label={t('common.back')} onPress={() => backOr('/wallet')} />
       </Screen>
     )
   }
@@ -141,7 +141,7 @@ export function CheckupScreen() {
             }}
           />
         ) : (
-          <Button label={t('common.done')} onPress={() => router.back()} />
+          <Button label={t('common.done')} onPress={() => backOr('/wallet')} />
         )}
       </Screen>
     )

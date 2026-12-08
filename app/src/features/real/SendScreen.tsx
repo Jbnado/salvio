@@ -1,13 +1,13 @@
 import { PublicKey } from '@solana/web3.js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
-import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Linking, Modal, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native'
 import { CoachNote } from '../../components/CoachNote'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RealMoneyBanner } from '../../components/RealMoneyBanner'
 import { RiskLight } from '../../components/RiskLight'
+import { backOr } from '../../lib/nav'
 import { isValidSolanaAddress } from '../../lib/address'
 import { getRisk } from '../../lib/api'
 import { SOL_MINT } from '../../lib/balances'
@@ -117,7 +117,7 @@ export function SendScreen() {
           {t('send.sent', { amount: formatAmount(uiAmount), symbol: holding?.symbol ?? '' })}
         </Banner>
         <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(signature, MAINNET))} />
-        <Button label={t('common.done')} onPress={() => router.back()} />
+        <Button label={t('common.done')} onPress={() => backOr('/wallet')} />
       </Screen>
     )
   }

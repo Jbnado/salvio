@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { router } from 'expo-router'
+import { backOr } from '@/src/lib/nav'
 import { type PropsWithChildren, useState } from 'react'
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoAttribution } from '@/src/components/CoinGeckoAttribution'
@@ -27,7 +27,7 @@ export default function SettingsScreen() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/wallet'))}
+        onPress={() => backOr('/wallet')}
         hitSlop={12}
       >
         <MaterialIcons name="arrow-back" size={26} color={colors.text} />

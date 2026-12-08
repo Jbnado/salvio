@@ -5,6 +5,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Image, Pressable, StyleSheet, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RiskLight } from '../../components/RiskLight'
+import { backOr } from '../../lib/nav'
 import { getQuiz } from '../../lib/api'
 import { t, useLocale } from '../../lib/i18n'
 import { clueLines, gradeGuess, guessFeedbackKey, hypeLines, quizResult } from '../../lib/quiz'
@@ -64,7 +65,7 @@ export function QuizScreen() {
         </Card>
         <Body muted>{t('quiz.result.takeaway')}</Body>
         <Button label={t('quiz.again')} onPress={restart} />
-        <Button kind="ghost" label={t('quiz.back')} onPress={() => router.back()} />
+        <Button kind="ghost" label={t('quiz.back')} onPress={() => backOr('/learn')} />
       </Shell>
     )
   }

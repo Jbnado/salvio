@@ -2,13 +2,14 @@ import { type ParsedAccountData, PublicKey, VersionedTransaction } from '@solana
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { Buffer } from 'buffer'
-import { router, useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Linking, Pressable, StyleSheet, Switch, TextInput } from 'react-native'
 import { CoachNote } from '../../components/CoachNote'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RealMoneyBanner } from '../../components/RealMoneyBanner'
 import { RiskLight } from '../../components/RiskLight'
+import { backOr } from '../../lib/nav'
 import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api'
 import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSwap } from '../../lib/coach'
@@ -144,7 +145,7 @@ export function SwapScreen() {
         <RealMoneyBanner />
         <Banner tone="success">{t('swap.done')}</Banner>
         <Button kind="ghost" label={t('do.viewTx')} onPress={() => Linking.openURL(explorerTx(signature, MAINNET))} />
-        <Button label={t('common.done')} onPress={() => router.back()} />
+        <Button label={t('common.done')} onPress={() => backOr('/wallet')} />
       </Screen>
     )
   }
