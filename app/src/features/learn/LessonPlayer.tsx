@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Linking, Pressable, StyleSheet } from 'react-native'
 import { lessonById } from '../../lessons'
-import { backOr } from '../../lib/nav'
+import { backOr, returnTo } from '../../lib/nav'
 import { formatAmount } from '../../lib/format'
 import { t, useLocale } from '../../lib/i18n'
 import { clearLessonPosition, loadLessonPosition, resumeIndex, saveLessonPosition } from '../../lib/lessonResume'
@@ -24,7 +24,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     return (
       <Screen>
         <Body>{t('lesson.notFound')}</Body>
-        <Button label={t('lesson.back')} onPress={() => backOr('/learn')} />
+        <Button label={t('lesson.back')} onPress={() => returnTo('/learn')} />
       </Screen>
     )
   }
@@ -109,7 +109,7 @@ function Player({ lesson, startAt }: { lesson: Lesson; startAt: number }) {
         <>
           <Banner tone="success">{t('lesson.complete')}</Banner>
           <Body style={styles.xp}>{t('lesson.xpEarned', { xp: lesson.xp })}</Body>
-          <Button label={t('lesson.back')} onPress={() => backOr('/learn')} />
+          <Button label={t('lesson.back')} onPress={() => returnTo('/learn')} />
         </>
       ) : card.kind === 'learn' ? (
         <>

@@ -13,7 +13,7 @@ import { backOr } from '../../lib/nav'
 import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api'
 import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSwap } from '../../lib/coach'
-import { formatAmount } from '../../lib/format'
+import { formatAmount, formatShare } from '../../lib/format'
 import { t, useLocale } from '../../lib/i18n'
 import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
@@ -219,7 +219,7 @@ export function SwapScreen() {
         {SLIPPAGES.map((bps) => (
           <Chip
             key={bps}
-            label={`${bps / 100}%`}
+            label={formatShare(bps / 100).replace(/[.,]0%$/, '%')}
             on={bps === slippageBps}
             onPress={() => {
               setSlippageBps(bps)

@@ -1,4 +1,4 @@
-import { formatPct, formatUsd } from './format'
+import { formatCount, formatPct, formatShare, formatUsd } from './format'
 
 /** Live on-chain signals from CoinGecko for one token (server: GET /v1/signals/:address). */
 export type TokenSignals = {
@@ -24,7 +24,7 @@ export function describeSignals(s: TokenSignals): SignalLine[] {
   const lines: SignalLine[] = []
 
   if (s.holdersNow !== null && s.holdersChange7dPct !== null) {
-    const vars = { count: s.holdersNow.toLocaleString('en-US'), change: formatPct(s.holdersChange7dPct) }
+    const vars = { count: formatCount(s.holdersNow), change: formatPct(s.holdersChange7dPct) }
     const c = s.holdersChange7dPct
     if (c <= HOLDERS_LEAVING_PCT) lines.push({ key: 'signals.holders.leaving', tone: 'bad', vars })
     else if (c < HOLDERS_FLAT_PCT) lines.push({ key: 'signals.holders.flat', tone: 'neutral', vars })
@@ -32,7 +32,7 @@ export function describeSignals(s: TokenSignals): SignalLine[] {
   }
 
   if (s.topHolderPct !== null) {
-    const vars = { pct: `${s.topHolderPct.toFixed(1)}%` }
+    const vars = { pct: formatShare(s.topHolderPct) }
     lines.push(
       s.topHolderPct >= WHALE_PCT
         ? { key: 'signals.top.whale', tone: 'bad', vars }

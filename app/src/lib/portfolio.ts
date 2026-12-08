@@ -1,3 +1,4 @@
+import { formatPct, formatUsd } from './format'
 import type { Holding } from './balances'
 import type { TokenSnapshot } from './types'
 
@@ -35,8 +36,8 @@ export function summarize(holdings: Holding[], watch: TokenSnapshot[]): Portfoli
   }
 }
 
-const pct = (n: number) => (n >= 0 ? '+' : '') + n.toFixed(1) + '%'
-const usd = (n: number) => '$' + n.toFixed(2)
+const pct = formatPct
+const usd = formatUsd
 
 function biggestMover(lines: PortfolioLine[]): string {
   const moving = lines.filter((l) => l.change24hPct !== null)

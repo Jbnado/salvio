@@ -1,6 +1,9 @@
-import { formatPct, formatSol, formatUsd, formatUsdShort, shortAddress } from './format'
+import { formatAmount, formatCount, formatPct, formatSol, formatUsd, formatUsdShort, shortAddress } from './format'
+import { setLocale } from './i18n'
 
 describe('format', () => {
+  afterEach(() => setLocale('en'))
+
   it('formats usd for big and tiny prices', () => {
     expect(formatUsd(1234.5)).toBe('$1,234.50')
     expect(formatUsd(0.5)).toBe('$0.50')
@@ -21,6 +24,17 @@ describe('format', () => {
   it('formats SOL without trailing noise', () => {
     expect(formatSol(1.5)).toBe('1.5 SOL')
     expect(formatSol(0.0123456789)).toBe('0.012346 SOL')
+  })
+  it('writes percents, SOL amounts and counts the way the app language does', () => {
+    setLocale('pt')
+    expect(formatPct(20.24)).toBe('+20,2%')
+    expect(formatPct(-55)).toBe('-55,0%')
+    expect(formatSol(0.0123456789)).toBe('0,012346 SOL')
+    expect(formatAmount(1234.5)).toBe('1.234,5')
+    expect(formatCount(1015279)).toBe('1.015.279')
+    setLocale('en')
+    expect(formatPct(20.24)).toBe('+20.2%')
+    expect(formatCount(1015279)).toBe('1,015,279')
   })
   it('shortens addresses keeping 4+4', () => {
     expect(shortAddress('GNP8LCKqJevCZMXaGYMqEC9FfzaNUgtToJv2yu9Vqsnp')).toBe('GNP8…qsnp')

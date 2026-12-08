@@ -1,3 +1,5 @@
+import { getLocale } from './i18n'
+
 export type DisplayCurrency = { unit: string; perUsd: number; locale: string; decimals: number }
 let display: DisplayCurrency = { unit: '$', perUsd: 1, locale: 'en-US', decimals: 2 }
 
@@ -39,17 +41,30 @@ export function formatUsdShort(usd: number | null | undefined): string {
   return unit + v.toLocaleString(display.locale, { maximumFractionDigits: s ? 1 : 0 }) + s
 }
 
+/** Percents, token amounts and counts follow the app language (money follows the currency, above). */
+const numberLocale = () => (getLocale() === 'pt' ? 'pt-BR' : 'en-US')
+
 export function formatPct(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—'
-  return (n >= 0 ? '+' : '') + n.toFixed(1) + '%'
+  const s = n.toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return (n >= 0 ? '+' : '') + s + '%'
+}
+
+/** A share of something, unsigned: "10,4%". */
+export function formatShare(n: number): string {
+  return n.toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
 }
 
 export function formatSol(n: number): string {
-  return `${Number(n.toFixed(6))} SOL`
+  return `${Number(n.toFixed(6)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} SOL`
 }
 
 export function formatAmount(n: number): string {
-  return Number(n.toPrecision(6)).toLocaleString('en-US', { maximumFractionDigits: 6 })
+  return Number(n.toPrecision(6)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })
+}
+
+export function formatCount(n: number): string {
+  return n.toLocaleString(numberLocale())
 }
 
 /** Keeps the first and last 4 chars: exactly what address poisoning imitates, so the full address is shown elsewhere. */
