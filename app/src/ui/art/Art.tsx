@@ -265,6 +265,52 @@ const SCENES: Record<ArtName, () => ReactNode> = {
       </T>
     </G>
   ),
+  sources: () => (
+    <G>
+      <R x={16} y={16} w={58} h={28} tint="violet" />
+      <T x={45} y={35} size={11}>
+        1.02
+      </T>
+      <R x={16} y={61} w={58} h={28} tint="mint" />
+      <T x={45} y={80} size={11}>
+        0.99
+      </T>
+      <R x={16} y={106} w={58} h={28} tint="amber" />
+      <T x={45} y={125} size={11}>
+        1.00
+      </T>
+      {arrow(80, 30, 148, 66)}
+      {arrow(80, 75, 148, 75)}
+      {arrow(80, 120, 148, 84)}
+      {coin(190, 75, 34, '$1.00')}
+    </G>
+  ),
+  onchain: () => (
+    <G>
+      <R x={14} y={92} w={36} h={36} r={6} tint="green" />
+      <R x={68} y={92} w={36} h={36} r={6} tint="green" />
+      <R x={122} y={92} w={36} h={36} r={6} tint="green" />
+      <P d="M50,110 H68 M104,110 H122" />
+      <C x={176} y={58} r={34} tint="violet" />
+      <P d="M200,82 L226,110" />
+      <P d="M160,70 V58 M170,70 V46 M180,70 V52 M190,70 V40" />
+      {check(86, 70)}
+    </G>
+  ),
+  everywhere: () => (
+    <G>
+      {phone(84, 8, 72, 134, 'green')}
+      <C x={104} y={38} r={6} tint="red" />
+      <C x={120} y={38} r={6} tint="amber" />
+      <C x={136} y={38} r={6} tint="green" />
+      <P open tint="violet" d="M98,96 L108,82 L118,90 L130,66 L142,76" />
+      <P d="M98,112 H142 M98,122 H128" />
+      {coin(38, 46, 18, '', 'violet')}
+      {arrow(58, 54, 84, 64)}
+      {coin(204, 104, 18, '', 'mint')}
+      {arrow(184, 100, 158, 92)}
+    </G>
+  ),
   qr: () => (
     <G>
       {phone(136, 12, 76, 126)}

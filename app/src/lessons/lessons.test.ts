@@ -15,7 +15,7 @@ describe('lessons.json', () => {
   })
 
   it('keeps required lessons in the planned order', () => {
-    expect(REQUIRED_IDS).toEqual(['wallet', 'prices', 'receive', 'risk', 'send', 'swap', 'stablecoins'])
+    expect(REQUIRED_IDS).toEqual(['wallet', 'prices', 'coingecko', 'receive', 'risk', 'send', 'swap', 'stablecoins'])
   })
 
   it('has the optional seeker-featured skr lesson', () => {

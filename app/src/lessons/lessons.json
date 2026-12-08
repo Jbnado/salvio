@@ -65,6 +65,34 @@
     ]
   },
   {
+    "id": "coingecko",
+    "titleKey": "lesson.coingecko.title",
+    "xp": 10,
+    "required": true,
+    "cards": [
+      {
+        "kind": "learn",
+        "textKey": "lesson.coingecko.c1"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.coingecko.c2"
+      },
+      {
+        "kind": "learn",
+        "textKey": "lesson.coingecko.c3"
+      },
+      {
+        "kind": "quiz",
+        "questionKey": "lesson.coingecko.c4.q",
+        "optionKeys": ["lesson.coingecko.c4.o0", "lesson.coingecko.c4.o1", "lesson.coingecko.c4.o2"],
+        "correctIndex": 1,
+        "explainKey": "lesson.coingecko.c4.explain",
+        "feedbackKeys": ["lesson.coingecko.c4.f0", "lesson.coingecko.c4.f1", "lesson.coingecko.c4.f2"]
+      }
+    ]
+  },
+  {
     "id": "receive",
     "titleKey": "lesson.receive.title",
     "xp": 15,
