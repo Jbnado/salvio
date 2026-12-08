@@ -74,6 +74,12 @@
               "targetCellHeight": 2,
               "updatePeriodMillis": 1800000
             }
+          ],
+          "fonts": [
+            "./node_modules/@expo-google-fonts/archivo/500Medium/Archivo_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/archivo/700Bold/Archivo_700Bold.ttf",
+            "./node_modules/@expo-google-fonts/jetbrains-mono/500Medium/JetBrainsMono_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/jetbrains-mono/700Bold/JetBrainsMono_700Bold.ttf"
           ]
         }
       ],
