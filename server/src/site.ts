@@ -1,0 +1,25 @@
+import { serveStatic } from '@hono/node-server/serve-static'
+import { Hono, type Env as HonoEnv } from 'hono'
+
+/** Where "Baixar APK" goes: the latest GitHub release, which carries the signed APK. */
+export const DOWNLOAD_URL = 'https://github.com/Jbnado/salvio/releases/latest'
+
+/**
+ * The VPS front door: the API first, then the landing page from `root` (relative to the working directory) for
+ * every path the API does not answer. Node only: the Worker build keeps serving just the API.
+ */
+export function withSite<E extends HonoEnv>(api: Hono<E>, root: string): Hono<E> {
+  const web = new Hono<E>()
+  web.get('/download', (c) => c.redirect(DOWNLOAD_URL, 302))
+  web.route('/', api)
+  web.use(
+    '/*',
+    serveStatic({
+      root,
+      onFound: (_path, c) => {
+        c.header('Cache-Control', 'public, max-age=300')
+      },
+    }),
+  )
+  return web
+}

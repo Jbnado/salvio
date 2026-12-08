@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server'
 import pg from 'pg'
 import app from './index'
 import { migrate, PgKV } from './pgkv'
+import { withSite } from './site'
 import type { Env } from './types'
 
 const REQUIRED = ['DATABASE_URL', 'COINGECKO_API_KEY', 'JUPITER_API_KEY', 'FAUCET_SECRET_KEY'] as const
@@ -27,4 +28,5 @@ const env: Env = {
 setInterval(() => void Promise.all([cache.sweep(), faucet.sweep()]).catch(() => {}), 3_600_000).unref()
 
 const port = Number(process.env.PORT ?? 8787)
-serve({ fetch: (req) => app.fetch(req, env), port }, () => console.log(`salvio-server on :${port}`))
+const web = withSite(app, process.env.SITE_ROOT ?? './site')
+serve({ fetch: (req) => web.fetch(req, env), port }, () => console.log(`salvio-server on :${port}`))

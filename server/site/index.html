@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salvio: o recibo antes do dinheiro sair</title>
+    <meta
+      name="description"
+      content="Salvio ensina cripto com transações de verdade na sua carteira e confere cada envio, troca e token antes de você assinar. Dados da CoinGecko API, feito para o Solana Seeker."
+    />
+    <meta name="theme-color" content="#EEF3EF" />
+    <link rel="icon" href="/img/icon.png" />
+    <meta property="og:title" content="Salvio: o recibo antes do dinheiro sair" />
+    <meta
+      property="og:description"
+      content="Aprenda cripto fazendo, na Devnet, e use uma carteira que te protege na hora do risco."
+    />
+    <meta property="og:image" content="https://salvio.jbnado.dev/img/icon.png" />
+    <link rel="preload" href="/fonts/Archivo_800ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Pular para o conteúdo</a>
+
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Salvio, início">
+        <img src="/img/icon.png" alt="" width="32" height="32" />
+        <span>Salvio</span>
+      </a>
+      <nav aria-label="Seções">
+        <a href="#como">Como funciona</a>
+        <a href="#cilada">Cilada ou não?</a>
+        <a href="#perguntas">Perguntas</a>
+      </nav>
+      <a class="btn btn-small" href="/download">Baixar APK</a>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="practice-mark">Solana Seeker · Android · CoinGecko API</p>
+          <h1>O recibo antes do dinheiro sair.</h1>
+          <p class="lead">
+            Salvio ensina cripto com transações de verdade na sua própria carteira. Depois, confere cada envio, troca e
+            token antes de você assinar, e diz em uma frase por quê.
+          </p>
+          <div class="actions">
+            <a class="btn" href="/download">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
+              Baixar para Android
+            </a>
+            <a class="btn btn-secondary" href="#cilada">Testar um token agora</a>
+          </div>
+          <p class="fine">
+            APK grátis · funciona com Phantom, Solflare e a carteira do Seeker · não guarda suas chaves
+          </p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="phone">
+            <img src="/img/app-scan.webp" alt="" width="600" height="1333" />
+          </div>
+          <div class="slip slip-float">
+            <div class="slip-row"><span>Enviar</span><span class="mono">0,25 SOL</span></div>
+            <div class="slip-row muted"><span>Taxa de rede</span><span class="mono">0,000005 SOL</span></div>
+            <div class="perf"></div>
+            <div class="slip-row"><span>Destino</span><span class="mono">7xKX…gAsU</span></div>
+            <p class="slip-note">Parece com um endereço do seu histórico, mas não é igual.</p>
+            <div class="stamp stamp-amber"><span>CUIDADO</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRUST BAR -->
+      <section class="trust" aria-label="Feito com">
+        <p><span class="mono">Dados</span> CoinGecko API</p>
+        <p><span class="mono">Rede</span> Solana</p>
+        <p><span class="mono">Aparelho</span> Seeker e qualquer Android</p>
+        <p><span class="mono">Assinatura</span> Mobile Wallet Adapter</p>
+        <p><span class="mono">Treino</span> Devnet, sem dinheiro</p>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="problem">
+        <div class="problem-copy">
+          <h2>Na blockchain não existe estorno.</h2>
+          <p>
+            Quem acabou de ganhar um Seeker recebe tokens que nunca pediu, links de airdrop e endereços que parecem o
+            seu. As carteiras mostram o que vai acontecer em linguagem de máquina, e um toque errado não tem volta.
+          </p>
+          <p>Salvio fica entre você e esse toque: prepara, explica e só então passa para a sua carteira assinar.</p>
+        </div>
+        <div class="slip receipt torn" aria-label="Armadilhas comuns">
+          <p class="receipt-head mono">ARMADILHAS DE QUEM COMEÇA</p>
+          <div class="perf"></div>
+          <ul class="traps">
+            <li><span>Airdrop falso que pede para conectar a carteira</span><span class="mono">−tudo</span></li>
+            <li><span>Endereço parecido colado do histórico</span><span class="mono">−envio</span></li>
+            <li><span>Token sem dinheiro na pool: compra mas não vende</span><span class="mono">−compra</span></li>
+            <li><span>Permissão esquecida para um app gastar seus tokens</span><span class="mono">−saldo</span></li>
+            <li><span>Contas vazias guardando aluguel parado</span><span class="mono">SOL preso</span></li>
+          </ul>
+          <div class="perf"></div>
+          <div class="slip-row total"><span>Estorno possível</span><span class="mono">0,00</span></div>
+        </div>
+      </section>
+
+      <!-- STEPS -->
+      <section class="steps" id="como">
+        <h2 class="section-title">Aprende fazendo. Depois, ele te protege.</h2>
+
+        <article class="step">
+          <div class="step-copy">
+            <h3>Treine com a sua carteira, sem arriscar nada.</h3>
+            <p>
+              Lições curtas rodam transações reais na Devnet: você conecta a Phantom ou a carteira do Seeker, recebe SOL
+              de treino, envia e vê no explorer. São as mesmas telas que você vai usar com dinheiro de verdade.
+            </p>
+            <ul class="ticks">
+              <li>8 lições com quiz, uma ação real em cada</li>
+              <li>Sua carteira assina; o Salvio nunca vê suas chaves</li>
+              <li>Tudo marcado como treino, para não confundir</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip">
+            <p class="practice-tag mono">TREINO · DEVNET</p>
+            <h4>Enviar SOL</h4>
+            <div class="slip-row"><span>Valor</span><span class="mono">0,01 SOL</span></div>
+            <div class="slip-row muted"><span>Taxa</span><span class="mono">0,000005 SOL</span></div>
+            <div class="perf"></div>
+            <div class="slip-row"><span>Para</span><span class="mono">Faucet do Salvio</span></div>
+            <div class="stamp stamp-green"><span>FEITO</span></div>
+          </div>
+        </article>
+
+        <article class="step step-flip">
+          <div class="step-copy">
+            <h3>Cheque o token antes de comprar.</h3>
+            <p>
+              Cole um endereço ou aponte a câmera para um QR. O Salvio cruza os dados da CoinGecko e do GeckoTerminal
+              (liquidez, concentração, idade do mercado, quem ainda pode criar ou congelar tokens) e carimba um veredito
+              com os motivos.
+            </p>
+            <ul class="ticks">
+              <li>Verde quer dizer menos armadilhas conhecidas, nunca "vai subir"</li>
+              <li>Sinais ao vivo: baleias vendendo, holders saindo</li>
+              <li>Vermelho bloqueia a compra em um toque</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip">
+            <h4>GATOX</h4>
+            <p class="mono small muted">9xQe…pump · lançado há 9 h · exemplo</p>
+            <div class="perf"></div>
+            <ul class="reasons">
+              <li>Pouco dinheiro na pool: seu preço pode variar muito.</li>
+              <li>O mercado dele tem menos de uma semana.</li>
+            </ul>
+            <div class="stamp stamp-amber"><span>CUIDADO</span></div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-copy">
+            <h3>Use com dinheiro de verdade, protegido.</h3>
+            <p>
+              Na mainnet, toda tela carrega a faixa de dinheiro real. Envio confere o destino contra o seu próprio
+              histórico, troca mostra a rota e o custo, e o check-up acha aluguel parado, spam e permissões esquecidas.
+            </p>
+            <ul class="ticks">
+              <li>Vigia da carteira: avisa quando as baleias vendem o que você tem</li>
+              <li>Resumo diário, alerta de ±10% e widget na tela inicial</li>
+              <li>Só avisa. Nunca vende nada sozinho</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip real">
+            <p class="real-band mono">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="9" rx="1" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+              DINHEIRO REAL · MAINNET
+            </p>
+            <h4>Check-up da carteira</h4>
+            <div class="slip-row"><span>Aluguel para recuperar</span><span class="mono">0,37 SOL</span></div>
+            <div class="slip-row"><span>Tokens de spam</span><span class="mono">12</span></div>
+            <div class="slip-row"><span>Permissões abertas</span><span class="mono">1</span></div>
+            <p class="slip-note">Valores de exemplo, de carteiras reais simuladas.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- LIVE DEMO -->
+      <section class="live" id="cilada">
+        <div class="live-copy">
+          <h2>Cilada ou não?</h2>
+          <p>
+            Os tokens mais buscados agora na Solana, com o mesmo veredito do app. Toque em um, ou cole o endereço de
+            qualquer token.
+          </p>
+          <p class="fine">Mais buscado não quer dizer subindo, nem seguro.</p>
+        </div>
+
+        <div class="live-panel">
+          <form class="check-form" id="check-form">
+            <label for="addr" class="visually-hidden">Endereço do token</label>
+            <input
+              id="addr"
+              name="addr"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Cole o endereço do token (mint)"
+            />
+            <button class="btn" type="submit">Checar</button>
+          </form>
+          <div class="chips" id="chips" aria-label="Mais buscados agora">
+            <span class="chip chip-loading">Carregando os mais buscados…</span>
+          </div>
+
+          <div class="slip verdict" id="verdict" aria-live="polite">
+            <p class="verdict-empty">Escolha um token para ver o veredito.</p>
+          </div>
+          <p class="attribution mono">Data by CoinGecko API</p>
+        </div>
+      </section>
+
+      <!-- FLOW -->
+      <section class="flow">
+        <h2 class="section-title">Quem faz o quê, do toque à rede.</h2>
+        <div class="slip till">
+          <div class="till-line">
+            <span class="till-who mono">VOCÊ</span>
+            <span>Toca em Enviar, Trocar ou Checar.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">SALVIO</span>
+            <span>Prepara a transação e explica o custo, o destino e o risco em português.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">COINGECKO</span>
+            <span>Preços, liquidez, holders, negociações e mais buscados, pelo nosso servidor.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">SUA CARTEIRA</span>
+            <span>Mostra o pedido e assina. As chaves nunca saem dela.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">SOLANA</span>
+            <span>Confirma em segundos, por uma fração de centavo.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq" id="perguntas">
+        <h2 class="section-title">Perguntas diretas.</h2>
+        <div class="faq-list">
+          <details>
+            <summary>O Salvio é uma carteira? Ele guarda minhas chaves?</summary>
+            <p>
+              Não guarda. O Salvio prepara e explica; quem assina é a sua carteira (Phantom, Solflare ou a do Seeker)
+              pelo Mobile Wallet Adapter. Se você desinstalar o Salvio, seu dinheiro continua exatamente onde estava.
+            </p>
+          </details>
+          <details>
+            <summary>Preciso de um Seeker?</summary>
+            <p>
+              Não. Foi feito pensando em quem acabou de ganhar um Seeker, e reconhece o token SKR e o Genesis Token, mas
+              roda em qualquer Android com uma carteira Solana instalada.
+            </p>
+          </details>
+          <details>
+            <summary>Verde quer dizer que posso comprar?</summary>
+            <p>
+              Não. Verde quer dizer que o Salvio achou menos armadilhas conhecidas. Não diz nada sobre o preço subir. O
+              Salvio não dá conselho financeiro.
+            </p>
+          </details>
+          <details>
+            <summary>As lições gastam dinheiro?</summary>
+            <p>
+              Não. As lições rodam na Devnet, uma rede de testes. O próprio app te dá SOL de treino. Dinheiro de verdade
+              só aparece na aba Carteira, sempre com a faixa de dinheiro real no topo.
+            </p>
+          </details>
+          <details>
+            <summary>De onde vêm os dados?</summary>
+            <p>
+              Da CoinGecko API (incluindo o GeckoTerminal on-chain), passando pelo servidor do Salvio, que guarda a
+              chave da API e faz cache. A rede Solana é lida por um RPC próprio.
+            </p>
+          </details>
+          <details>
+            <summary>Quanto custa?</summary>
+            <p>É grátis. Você só paga a taxa da rede Solana quando faz algo com dinheiro de verdade.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta">
+        <div class="slip cta-slip torn">
+          <h2>Comece no treino. Termine protegido.</h2>
+          <p>Baixe o APK, conecte sua carteira e faça a primeira lição em dois minutos.</p>
+          <a class="btn" href="/download">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
+            Baixar para Android
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <p class="brand"><img src="/img/icon.png" alt="" width="24" height="24" /> <span>Salvio</span></p>
+        <p class="fine">Feito para o hackathon Long Tail (CoinGecko API × Superteam), trilha Seeker Mobile.</p>
+      </div>
+      <p class="fine">
+        Não é conselho financeiro. Preços e dados de risco podem atrasar ou estar errados.
+        <br />
+        <span class="mono">Data by CoinGecko API</span>
+      </p>
+    </footer>
+
+    <script src="/site.js" defer></script>
+  </body>
+</html>
