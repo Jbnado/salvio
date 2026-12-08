@@ -169,52 +169,60 @@ describe('GET /v1/trending', () => {
 })
 
 describe('GET /v1/gainers', () => {
-  it('the five biggest 24h risers among the busiest Solana pools, skipping thin pools, SOL, stablecoins and fallers', async () => {
+  it('the five biggest 24h movers among established Solana coins, skipping small caps, stablecoins and coins with no Solana mint', async () => {
     const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
-    const mints = ['Aaa', 'Bbb', 'Ccc', 'Ddd', 'Eee', 'Fff', 'Thin', 'Down'].map((m) => m.padEnd(44, '1'))
-    const [a, b, c, d, e, f, thin, down] = mints
-    const deep = (pct: string) => ({
-      reserve_in_usd: '2000000',
-      base_token_price_usd: '1.5',
-      price_change_percentage: { h24: pct },
+    const coin = (id: string, change: number, extra: Record<string, unknown> = {}) => ({
+      id,
+      symbol: id.slice(0, 3),
+      name: `${id} coin`,
+      image: `https://img/${id}.png`,
+      current_price: 2,
+      market_cap: 900_000_000,
+      price_change_percentage_24h: change,
+      ...extra,
     })
+    const mint = (id: string) => `${id}`.padEnd(44, 'M')
+    const ids = ['aaa', 'bbb', 'ccc', 'ddd', 'eee', 'fff', 'tiny', 'nomint', 'usdc', 'peg']
     mockFetch((u) => {
-      if (u === `${CG}/onchain/networks/solana/pools?sort=h24_volume_usd_desc&include=base_token&page=1`)
-        return Response.json({
-          data: [
-            pool('s', SOL, deep('90')),
-            pool('u', USDC, deep('80')),
-            pool('a', a, deep('5')),
-            pool('b', b, deep('40')),
-            pool('thin', thin, { ...deep('500'), reserve_in_usd: '20000' }),
-            pool('down', down, deep('-12')),
-          ],
-          included: [
-            token(SOL, 'SOL'),
-            token(USDC, 'USDC'),
-            token(a, 'A'),
-            token(b, 'B'),
-            token(thin, 'THIN'),
-            token(down, 'DOWN'),
-          ],
-        })
-      if (u === `${CG}/onchain/networks/solana/pools?sort=h24_volume_usd_desc&include=base_token&page=2`)
-        return Response.json({
-          data: [
-            pool('c', c, deep('30')),
-            pool('d', d, deep('20')),
-            pool('e', e, deep('10')),
-            pool('f', f, deep('1')),
-            pool('b2', b, { ...deep('7'), reserve_in_usd: '10' }),
-          ],
-          included: [token(c, 'C'), token(d, 'D'), token(e, 'E'), token(f, 'F'), token(b, 'B')],
-        })
+      if (u === `${CG}/coins/list?include_platform=true`)
+        return Response.json(
+          ids
+            .filter((id) => id !== 'nomint')
+            .map((id) => ({
+              id,
+              symbol: id,
+              platforms: { solana: id === 'usdc' ? USDC : mint(id), ethereum: '0xabc' },
+            }))
+            .concat([{ id: 'eth-only', symbol: 'e', platforms: { ethereum: '0x1' } } as any]),
+        )
+      if (
+        u ===
+        `${CG}/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h`
+      )
+        return Response.json([
+          coin('usdc', 0.1, { current_price: 1 }),
+          coin('peg', 0.05, { current_price: 0.999 }),
+          coin('aaa', -4),
+          coin('bbb', 12),
+          coin('tiny', 300, { market_cap: 3_000_000 }),
+          coin('nomint', 90),
+          coin('ccc', 8),
+          coin('ddd', 3),
+          coin('eee', -1),
+          coin('fff', -9),
+        ])
       return undefined
     })
     const res = await app.request('/v1/gainers', {}, makeEnv())
     const { tokens } = (await res.json()) as any
-    expect(tokens.map((t: { symbol: string }) => t.symbol)).toEqual(['B', 'C', 'D', 'E', 'A'])
-    expect(tokens[0]).toMatchObject({ address: b, priceUsd: 1.5, change24hPct: 40, liquidityUsd: 2000000 })
+    // on a red day the list still shows the five best, falling ones in red: the widget never goes blank
+    expect(tokens.map((t: { symbol: string }) => t.symbol)).toEqual(['BBB', 'CCC', 'DDD', 'EEE', 'AAA'])
+    expect(tokens[0]).toMatchObject({
+      address: mint('bbb'),
+      priceUsd: 2,
+      change24hPct: 12,
+      imageUrl: 'https://img/bbb.png',
+    })
   })
 })
 

@@ -148,23 +148,64 @@ export async function fetchChart(address: string, range: ChartRange, apiKey: str
   return { points, createdAt }
 }
 
-/** A riser only counts with at least this much money in its pool: thinner pools are where pumps and rugs live. */
-export const GAINER_MIN_LIQUIDITY_USD = 500_000
+/** Issued tokens whose price is pinned to something else: their "rise" is noise. */
+const PEGGED = new Set([
+  ...NOT_A_LAUNCH,
+  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
+  'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn', // jitoSOL
+  'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', // mSOL
+  'jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v', // JupSOL
+  'bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1', // bSOL
+])
+/** Below this market cap a coin is too small to call "established". */
+export const GAINER_MIN_MARKET_CAP_USD = 50_000_000
 
-/** The five biggest 24h risers among Solana's busiest pools: tokens people really trade, not a fresh pump. */
-export async function fetchGainers(apiKey: string) {
-  const pages = await Promise.all(
-    [1, 2].map((page) =>
-      cgGet<GtPoolList>(
-        `/onchain/networks/solana/pools?sort=h24_volume_usd_desc&include=base_token&page=${page}`,
-        apiKey,
-      ),
-    ),
+type CgListCoin = { id?: string; platforms?: Record<string, string | null> }
+type CgMarketCoin = {
+  id?: string
+  symbol?: string
+  name?: string
+  image?: string
+  current_price?: number | null
+  market_cap?: number | null
+  price_change_percentage_24h?: number | null
+}
+
+/** CoinGecko coin id → Solana mint, for every coin that lives on Solana. Changes slowly: cache it for a day. */
+export async function fetchSolanaMints(apiKey: string) {
+  const list = await cgGet<CgListCoin[]>('/coins/list?include_platform=true', apiKey)
+  const mints: Record<string, string> = {}
+  for (const c of list ?? []) {
+    const m = c.platforms?.solana
+    if (c.id && m) mints[c.id] = m
+  }
+  return { mints }
+}
+
+/**
+ * The five biggest 24h movers among established Solana coins (CoinGecko's Solana ecosystem, by volume, above a market
+ * cap floor). Fresh pumps never make it in; on a red day the list still shows the five best, so it is never blank.
+ */
+export async function fetchGainers(apiKey: string, mints: Record<string, string>) {
+  const coins = await cgGet<CgMarketCoin[]>(
+    '/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h',
+    apiKey,
   )
-  const tokens = deepestPerToken(pages.flatMap(solanaPools))
-    .filter((t) => !NOT_A_LAUNCH.has(t.address))
-    .filter((t) => (t.liquidityUsd ?? 0) >= GAINER_MIN_LIQUIDITY_USD && (t.change24hPct ?? 0) > 0)
-    .sort((x, y) => y.change24hPct! - x.change24hPct!)
+  const tokens = (coins ?? [])
+    .map((c) => ({ c, mint: c.id ? mints[c.id] : undefined, change: num(c.price_change_percentage_24h) }))
+    .filter(({ c, mint, change }) => mint && !PEGGED.has(mint) && change !== null)
+    .filter(({ c }) => (num(c.market_cap) ?? 0) >= GAINER_MIN_MARKET_CAP_USD)
+    .filter(({ c }) => Math.abs((num(c.current_price) ?? 0) - 1) > 0.02) // dollar stablecoins we do not list by mint
+    .sort((x, y) => y.change! - x.change!)
     .slice(0, 5)
+    .map(({ c, mint, change }) => ({
+      address: mint!,
+      symbol: (c.symbol ?? '').toUpperCase(),
+      name: c.name ?? '',
+      imageUrl: image(c.image),
+      priceUsd: num(c.current_price),
+      liquidityUsd: null,
+      change24hPct: change,
+    }))
   return { tokens }
 }

@@ -6,7 +6,16 @@ import { BASE58_ADDRESS } from './address'
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet'
 import { handleSeeker, realSeekerDeps } from './seeker'
 import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter'
-import { fetchChart, fetchFx, fetchRadar, fetchGainers, fetchTrending, isChartRange, searchTokens } from './discover'
+import {
+  fetchChart,
+  fetchFx,
+  fetchRadar,
+  fetchGainers,
+  fetchSolanaMints,
+  fetchTrending,
+  isChartRange,
+  searchTokens,
+} from './discover'
 import { buildQuiz, fetchHistory, fetchSignals, HISTORY_COINS } from './live'
 import { handleRpc } from './rpc'
 import type { Env } from './types'
@@ -239,9 +248,12 @@ app.get(
 app.get(
   '/v1/gainers',
   cachedRoute(
-    () => 'gainers',
+    () => 'gainers:v2',
     600,
-    (c) => fetchGainers(c.env.COINGECKO_API_KEY),
+    async (c) => {
+      const { body } = await cached(c.env.CACHE, 'solana-mints', 86400, () => fetchSolanaMints(c.env.COINGECKO_API_KEY))
+      return fetchGainers(c.env.COINGECKO_API_KEY, body.mints)
+    },
   ),
 )
 
