@@ -82,7 +82,8 @@
         {
           "color": "#0F3B2E"
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "experiments": {
       "reactCompiler": false,

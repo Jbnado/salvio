@@ -21,6 +21,24 @@ export function clientIp(header: (name: string) => string | undefined): string |
 
 app.get('/health', (c) => c.json({ ok: true }))
 
+/** SHA-256 of Salvio's release signing key; the APK's identity for wallets checking the app against its domain. */
+const RELEASE_CERT_SHA256 =
+  '8F:0B:44:95:AF:50:88:CC:55:59:56:F6:46:54:85:EB:B4:24:99:4A:D0:5F:7D:50:CA:94:85:32:EB:58:4F:17'
+
+/** Digital Asset Links: proves com.salvio.app belongs to this domain, the identity URI the app gives wallets. */
+app.get('/.well-known/assetlinks.json', (c) =>
+  c.json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
+      target: {
+        namespace: 'android_app',
+        package_name: 'com.salvio.app',
+        sha256_cert_fingerprints: [RELEASE_CERT_SHA256],
+      },
+    },
+  ]),
+)
+
 app.post('/v1/rpc', async (c) => {
   const body = await c.req.json().catch(() => null)
   const r = await handleRpc(
