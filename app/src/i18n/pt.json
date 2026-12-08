@@ -9,6 +9,7 @@
   "tx.error.wrong_network": "Sua carteira parece estar em outra rede. Mude para Devnet e tente de novo.",
   "tx.error.insufficient_funds": "SOL insuficiente para isso. Pegue SOL de prática primeiro.",
   "tx.error.network": "Sem conexão. Confira sua internet e tente de novo.",
+  "tx.error.unconfirmed": "A transação foi enviada, mas a rede ainda não confirmou. Confira o histórico da sua carteira antes de tentar de novo, para não enviar duas vezes.",
   "tx.error.unknown": "Algo deu errado. Tente de novo.",
   "risk.level.green": "Parece OK",
   "risk.level.yellow": "Cuidado",

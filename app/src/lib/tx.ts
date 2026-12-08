@@ -16,9 +16,9 @@ import {
   VersionedTransaction,
 } from '@solana/web3.js'
 
-import { OnchainFailure } from './txErrors'
+import { OnchainFailure, Unconfirmed } from './txErrors'
 
-export { OnchainFailure }
+export { OnchainFailure, Unconfirmed }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -35,12 +35,20 @@ export async function confirmOrThrow(
   const pollMs = opts.pollMs ?? 1000
   const deadline = Date.now() + (opts.maxMs ?? 120_000)
   for (let i = 0; ; i++) {
-    const status = (await connection.getSignatureStatuses([strategy.signature])).value[0]
-    if (status?.err) throw new OnchainFailure(strategy.signature, status.err)
-    if (status && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')) return
-    if (!status && i % 5 === 0 && (await connection.getBlockHeight('confirmed')) > strategy.lastValidBlockHeight)
-      throw new Error('transaction expired before it was confirmed')
-    if (Date.now() > deadline) throw new Error('transaction not confirmed in time (timed out)')
+    // The transaction is already sent: a dropped request here is a blip to retry, never a failed transaction.
+    const status = await connection.getSignatureStatuses([strategy.signature]).then(
+      (r) => ({ ok: true as const, value: r.value[0] }),
+      () => ({ ok: false as const, value: null }),
+    )
+    if (status.value?.err) throw new OnchainFailure(strategy.signature, status.value.err)
+    const s = status.value?.confirmationStatus
+    if (s === 'confirmed' || s === 'finalized') return
+    if (status.ok && !status.value && i % 5 === 0) {
+      const height = await connection.getBlockHeight('confirmed').catch(() => null)
+      if (height !== null && height > strategy.lastValidBlockHeight)
+        throw new Error('transaction expired before it was confirmed')
+    }
+    if (Date.now() > deadline) throw new Unconfirmed(strategy.signature)
     await sleep(pollMs)
   }
 }

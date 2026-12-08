@@ -8,6 +8,7 @@ import {
   confirmOrThrow,
   MEMO_PROGRAM_ID,
   OnchainFailure,
+  Unconfirmed,
   swapSimMemo,
   simulateSwap,
   stableSimMemo,
@@ -115,6 +116,35 @@ describe('confirmOrThrow', () => {
     expect(err).toBeInstanceOf(OnchainFailure)
     expect(err.signature).toBe('SIG')
     expect(classifyTxError(err)).toBe('failed_onchain')
+  })
+
+  it('keeps polling through a dropped request: the transaction is already sent, a network blip must not fail it', async () => {
+    let calls = 0
+    const c = {
+      getSignatureStatuses: jest.fn(async () => {
+        calls++
+        if (calls <= 2) throw new TypeError('Network request failed')
+        return { value: [{ confirmationStatus: 'confirmed', err: null }] }
+      }),
+      getBlockHeight: jest.fn(async () => {
+        throw new TypeError('Network request failed')
+      }),
+    } as never
+    await expect(confirmOrThrow(c, strategy, fast)).resolves.toBeUndefined()
+    expect(calls).toBe(3)
+  })
+
+  it('reports a sent but unconfirmed transaction with its signature, never as nothing happened', async () => {
+    const c = {
+      getSignatureStatuses: jest.fn(async () => {
+        throw new TypeError('Network request failed')
+      }),
+      getBlockHeight: jest.fn(async () => 50),
+    } as never
+    const err = await confirmOrThrow(c, strategy, { pollMs: 1, maxMs: 20 }).catch((e) => e)
+    expect(err).toBeInstanceOf(Unconfirmed)
+    expect(err.signature).toBe('SIG')
+    expect(classifyTxError(err)).toBe('unconfirmed')
   })
 
   it('gives up once the blockhash has expired', async () => {

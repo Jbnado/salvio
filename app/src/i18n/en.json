@@ -9,6 +9,7 @@
   "tx.error.wrong_network": "Your wallet seems to be on another network. Switch it to Devnet and try again.",
   "tx.error.insufficient_funds": "Not enough SOL for this. Get practice SOL first.",
   "tx.error.network": "No connection. Check your internet and try again.",
+  "tx.error.unconfirmed": "The transaction was sent, but the network has not confirmed it yet. Check your wallet's history before trying again, so you don't send twice.",
   "tx.error.unknown": "Something went wrong. Try again.",
   "risk.level.green": "Looks OK",
   "risk.level.yellow": "Be careful",

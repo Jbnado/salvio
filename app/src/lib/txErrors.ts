@@ -1,5 +1,12 @@
 export type TxErrorKind =
-  'failed_onchain' | 'user_rejected' | 'no_wallet' | 'wrong_network' | 'insufficient_funds' | 'network' | 'unknown'
+  | 'failed_onchain'
+  | 'unconfirmed'
+  | 'user_rejected'
+  | 'no_wallet'
+  | 'wrong_network'
+  | 'insufficient_funds'
+  | 'network'
+  | 'unknown'
 /** Everything a lesson action can fail with: wallet/RPC errors plus the practice faucet's limits. */
 export type ActionErrorKind = TxErrorKind | 'faucet_rate_limited' | 'faucet_empty'
 
@@ -11,6 +18,13 @@ const REJECT_CODES = new Set<string | number>([
   'ERROR_NOT_SIGNED',
   'ERROR_SESSION_CLOSED',
 ])
+
+/** The wallet sent the transaction, but the network could not be asked whether it landed before the deadline. */
+export class Unconfirmed extends Error {
+  constructor(public signature: string) {
+    super('transaction sent, but its confirmation could not be checked in time')
+  }
+}
 
 /** The wallet sent the transaction but the network executed it with an error (e.g. slippage exceeded). Fee was paid. */
 export class OnchainFailure extends Error {
@@ -24,6 +38,7 @@ export class OnchainFailure extends Error {
 
 export function classifyTxError(e: unknown): TxErrorKind {
   if (e instanceof OnchainFailure) return 'failed_onchain'
+  if (e instanceof Unconfirmed) return 'unconfirmed'
   const code = (e as { code?: string | number } | null)?.code
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : ''
   if (code === 'ERROR_WALLET_NOT_FOUND' || /no installed wallet|wallet not found/i.test(msg)) return 'no_wallet'

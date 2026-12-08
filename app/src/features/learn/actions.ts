@@ -9,6 +9,7 @@ import {
   simulateSwap,
   stableSimMemo,
   swapSimMemo,
+  Unconfirmed,
   type BuiltTx,
 } from '../../lib/tx'
 import { classifyTxError, type ActionErrorKind } from '../../lib/txErrors'
@@ -60,9 +61,19 @@ async function owner(w: LessonWallet): Promise<PublicKey> {
   return w.account?.address ?? (await w.connect()).address
 }
 
-async function signSendConfirm(w: LessonWallet, built: BuiltTx): Promise<string> {
+async function signSendConfirm(ctx: ActionContext, built: BuiltTx): Promise<string> {
+  const w = ctx.wallet
   const signature = await w.signAndSendTransaction(built.transaction, built.minContextSlot)
-  await confirmOrThrow(w.connection, { signature, ...built.latestBlockhash })
+  try {
+    await confirmOrThrow(
+      w.connection,
+      { signature, ...built.latestBlockhash },
+      { pollMs: ctx.pollMs, maxMs: ctx.timeoutMs },
+    )
+  } catch (e) {
+    // Sent, just not seen confirmed yet (slow or flaky RPC): the lesson's step happened, like the faucet's.
+    if (!(e instanceof Unconfirmed)) throw e
+  }
   return signature
 }
 
@@ -100,7 +111,7 @@ async function memoSim(ctx: ActionContext, memo: (sol: number, usdc: number) => 
   const me = await owner(w)
   await requireSol(w, me, 0)
   const { outUsdc } = simulateSwap(LESSON_SIM_SOL, await solPrice(), SIM_SLIPPAGE_BPS)
-  const signature = await signSendConfirm(w, await buildMemoTx(w.connection, me, memo(LESSON_SIM_SOL, outUsdc)))
+  const signature = await signSendConfirm(ctx, await buildMemoTx(w.connection, me, memo(LESSON_SIM_SOL, outUsdc)))
   return { signature, simulated: { amountSol: LESSON_SIM_SOL, outUsdc } }
 }
 
@@ -123,7 +134,7 @@ async function run(action: ActionId, ctx: ActionContext): Promise<ActionResult> 
       const lamports = Math.round(LESSON_SEND_SOL * LAMPORTS_PER_SOL)
       await requireSol(w, me, lamports)
       const to = new PublicKey(ctx.target ?? (await getFaucetAddress()))
-      return { signature: await signSendConfirm(w, await buildTransferTx(w.connection, me, to, lamports)) }
+      return { signature: await signSendConfirm(ctx, await buildTransferTx(w.connection, me, to, lamports)) }
     }
     case 'swap_sim_memo':
       return memoSim(ctx, swapSimMemo)

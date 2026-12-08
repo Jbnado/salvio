@@ -82,6 +82,14 @@ describe('runAction', () => {
     await expect(runAction('send_sol', { wallet: w, target })).rejects.toMatchObject({ kind: 'failed_onchain' })
   })
 
+  it('send_sol completes once the wallet sent it, even if the network cannot confirm it in time', async () => {
+    const w = wallet({}, [LAMPORTS_PER_SOL])
+    ;(w.connection as any).getSignatureStatuses = jest.fn(async () => {
+      throw new TypeError('Network request failed')
+    })
+    expect(await runAction('send_sol', { wallet: w, target, ...fast })).toEqual({ signature: 'sig-wallet' })
+  })
+
   it('send_sol defaults to the faucet address', async () => {
     mockedApi.getFaucetAddress.mockResolvedValue(target)
     await runAction('send_sol', { wallet: wallet({}, [LAMPORTS_PER_SOL]) })
