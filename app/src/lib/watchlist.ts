@@ -12,3 +12,11 @@ export async function loadWatchlist(): Promise<string[]> {
 export async function saveWatchlist(mints: string[]): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify([...new Set(mints)]))
 }
+
+/** Follows the token, or unfollows it when already followed. Returns whether it is followed now. */
+export async function toggleWatch(mint: string): Promise<boolean> {
+  const list = await loadWatchlist()
+  const following = !list.includes(mint)
+  await saveWatchlist(following ? [...list, mint] : list.filter((m) => m !== mint))
+  return following
+}

@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
@@ -9,6 +9,7 @@ import { getRisk, getSignals } from '../../lib/api'
 import { buyOffer } from '../../lib/gates'
 import { t, useLocale } from '../../lib/i18n'
 import { scoreRisk } from '../../lib/risk'
+import { loadWatchlist, toggleWatch } from '../../lib/watchlist'
 import { describeSignals, type Tone } from '../../lib/signals'
 import { useMoney } from '../../state/currency'
 import { Banner, Body, Button, Card, Mono, Perforation, Small } from '../../ui/kit'
@@ -39,11 +40,32 @@ export function TokenReport({ address }: { address: string }) {
         ) : (
           risk.level === 'red' && <Small>{t('scanner.noBuyRed')}</Small>
         ))}
+      {token && <FollowButton address={address} />}
       {token && <PriceChart address={address} />}
       {token && <LiveSignals address={address} />}
       <Small>{t('scanner.disclaimer')}</Small>
       <CoinGeckoAttribution />
     </View>
+  )
+}
+
+/** Follows the token in the watchlist, which feeds the home widget and the daily and big-move notifications. */
+function FollowButton({ address }: { address: string }) {
+  const qc = useQueryClient()
+  const list = useQuery({ queryKey: ['watchlist'], queryFn: loadWatchlist })
+  const following = !!list.data?.includes(address)
+  return (
+    <Button
+      kind="secondary"
+      label={t(following ? 'scanner.following' : 'scanner.follow')}
+      icon={<MaterialIcons name={following ? 'bookmark' : 'bookmark-border'} size={20} color={colors.primary} />}
+      disabled={!list.data}
+      onPress={async () => {
+        await toggleWatch(address)
+        await qc.invalidateQueries({ queryKey: ['watchlist'] })
+        await qc.invalidateQueries({ queryKey: ['watchlist-prices'] })
+      }}
+    />
   )
 }
 

@@ -35,6 +35,8 @@
   "scanner.unavailable": "Couldn't check right now. Try again in a minute.",
   "scanner.unknownToken": "Unknown token",
   "scanner.buy": "Buy {symbol}",
+  "scanner.follow": "Follow in watchlist",
+  "scanner.following": "Following in watchlist",
   "scanner.noBuyRed": "Red light: Salvio does not offer a quick buy for this token. Read the reasons above first.",
   "scanner.disclaimer": "This is a quick check, not financial advice. Green doesn't mean it will go up.",
   "scanner.cameraPermission": "Salvio needs the camera to read QR codes.",
