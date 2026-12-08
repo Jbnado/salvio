@@ -5,6 +5,7 @@
   "common.next": "Próximo",
   "common.gotIt": "Entendi",
   "tx.error.user_rejected": "Você cancelou na carteira. Sem problema, tente de novo quando quiser.",
+  "connect.error.declined": "A carteira não aprovou a conexão. Se você não cancelou, ela pode estar no modo de teste (Testnet): desligue isso nas configurações da carteira e tente de novo.",
   "tx.error.no_wallet": "Nenhuma carteira Solana encontrada. Instale a Phantom ou a Solflare pelos botões abaixo e volte.",
   "tx.error.wrong_network": "Sua carteira parece estar em outra rede. Mude para Devnet e tente de novo.",
   "tx.error.insufficient_funds": "SOL insuficiente para isso. Pegue SOL de prática primeiro.",

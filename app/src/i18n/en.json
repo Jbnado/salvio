@@ -5,6 +5,7 @@
   "common.next": "Next",
   "common.gotIt": "Got it",
   "tx.error.user_rejected": "You cancelled in your wallet. No problem, try again when you're ready.",
+  "connect.error.declined": "The wallet did not approve the connection. If you did not cancel, it may be in test mode (Testnet): turn that off in the wallet's settings and try again.",
   "tx.error.no_wallet": "No Solana wallet found. Install Phantom or Solflare with the buttons below and come back.",
   "tx.error.wrong_network": "Your wallet seems to be on another network. Switch it to Devnet and try again.",
   "tx.error.insufficient_funds": "Not enough SOL for this. Get practice SOL first.",

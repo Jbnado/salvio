@@ -20,7 +20,7 @@ import { formatAmount, formatPct, shortAddress } from '../../lib/format'
 import { learnCard, shortcutState } from '../../lib/home'
 import { t, useLocale } from '../../lib/i18n'
 import { summarize } from '../../lib/portfolio'
-import { classifyTxError, txErrorKey } from '../../lib/txErrors'
+import { classifyTxError, connectErrorKey } from '../../lib/txErrors'
 import { loadWatchlist } from '../../lib/watchlist'
 import { useMoney } from '../../state/currency'
 import { useProgress } from '../../state/ProgressProvider'
@@ -77,7 +77,7 @@ export function HomeScreen() {
     try {
       await connect()
     } catch (e) {
-      setConnectError(t(txErrorKey(classifyTxError(e), 'mainnet')))
+      setConnectError(t(connectErrorKey(classifyTxError(e))))
     }
   }
 

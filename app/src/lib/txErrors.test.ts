@@ -1,4 +1,4 @@
-import { classifyTxError, txErrorKey } from './txErrors'
+import { classifyTxError, connectErrorKey, txErrorKey } from './txErrors'
 
 class FakeMwaError extends Error {
   constructor(
@@ -56,5 +56,15 @@ describe('txErrorKey', () => {
     expect(txErrorKey('insufficient_funds', 'mainnet')).toBe('tx.error.real.insufficient_funds')
     expect(txErrorKey('wrong_network', 'mainnet')).toBe('tx.error.real.wrong_network')
     expect(txErrorKey('user_rejected', 'mainnet')).toBe('tx.error.user_rejected')
+  })
+})
+
+describe('connectErrorKey', () => {
+  it('a declined connection may be a cancel or a wallet in test mode, the wallet sends the same error for both', () => {
+    expect(connectErrorKey('user_rejected')).toBe('connect.error.declined')
+  })
+  it('everything else reads like any real-money error', () => {
+    expect(connectErrorKey('no_wallet')).toBe('tx.error.no_wallet')
+    expect(connectErrorKey('wrong_network')).toBe('tx.error.real.wrong_network')
   })
 })

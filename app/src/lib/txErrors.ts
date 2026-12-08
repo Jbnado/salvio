@@ -56,3 +56,11 @@ const REAL_COPY = new Set<TxErrorKind>(['insufficient_funds', 'wrong_network'])
 export function txErrorKey(kind: TxErrorKind, network: 'devnet' | 'mainnet'): string {
   return network === 'mainnet' && REAL_COPY.has(kind) ? `tx.error.real.${kind}` : `tx.error.${kind}`
 }
+
+/**
+ * Copy for a failed wallet connection. Wallets answer "declined" both when the person cancels and when the wallet is in
+ * test mode and refuses mainnet, so that message names both.
+ */
+export function connectErrorKey(kind: TxErrorKind): string {
+  return kind === 'user_rejected' ? 'connect.error.declined' : txErrorKey(kind, 'mainnet')
+}
