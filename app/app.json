@@ -66,8 +66,8 @@
           "widgets": [
             {
               "name": "Portfolio",
-              "label": "Salvio",
-              "description": "Your coins today and a quick token scanner",
+              "label": "@string/widget_portfolio_label",
+              "description": "@string/widget_portfolio_desc",
               "minWidth": "250dp",
               "minHeight": "110dp",
               "targetCellWidth": 4,
@@ -77,8 +77,8 @@
             },
             {
               "name": "Gainers",
-              "label": "Salvio · Em alta",
-              "description": "Top 5 rising Solana tokens today, with a tap to check the risk",
+              "label": "@string/widget_gainers_label",
+              "description": "@string/widget_gainers_desc",
               "minWidth": "250dp",
               "minHeight": "180dp",
               "targetCellWidth": 4,
@@ -88,8 +88,8 @@
             },
             {
               "name": "Scan",
-              "label": "Salvio · Escanear",
-              "description": "One tap to check a token before you buy",
+              "label": "@string/widget_scan_label",
+              "description": "@string/widget_scan_desc",
               "minWidth": "40dp",
               "minHeight": "40dp",
               "targetCellWidth": 1,
@@ -111,7 +111,8 @@
           "color": "#0F3B2E"
         }
       ],
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withWidgetStrings"
     ],
     "experiments": {
       "reactCompiler": false,
