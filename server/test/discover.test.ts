@@ -173,7 +173,10 @@ describe('GET /v1/chart/:address', () => {
     mockFetch((u) => {
       if (u === `${CG}/onchain/networks/solana/tokens/${BONK}/pools`)
         return Response.json({
-          data: [pool('small', BONK, { reserve_in_usd: '10' }), pool(POOL, BONK, { reserve_in_usd: '5000000', pool_created_at: '2024-01-01T00:00:00Z' })],
+          data: [
+            pool('small', BONK, { reserve_in_usd: '10' }),
+            pool(POOL, BONK, { reserve_in_usd: '5000000', pool_created_at: '2024-01-01T00:00:00Z' }),
+          ],
         })
       if (u === `${CG}/onchain/networks/solana/pools/${POOL}/ohlcv/hour?aggregate=4&limit=42`)
         return Response.json({
