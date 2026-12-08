@@ -10,9 +10,12 @@ import { colors, space } from '@/src/ui/theme'
 
 const close = () => backOr('/wallet')
 
-/** One token's report (salvio://scan?address=<mint>), or the search when no token is given. Works without a wallet. */
+/**
+ * One token's report (salvio://scan?address=<mint>), or the search when no token is given; salvio://scan?camera=1
+ * opens the QR reader straight away (the home-screen shortcut). Works without a wallet.
+ */
 export default function ScanRoute() {
-  const { address } = useLocalSearchParams<{ address?: string }>()
+  const { address, camera } = useLocalSearchParams<{ address?: string; camera?: string }>()
   return (
     <SafeAreaView style={styles.safe}>
       {typeof address === 'string' && address ? (
@@ -23,7 +26,7 @@ export default function ScanRoute() {
           <TokenReport address={address} />
         </ScrollView>
       ) : (
-        <ScannerScreen onClose={close} />
+        <ScannerScreen onClose={close} startWithCamera={camera === '1'} />
       )}
     </SafeAreaView>
   )

@@ -10,10 +10,10 @@ import { DiscoverHome, SearchResults } from './Discover'
 import { QrScanner } from './QrScanner'
 
 /** Explore: find a token by name, paste or scan its address. A token opens its own report screen. */
-export function ScannerScreen({ onClose }: { onClose?: () => void }) {
+export function ScannerScreen({ onClose, startWithCamera }: { onClose?: () => void; startWithCamera?: boolean }) {
   const [input, setInput] = useState('')
   const [tooShort, setTooShort] = useState(false)
-  const [cameraOpen, setCameraOpen] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(!!startWithCamera)
   const [debounced, setDebounced] = useState(input)
   useLocale()
   const kind = classifyQuery(input)
