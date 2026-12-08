@@ -96,7 +96,7 @@ export function HomeScreen() {
             onPress={() => router.push('/settings')}
             style={styles.avatar}
           >
-            <Text style={styles.avatarText}>{address ? address[0].toUpperCase() : 'S'}</Text>
+            <MaterialIcons name="person" size={26} color={colors.onPrimary} />
           </Pressable>
           <View style={styles.flex}>
             <Text style={styles.hello}>{t('home.hello')}</Text>
@@ -433,7 +433,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: colors.onPrimary, fontFamily: family.black, fontSize: 18 },
   hello: { fontFamily: family.bold, fontSize: 20, color: colors.text },
   iconBtn: { padding: space.xs },
   balance: { gap: 2, paddingVertical: space.sm },
