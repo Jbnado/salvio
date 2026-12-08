@@ -5,12 +5,14 @@ import * as Notifications from 'expo-notifications'
 import * as TaskManager from 'expo-task-manager'
 import { requestWidgetUpdate } from 'react-native-android-widget'
 import { getTokensChunked, fetchHoldings } from '../features/real/walletData'
-import { getRisk, getSignals } from '../lib/api'
+import { getGainers, getRisk, getSignals } from '../lib/api'
 import { initCurrency } from '../lib/currency'
 import { getLocale, loadLocale, t } from '../lib/i18n'
 import type { PortfolioSummary } from '../lib/portfolio'
 import { loadWatchlist } from '../lib/watchlist'
 import { MAINNET } from '../wallet/networks'
+import { GAINERS_KEY } from '../widget/gainers'
+import { GainersWidget, GAINERS_WIDGET_NAME } from '../widget/GainersWidget'
 import { PortfolioWidget, WIDGET_NAME } from '../widget/PortfolioWidget'
 import { type DailyDeps, runDaily, SUMMARY_KEY } from './daily'
 
@@ -49,7 +51,22 @@ export function realDailyDeps(): DailyDeps {
 export async function runDailyNow() {
   await loadLocale()
   await initCurrency(getLocale())
-  await runDaily(realDailyDeps())
+  await Promise.all([runDaily(realDailyDeps()), refreshGainers()])
+}
+
+/** Fetches Solana's top risers and redraws the "Rising on Solana" widget; offline, it keeps the last list. */
+export async function refreshGainers() {
+  try {
+    const tokens = await getGainers()
+    await AsyncStorage.setItem(GAINERS_KEY, JSON.stringify(tokens))
+    await requestWidgetUpdate({
+      widgetName: GAINERS_WIDGET_NAME,
+      renderWidget: () => <GainersWidget tokens={tokens} />,
+      widgetNotFound: () => {},
+    })
+  } catch {
+    // no network now: the widget keeps its last list until the next run
+  }
 }
 
 export async function cachedSummary(): Promise<PortfolioSummary | null> {

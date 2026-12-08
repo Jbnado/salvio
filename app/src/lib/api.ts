@@ -169,6 +169,11 @@ export async function getTrending(): Promise<FoundToken[]> {
   return (await call<{ tokens: FoundToken[] }>('/v1/trending')).tokens
 }
 
+/** The five biggest 24h risers among Solana's busiest, deep-pooled tokens. */
+export async function getGainers(): Promise<FoundToken[]> {
+  return (await call<{ tokens: FoundToken[] }>('/v1/gainers')).tokens
+}
+
 export async function getRadar(): Promise<LaunchedToken[]> {
   return (await call<{ tokens: LaunchedToken[] }>('/v1/radar')).tokens
 }

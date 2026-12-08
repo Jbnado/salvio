@@ -147,3 +147,24 @@ export async function fetchChart(address: string, range: ChartRange, apiKey: str
   // A pool younger than the range has no history before its launch: the app says "since launch" instead.
   return { points, createdAt }
 }
+
+/** A riser only counts with at least this much money in its pool: thinner pools are where pumps and rugs live. */
+export const GAINER_MIN_LIQUIDITY_USD = 500_000
+
+/** The five biggest 24h risers among Solana's busiest pools: tokens people really trade, not a fresh pump. */
+export async function fetchGainers(apiKey: string) {
+  const pages = await Promise.all(
+    [1, 2].map((page) =>
+      cgGet<GtPoolList>(
+        `/onchain/networks/solana/pools?sort=h24_volume_usd_desc&include=base_token&page=${page}`,
+        apiKey,
+      ),
+    ),
+  )
+  const tokens = deepestPerToken(pages.flatMap(solanaPools))
+    .filter((t) => !NOT_A_LAUNCH.has(t.address))
+    .filter((t) => (t.liquidityUsd ?? 0) >= GAINER_MIN_LIQUIDITY_USD && (t.change24hPct ?? 0) > 0)
+    .sort((x, y) => y.change24hPct! - x.change24hPct!)
+    .slice(0, 5)
+  return { tokens }
+}

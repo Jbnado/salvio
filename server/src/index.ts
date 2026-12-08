@@ -6,7 +6,7 @@ import { BASE58_ADDRESS } from './address'
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet'
 import { handleSeeker, realSeekerDeps } from './seeker'
 import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter'
-import { fetchChart, fetchFx, fetchRadar, fetchTrending, isChartRange, searchTokens } from './discover'
+import { fetchChart, fetchFx, fetchRadar, fetchGainers, fetchTrending, isChartRange, searchTokens } from './discover'
 import { buildQuiz, fetchHistory, fetchSignals, HISTORY_COINS } from './live'
 import { handleRpc } from './rpc'
 import type { Env } from './types'
@@ -233,6 +233,15 @@ app.get(
     () => 'trending',
     300,
     (c) => fetchTrending(c.env.COINGECKO_API_KEY),
+  ),
+)
+
+app.get(
+  '/v1/gainers',
+  cachedRoute(
+    () => 'gainers',
+    600,
+    (c) => fetchGainers(c.env.COINGECKO_API_KEY),
   ),
 )
 
