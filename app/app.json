@@ -83,7 +83,8 @@
               "minHeight": "180dp",
               "targetCellWidth": 4,
               "targetCellHeight": 3,
-              "updatePeriodMillis": 1800000
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget-preview/gainers.png"
             },
             {
               "name": "Scan",
@@ -92,7 +93,8 @@
               "minWidth": "40dp",
               "minHeight": "40dp",
               "targetCellWidth": 1,
-              "targetCellHeight": 1
+              "targetCellHeight": 1,
+              "previewImage": "./assets/widget-preview/scan.png"
             }
           ],
           "fonts": [
