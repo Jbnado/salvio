@@ -8,6 +8,9 @@ describe('format', () => {
     expect(formatUsd(1234.5)).toBe('$1,234.50')
     expect(formatUsd(0.5)).toBe('$0.50')
     expect(formatUsd(0.00002134)).toBe('$0.00002134')
+    // under a dollar, cents alone hide the price: $0.0146 is not $0.01
+    expect(formatUsd(0.014637)).toBe('$0.0146')
+    expect(formatUsd(0.2034)).toBe('$0.203')
     expect(formatUsd(null)).toBe('—')
   })
   it('shortens big amounts for tight spaces', () => {

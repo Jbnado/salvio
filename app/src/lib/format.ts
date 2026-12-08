@@ -16,6 +16,16 @@ export function formatUsd(usd: number | null | undefined): string {
   if (n !== 0 && Math.abs(n) < 0.01) {
     return unit + Number(n.toPrecision(4)).toLocaleString(display.locale, { maximumFractionDigits: 20 })
   }
+  if (Math.abs(n) < 1) {
+    // three significant digits, so a $0.0146 token is not shown as $0.01
+    return (
+      unit +
+      Number(n.toPrecision(3)).toLocaleString(display.locale, {
+        minimumFractionDigits: display.decimals,
+        maximumFractionDigits: 20,
+      })
+    )
+  }
   return (
     unit +
     n.toLocaleString(display.locale, {
