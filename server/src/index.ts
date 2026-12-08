@@ -261,9 +261,13 @@ app.get('/v1/search', async (c) => {
   const q = (c.req.query('q') ?? '').trim().toLowerCase()
   if (!q || q.length > 40) return c.json({ error: 'invalid_query' }, 400)
   return cachedRoute(
-    () => `search:${q}`,
+    () => `search:v2:${q}`,
     600,
-    (cc) => searchTokens(q, cc.env.COINGECKO_API_KEY),
+    async (cc) => {
+      const key = cc.env.COINGECKO_API_KEY
+      const { body } = await cached(cc.env.CACHE, 'solana-mints', 86400, () => fetchSolanaMints(key))
+      return searchTokens(q, key, body.mints)
+    },
   )(c)
 })
 

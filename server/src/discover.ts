@@ -63,12 +63,47 @@ function deepestPerToken(pools: JoinedPool[]) {
   return [...best.values()].map(tokenOf)
 }
 
-export async function searchTokens(query: string, apiKey: string) {
-  const json = await cgGet<GtPoolList>(
-    `/onchain/search/pools?query=${encodeURIComponent(query)}&include=base_token`,
-    apiKey,
-  )
-  return { tokens: deepestPerToken(solanaPools(json)) }
+/** How many of CoinGecko's ranked coins lead the search results. */
+const SEARCH_COINS = 5
+
+/**
+ * Name search. CoinGecko's own ranked coins that live on Solana come first (the real USDC, not a look-alike whose pool
+ * reports a fake reserve), then every other Solana token GeckoTerminal finds in pools, deepest pool per token.
+ */
+export async function searchTokens(query: string, apiKey: string, mints: Record<string, string>) {
+  const q = encodeURIComponent(query)
+  const [found, pools] = await Promise.all([
+    cgGet<{ coins?: { id?: string }[] }>(`/search?query=${q}`, apiKey),
+    cgGet<GtPoolList>(`/onchain/search/pools?query=${q}&include=base_token`, apiKey),
+  ])
+  const ids = (found?.coins ?? [])
+    .map((c) => c.id)
+    .filter((id): id is string => !!id && !!mints[id])
+    .slice(0, SEARCH_COINS)
+  const markets = ids.length
+    ? await cgGet<CgMarketCoin[]>(
+        `/coins/markets?vs_currency=usd&ids=${ids.join(',')}&price_change_percentage=24h`,
+        apiKey,
+      )
+    : []
+  const byId = new Map((markets ?? []).map((c) => [c.id, c]))
+  const ranked = ids.flatMap((id) => {
+    const c = byId.get(id)
+    if (!c) return []
+    return [
+      {
+        address: mints[id],
+        symbol: (c.symbol ?? '').toUpperCase(),
+        name: c.name ?? '',
+        imageUrl: image(c.image),
+        priceUsd: num(c.current_price),
+        liquidityUsd: null,
+        change24hPct: num(c.price_change_percentage_24h),
+      },
+    ]
+  })
+  const seen = new Set(ranked.map((t) => t.address))
+  return { tokens: [...ranked, ...deepestPerToken(solanaPools(pools)).filter((t) => !seen.has(t.address))] }
 }
 
 /** Most searched on GeckoTerminal (all chains, so few are Solana), topped up with Solana's trending pools. */

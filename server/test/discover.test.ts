@@ -54,9 +54,63 @@ describe('GET /v1/fx', () => {
 })
 
 describe('GET /v1/search', () => {
+  it('lists the real coins CoinGecko ranks for the name first, then pools, so look-alikes never bury the real one', async () => {
+    const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+    const FAKE = 'USDC2yom19PGXYCNYSbj7K5je9shQLQ7wfDkcdXyqeB'
+    mockFetch((u) => {
+      if (u === `${CG}/coins/list?include_platform=true`)
+        return Response.json([
+          { id: 'usd-coin', symbol: 'usdc', platforms: { solana: USDC } },
+          { id: 'bridged-usdc-eth', symbol: 'usdc', platforms: { ethereum: '0x1' } },
+        ])
+      if (u === `${CG}/search?query=usdc`)
+        return Response.json({
+          coins: [
+            { id: 'usd-coin', name: 'USDC', symbol: 'USDC', market_cap_rank: 7 },
+            { id: 'bridged-usdc-eth', name: 'Bridged USDC', symbol: 'USDC', market_cap_rank: 900 },
+          ],
+        })
+      if (u === `${CG}/coins/markets?vs_currency=usd&ids=usd-coin&price_change_percentage=24h`)
+        return Response.json([
+          {
+            id: 'usd-coin',
+            symbol: 'usdc',
+            name: 'USDC',
+            image: 'https://img/usdc.png',
+            current_price: 1,
+            price_change_percentage_24h: 0.01,
+          },
+        ])
+      if (u === `${CG}/onchain/search/pools?query=usdc&include=base_token`)
+        return Response.json({
+          data: [
+            pool('p1', FAKE, { reserve_in_usd: '207936106', base_token_price_usd: '1.002' }),
+            pool('p2', USDC, { reserve_in_usd: '5000000', base_token_price_usd: '1' }),
+          ],
+          included: [token(FAKE, 'USDC-SOL'), token(USDC, 'USDC')],
+        })
+      return undefined
+    })
+    const res = await app.request('/v1/search?q=usdc', {}, makeEnv())
+    const { tokens } = (await res.json()) as any
+    expect(tokens.map((t: { address: string }) => t.address)).toEqual([USDC, FAKE])
+    expect(tokens[0]).toMatchObject({
+      symbol: 'USDC',
+      name: 'USDC',
+      imageUrl: 'https://img/usdc.png',
+      priceUsd: 1,
+      liquidityUsd: null,
+      change24hPct: 0.01,
+    })
+  })
+
   it('finds Solana tokens by name, one entry per token (deepest pool), other chains dropped', async () => {
     mockFetch((u) =>
-      u === `${CG}/onchain/search/pools?query=bonk&include=base_token`
+      u === `${CG}/coins/list?include_platform=true`
+        ? Response.json([])
+        : u === `${CG}/search?query=bonk`
+        ? Response.json({ coins: [] })
+        : u === `${CG}/onchain/search/pools?query=bonk&include=base_token`
         ? Response.json({
             data: [
               pool('p1', BONK, {
