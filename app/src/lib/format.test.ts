@@ -23,6 +23,9 @@ describe('format', () => {
     expect(formatPct(3.456)).toBe('+3.5%')
     expect(formatPct(-12)).toBe('-12.0%')
     expect(formatPct(null)).toBe('—')
+    // a change that rounds to zero has no sign
+    expect(formatPct(-0.01)).toBe('0.0%')
+    expect(formatPct(0.04)).toBe('0.0%')
   })
   it('formats SOL without trailing noise', () => {
     expect(formatSol(1.5)).toBe('1.5 SOL')

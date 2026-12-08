@@ -56,8 +56,10 @@ const numberLocale = () => (getLocale() === 'pt' ? 'pt-BR' : 'en-US')
 
 export function formatPct(n: number | null | undefined): string {
   if (n === null || n === undefined) return '—'
-  const s = n.toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  return (n >= 0 ? '+' : '') + s + '%'
+  const r = Math.round(n * 10) / 10
+  if (r === 0) return (0).toLocaleString(numberLocale(), { minimumFractionDigits: 1 }) + '%'
+  const s = r.toLocaleString(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return (r > 0 ? '+' : '') + s + '%'
 }
 
 /** A share of something, unsigned: "10,4%". */
