@@ -14,6 +14,7 @@ import { RealMoneyBanner } from '../../components/RealMoneyBanner'
 import { WalletAppLinks } from '../../components/WalletAppLinks'
 import { lessonById, REQUIRED_IDS } from '../../lessons'
 import { getTrending } from '../../lib/api'
+import { isNewToken } from '../../lib/discover'
 import type { Holding } from '../../lib/balances'
 import { formatAmount, formatPct, shortAddress } from '../../lib/format'
 import { learnCard, shortcutState } from '../../lib/home'
@@ -385,6 +386,7 @@ function TrendingStrip() {
               <Mono style={{ fontSize: 12, color: up ? colors.success : colors.danger }}>
                 {formatPct(tk.change24hPct)}
               </Mono>
+              {isNewToken(tk.createdAt ?? null) && <Text style={styles.newTag}>{t('discover.newShort')}</Text>}
             </Pressable>
           )
         })}
@@ -488,4 +490,15 @@ const styles = StyleSheet.create({
   miniImg: { width: 32, height: 32, borderRadius: radius.pill },
   miniLetter: { fontFamily: family.bold, color: colors.primary },
   miniSymbol: { fontFamily: family.bold, fontSize: 14, color: colors.text },
+  newTag: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radius.pill,
+    backgroundColor: colors.warningSoft,
+    color: colors.warning,
+    fontFamily: family.bold,
+    fontSize: 11,
+    overflow: 'hidden',
+  },
 })

@@ -1,5 +1,6 @@
 import { isValidSolanaAddress } from './address'
 import { RED_LIQUIDITY_USD, type RiskLevel, type RiskReason } from './risk'
+import type { ChartRange } from './api'
 
 /** What the scanner box holds: an address to check, a name to search, or nothing yet. */
 export function classifyQuery(raw: string): 'address' | 'name' | 'empty' {
@@ -49,4 +50,24 @@ export function sinceLabel(iso: string | null, now = Date.now()): { n: number; u
   if (min < 60) return { n: min, unit: 'min' }
   if (min < 48 * 60) return { n: Math.floor(min / 60), unit: 'h' }
   return { n: Math.floor(min / 1440), unit: 'd' }
+}
+
+const DAY_MS = 86_400_000
+const RANGE_MS: Record<ChartRange, number> = { '1d': DAY_MS, '7d': 7 * DAY_MS, '30d': 30 * DAY_MS, '1y': 365 * DAY_MS }
+
+function ageMs(iso: string | null, now: number): number | null {
+  const at = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(at) ? now - at : null
+}
+
+/** A pool under a day old: its "24h" change is really the change since launch. */
+export function isNewToken(createdAt: string | null, now = Date.now()): boolean {
+  const age = ageMs(createdAt, now)
+  return age !== null && age < DAY_MS
+}
+
+/** The pool launched inside the chart's range, so the chart's change runs from launch, not from the range start. */
+export function chartSinceLaunch(createdAt: string | null, range: ChartRange, now = Date.now()): boolean {
+  const age = ageMs(createdAt, now)
+  return age !== null && age < RANGE_MS[range]
 }

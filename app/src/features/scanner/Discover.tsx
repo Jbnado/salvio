@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { RiskLight } from '../../components/RiskLight'
 import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api'
-import { launchCheck, sinceLabel } from '../../lib/discover'
+import { isNewToken, launchCheck, sinceLabel } from '../../lib/discover'
 import { formatPct } from '../../lib/format'
 import { t } from '../../lib/i18n'
 import { Body, Card, Perforation, Small } from '../../ui/kit'
@@ -132,10 +132,13 @@ function RowShell({
 function MarketRow({ token, onPress }: { token: FoundToken; onPress(): void }) {
   const { formatUsd } = useMoney()
   const up = (token.change24hPct ?? 0) >= 0
+  // Under a day old, the "24h" change counts from launch: say the token is new instead of its name.
+  const since = isNewToken(token.createdAt ?? null) ? sinceLabel(token.createdAt ?? null) : null
   return (
     <RowShell
       token={token}
       onPress={onPress}
+      sub={since ? t('discover.new', { since: t(`discover.since.${since.unit}`, { n: since.n }) }) : undefined}
       right={
         <>
           <Text style={styles.price}>{formatUsd(token.priceUsd)}</Text>

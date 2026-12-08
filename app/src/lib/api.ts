@@ -138,6 +138,8 @@ export type FoundToken = {
   priceUsd: number | null
   liquidityUsd: number | null
   change24hPct: number | null
+  /** When the token's deepest pool opened; under a day old, change24hPct counts from launch. */
+  createdAt?: string | null
 }
 
 export type LaunchedToken = {
@@ -171,6 +173,9 @@ export async function getRadar(): Promise<LaunchedToken[]> {
   return (await call<{ tokens: LaunchedToken[] }>('/v1/radar')).tokens
 }
 
-export async function getChart(address: string, range: ChartRange): Promise<ChartPoint[]> {
-  return (await call<{ points: ChartPoint[] }>(`/v1/chart/${address}?range=${range}`)).points
+export type Chart = { points: ChartPoint[]; createdAt: string | null }
+
+export async function getChart(address: string, range: ChartRange): Promise<Chart> {
+  const r = await call<{ points: ChartPoint[]; createdAt?: string | null }>(`/v1/chart/${address}?range=${range}`)
+  return { points: r.points, createdAt: r.createdAt ?? null }
 }

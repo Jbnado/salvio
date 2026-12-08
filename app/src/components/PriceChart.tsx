@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 import { getChart, type ChartRange } from '../lib/api'
 import { chartShape } from '../lib/chart'
+import { chartSinceLaunch } from '../lib/discover'
 import { formatPct } from '../lib/format'
 import { t } from '../lib/i18n'
 import { Body, Card, Chip, Small } from '../ui/kit'
@@ -23,7 +24,9 @@ export function PriceChart({ address }: { address: string }) {
     queryFn: () => getChart(address, range),
     staleTime: 300_000,
   })
-  const shape = width > 0 && q.data ? chartShape(q.data, width, HEIGHT) : null
+  const shape = width > 0 && q.data ? chartShape(q.data.points, width, HEIGHT) : null
+  // A token younger than the range has no price before launch: the change runs from launch, so say so.
+  const span = q.data && chartSinceLaunch(q.data.createdAt, range) ? t('chart.sinceLaunch') : t(`chart.range.${range}`)
   const ink = shape ? (shape.up ? colors.success : colors.danger) : colors.primary
 
   return (
@@ -34,7 +37,7 @@ export function PriceChart({ address }: { address: string }) {
           <View style={styles.now}>
             <Text style={styles.price}>{formatUsd(shape.last)}</Text>
             <Text style={[styles.change, { color: ink }]}>
-              {formatPct(shape.changePct)} · {t(`chart.range.${range}`)}
+              {formatPct(shape.changePct)} · {span}
             </Text>
           </View>
         )}

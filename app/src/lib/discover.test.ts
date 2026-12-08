@@ -1,4 +1,4 @@
-import { classifyQuery, launchCheck, sinceLabel, submitAction } from './discover'
+import { chartSinceLaunch, classifyQuery, isNewToken, launchCheck, sinceLabel, submitAction } from './discover'
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 const launch = { liquidityUsd: 50_000, susReports: 0, buys1h: 30, sells1h: 10 }
@@ -53,5 +53,26 @@ describe('sinceLabel', () => {
     expect(sinceLabel('2026-12-07T09:00:00Z', now)).toEqual({ n: 3, unit: 'h' })
     expect(sinceLabel('2026-12-05T12:00:00Z', now)).toEqual({ n: 2, unit: 'd' })
     expect(sinceLabel(null, now)).toBeNull()
+  })
+})
+
+describe('isNewToken', () => {
+  const now = Date.parse('2026-12-07T22:00:00Z')
+  it('is new while its pool is under a day old, so its 24h change counts from launch', () => {
+    expect(isNewToken('2026-12-07T01:00:00Z', now)).toBe(true)
+    expect(isNewToken('2026-12-06T21:00:00Z', now)).toBe(false)
+    expect(isNewToken(null, now)).toBe(false)
+    expect(isNewToken('garbage', now)).toBe(false)
+  })
+})
+
+describe('chartSinceLaunch', () => {
+  const now = Date.parse('2026-12-07T22:00:00Z')
+  it('the pool launched inside the chosen range: the change is since launch, not over the range', () => {
+    expect(chartSinceLaunch('2026-12-07T01:00:00Z', '1d', now)).toBe(true)
+    expect(chartSinceLaunch('2026-12-01T00:00:00Z', '7d', now)).toBe(true)
+    expect(chartSinceLaunch('2026-12-01T00:00:00Z', '1d', now)).toBe(false)
+    expect(chartSinceLaunch('2024-01-01T00:00:00Z', '1y', now)).toBe(false)
+    expect(chartSinceLaunch(null, '1d', now)).toBe(false)
   })
 })

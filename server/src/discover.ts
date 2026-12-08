@@ -50,6 +50,7 @@ const tokenOf = (p: JoinedPool) => ({
   priceUsd: num(p.a.base_token_price_usd),
   liquidityUsd: num(p.a.reserve_in_usd),
   change24hPct: num(p.a.price_change_percentage?.h24),
+  createdAt: p.a.pool_created_at ?? null,
 })
 
 /** One entry per token: the deepest pool decides the numbers. */
@@ -127,10 +128,14 @@ export const isChartRange = (r: string): r is ChartRange => r in CHART_RANGES
 export async function fetchChart(address: string, range: ChartRange, apiKey: string) {
   const pools = await cgGet<GtTokenPools>(`/onchain/networks/solana/tokens/${address}/pools`, apiKey)
   let top: string | null = null
+  let createdAt: string | null = null
   let reserve = -1
   for (const p of pools?.data ?? []) {
     const r = num(p?.attributes?.reserve_in_usd) ?? 0
-    if (p?.attributes?.address && r > reserve) [top, reserve] = [p.attributes.address, r]
+    if (p?.attributes?.address && r > reserve) {
+      ;[top, reserve] = [p.attributes.address, r]
+      createdAt = p.attributes.pool_created_at ?? null
+    }
   }
   if (!top) throw new UpstreamError(404)
   const json = await cgGet<GtOhlcv>(`/onchain/networks/solana/pools/${top}/ohlcv/${CHART_RANGES[range]}`, apiKey)
@@ -139,5 +144,6 @@ export async function fetchChart(address: string, range: ChartRange, apiKey: str
     .map((row) => ({ t: num(row[0]), usd: num(row[4]) }))
     .filter((p): p is { t: number; usd: number } => p.t !== null && p.usd !== null)
     .sort((x, y) => x.t - y.t)
-  return { points }
+  // A pool younger than the range has no history before its launch: the app says "since launch" instead.
+  return { points, createdAt }
 }

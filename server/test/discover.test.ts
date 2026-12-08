@@ -86,6 +86,7 @@ describe('GET /v1/search', () => {
         priceUsd: 0.000021,
         liquidityUsd: 9000000,
         change24hPct: -2,
+        createdAt: null,
       },
     ])
   })
@@ -150,7 +151,10 @@ describe('GET /v1/trending', () => {
         })
       if (u === `${CG}/onchain/networks/solana/trending_pools?include=base_token`)
         return Response.json({
-          data: [pool('p3', BONK, { reserve_in_usd: '9' }), pool('p4', NEWT, { base_token_price_usd: '0.5' })],
+          data: [
+            pool('p3', BONK, { reserve_in_usd: '9' }),
+            pool('p4', NEWT, { base_token_price_usd: '0.5', pool_created_at: '2026-12-07T01:00:00Z' }),
+          ],
           included: [token(BONK, 'Bonk'), token(NEWT, 'NEWT')],
         })
       return undefined
@@ -159,6 +163,8 @@ describe('GET /v1/trending', () => {
     const { tokens } = (await res.json()) as any
     expect(tokens.map((t: { address: string }) => t.address)).toEqual([BONK, NEWT])
     expect(tokens[1].priceUsd).toBe(0.5)
+    // the 24h change of a pool younger than a day is measured from its launch, so the app needs its age
+    expect(tokens[1].createdAt).toBe('2026-12-07T01:00:00Z')
   })
 })
 
@@ -167,7 +173,7 @@ describe('GET /v1/chart/:address', () => {
     mockFetch((u) => {
       if (u === `${CG}/onchain/networks/solana/tokens/${BONK}/pools`)
         return Response.json({
-          data: [pool('small', BONK, { reserve_in_usd: '10' }), pool(POOL, BONK, { reserve_in_usd: '5000000' })],
+          data: [pool('small', BONK, { reserve_in_usd: '10' }), pool(POOL, BONK, { reserve_in_usd: '5000000', pool_created_at: '2024-01-01T00:00:00Z' })],
         })
       if (u === `${CG}/onchain/networks/solana/pools/${POOL}/ohlcv/hour?aggregate=4&limit=42`)
         return Response.json({
@@ -189,6 +195,7 @@ describe('GET /v1/chart/:address', () => {
         { t: 1000, usd: 2 },
         { t: 2000, usd: 2.5 },
       ],
+      createdAt: '2024-01-01T00:00:00Z',
     })
   })
 
