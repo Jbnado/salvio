@@ -1,4 +1,4 @@
-import { formatPct, formatUsd } from './format'
+import { formatCount, formatPct, formatUsd } from './format'
 import { scoreRisk, type RiskLevel, type RiskReason } from './risk'
 import type { TokenRiskInput } from './types'
 
@@ -33,7 +33,10 @@ export function hypeLines(token: QuizToken): Line[] {
   if (token.volume24hUsd !== null)
     lines.push({ key: 'quiz.hype.volume', vars: { volume: formatUsd(token.volume24hUsd) } })
   if (token.buys24h !== null && token.sells24h !== null)
-    lines.push({ key: 'quiz.hype.trades', vars: { buys: token.buys24h, sells: token.sells24h } })
+    lines.push({
+      key: 'quiz.hype.trades',
+      vars: { buys: formatCount(token.buys24h), sells: formatCount(token.sells24h) },
+    })
   return lines
 }
 

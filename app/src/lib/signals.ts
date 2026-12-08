@@ -46,7 +46,12 @@ export function describeSignals(s: TokenSignals): SignalLine[] {
     } else {
       const buyUsd = s.bigBuyUsd ?? 0
       const sellUsd = s.bigSellUsd ?? 0
-      const vars = { buys: s.bigBuys, sells: s.bigSells, buyUsd: formatUsd(buyUsd), sellUsd: formatUsd(sellUsd) }
+      const vars = {
+        buys: formatCount(s.bigBuys),
+        sells: formatCount(s.bigSells),
+        buyUsd: formatUsd(buyUsd),
+        sellUsd: formatUsd(sellUsd),
+      }
       if (sellUsd >= buyUsd * PRESSURE_RATIO && sellUsd > 0)
         lines.push({ key: 'signals.trades.selling', tone: 'bad', vars })
       else if (buyUsd >= sellUsd * PRESSURE_RATIO && buyUsd > 0)

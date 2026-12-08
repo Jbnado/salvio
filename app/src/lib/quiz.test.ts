@@ -1,4 +1,5 @@
 import en from '../i18n/en.json'
+import { setLocale } from './i18n'
 import {
   LOW_GT_SCORE,
   NEW_POOL_DAYS,
@@ -48,8 +49,15 @@ describe('hypeLines', () => {
     expect(hypeLines(base)).toEqual([
       { key: 'quiz.hype.change', vars: { change: '+312.5%' } },
       { key: 'quiz.hype.volume', vars: { volume: '$880,000.00' } },
-      { key: 'quiz.hype.trades', vars: { buys: 900, sells: 400 } },
+      { key: 'quiz.hype.trades', vars: { buys: '900', sells: '400' } },
     ])
+  })
+
+  it('writes big trade counts with the app language separator', () => {
+    setLocale('pt')
+    const lines = hypeLines({ ...base, buys24h: 11897, sells24h: 12553 })
+    setLocale('en')
+    expect(lines).toContainEqual({ key: 'quiz.hype.trades', vars: { buys: '11.897', sells: '12.553' } })
   })
 
   it('skips numbers it does not have', () => {

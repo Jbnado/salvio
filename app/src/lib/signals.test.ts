@@ -18,7 +18,7 @@ describe('describeSignals', () => {
       {
         key: 'signals.trades.balanced',
         tone: 'neutral',
-        vars: { buys: 4, sells: 4, buyUsd: '$6,255.17', sellUsd: '$6,543.23' },
+        vars: { buys: '4', sells: '4', buyUsd: '$6,255.17', sellUsd: '$6,543.23' },
       },
     ])
   })
