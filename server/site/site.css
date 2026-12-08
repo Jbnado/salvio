@@ -235,6 +235,21 @@ p {
   color: var(--forest);
   text-decoration: underline;
 }
+.lang {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px dashed var(--perforation);
+  border-radius: 6px;
+  font: 700 13px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.lang:hover {
+  border-color: var(--ink);
+}
 
 /* SLIPS: white paper on the counter, perforated dividers, torn edge for answers. */
 .slip {
@@ -361,12 +376,41 @@ p {
   gap: 48px;
   padding: 56px 0 72px;
 }
+.kicker {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--green);
+}
 .hero h1 {
-  font-size: clamp(44px, 6.4vw, 84px);
-  line-height: 0.98;
+  font-size: clamp(40px, 5.2vw, 70px);
+  line-height: 1;
   letter-spacing: -0.035em;
-  margin: 22px 0 24px;
-  max-width: 11ch;
+  margin: 12px 0 22px;
+  max-width: 13ch;
+}
+.powered {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.powered > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+  font-size: 15px;
+}
+.powered .mono {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
 }
 .lead {
   font-size: clamp(18px, 1.6vw, 21px);
@@ -403,6 +447,10 @@ p {
   object-position: top;
   border-radius: 29px;
   background: var(--counter);
+}
+.slip-float h4 {
+  font-size: 18px;
+  margin: 12px 0 10px;
 }
 .slip-float {
   position: absolute;
@@ -949,7 +997,7 @@ section {
   .nav nav {
     display: none;
   }
-  .nav .btn-small {
+  .nav .lang {
     margin-left: auto;
   }
   .actions .btn {

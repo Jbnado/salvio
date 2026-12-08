@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salvio: learn Solana by doing, with CoinGecko data</title>
+    <meta
+      name="description"
+      content="Got a Seeker and don't know where to start? Salvio teaches Solana with real Devnet transactions, then uses CoinGecko API data to check the token, address and swap before you sign."
+    />
+    <meta name="theme-color" content="#EEF3EF" />
+    <link rel="alternate" hreflang="pt-BR" href="https://salvio.jbnado.dev/" />
+    <link rel="alternate" hreflang="en" href="https://salvio.jbnado.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://salvio.jbnado.dev/en/" />
+    <link rel="icon" href="/img/icon.png" />
+    <meta property="og:title" content="Salvio: learn Solana by doing, with CoinGecko data" />
+    <meta
+      property="og:description"
+      content="Lessons with real Solana Devnet transactions, then a wallet that uses CoinGecko API data to protect you at the moment of risk."
+    />
+    <meta property="og:image" content="https://salvio.jbnado.dev/img/icon.png" />
+    <link rel="preload" href="/fonts/Archivo_800ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="/en/" aria-label="Salvio, home">
+        <img src="/img/icon.png" alt="" width="32" height="32" />
+        <span>Salvio</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#trap">Trap or not?</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="lang" href="/" hreflang="pt-BR" lang="pt-BR" data-lang="pt" aria-label="Ler em português">PT</a>
+      <a class="btn btn-small" href="/download">Get the APK</a>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">Got a Seeker and don't know where to start?</p>
+          <h1>Learn Solana by doing. Then use it without getting scammed.</h1>
+          <p class="lead">
+            Short lessons with real transactions on Solana Devnet, using your own wallet. Then Salvio uses CoinGecko
+            data to check the token before you buy, the address before you send, and warns you when whales sell.
+          </p>
+          <div class="actions">
+            <a class="btn" href="/download">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
+              Get it for Android
+            </a>
+            <a class="btn btn-secondary" href="#trap">Check a token now</a>
+          </div>
+          <p class="powered">
+            <span><span class="mono">Data</span> CoinGecko API</span>
+            <span><span class="mono">Network</span> Solana</span>
+          </p>
+          <p class="fine">Free · Phantom, Solflare or the Seeker wallet · Salvio never holds your keys</p>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="phone">
+            <img src="/img/app-scan.webp" alt="" width="600" height="1333" />
+          </div>
+          <div class="slip slip-float">
+            <p class="practice-tag mono">PRACTICE · DEVNET</p>
+            <h4>Lesson 5 of 7: Send SOL</h4>
+            <div class="slip-row"><span>You sent</span><span class="mono">0.01 SOL</span></div>
+            <div class="slip-row muted"><span>Network fee</span><span class="mono">0.000005 SOL</span></div>
+            <div class="perf"></div>
+            <p class="slip-note">A real transaction with practice money. Check it on the explorer.</p>
+            <div class="stamp stamp-green"><span>DONE</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRUST BAR -->
+      <section class="trust" aria-label="Built with">
+        <p><span class="mono">Data</span> CoinGecko API</p>
+        <p><span class="mono">Network</span> Solana</p>
+        <p><span class="mono">Device</span> Seeker and any Android</p>
+        <p><span class="mono">Signing</span> Mobile Wallet Adapter</p>
+        <p><span class="mono">Practice</span> Devnet, no money</p>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="problem">
+        <div class="problem-copy">
+          <h2>There are no chargebacks on a blockchain.</h2>
+          <p>
+            Someone who just got a Seeker receives tokens they never asked for, airdrop links and addresses that look
+            like their own. Wallets show what is about to happen in machine language, and one wrong tap can't be undone.
+          </p>
+          <p>
+            Salvio sits between you and that tap: it prepares, explains, and only then hands off to your wallet to sign.
+          </p>
+        </div>
+        <div class="slip receipt torn" aria-label="Common traps">
+          <p class="receipt-head mono">BEGINNER TRAPS</p>
+          <div class="perf"></div>
+          <ul class="traps">
+            <li><span>Fake airdrop that asks you to connect your wallet</span><span class="mono">−everything</span></li>
+            <li><span>Lookalike address pasted from your history</span><span class="mono">−transfer</span></li>
+            <li>
+              <span>Token with no money in the pool: you can buy but not sell</span><span class="mono">−purchase</span>
+            </li>
+            <li><span>Forgotten permission for an app to spend your tokens</span><span class="mono">−balance</span></li>
+            <li><span>Empty accounts holding idle rent</span><span class="mono">SOL stuck</span></li>
+          </ul>
+          <div class="perf"></div>
+          <div class="slip-row total"><span>Refund possible</span><span class="mono">0.00</span></div>
+        </div>
+      </section>
+
+      <!-- STEPS -->
+      <section class="steps" id="how">
+        <h2 class="section-title">Learn by doing. Then it protects you.</h2>
+
+        <article class="step">
+          <div class="step-copy">
+            <h3>Practice with your own wallet, risking nothing.</h3>
+            <p>
+              Short lessons run real transactions on Devnet: you connect Phantom or the Seeker wallet, get practice SOL,
+              send it and see it on the explorer. They are the same screens you will use with real money.
+            </p>
+            <ul class="ticks">
+              <li>8 lessons with a quiz, one real action in each</li>
+              <li>Your wallet signs; Salvio never sees your keys</li>
+              <li>Everything marked as practice, so nothing gets mixed up</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip">
+            <p class="practice-tag mono">PRACTICE · DEVNET</p>
+            <h4>Send SOL</h4>
+            <div class="slip-row"><span>Amount</span><span class="mono">0.01 SOL</span></div>
+            <div class="slip-row muted"><span>Fee</span><span class="mono">0.000005 SOL</span></div>
+            <div class="perf"></div>
+            <div class="slip-row"><span>To</span><span class="mono">Salvio faucet</span></div>
+            <div class="stamp stamp-green"><span>DONE</span></div>
+          </div>
+        </article>
+
+        <article class="step step-flip">
+          <div class="step-copy">
+            <h3>Check the token before you buy.</h3>
+            <p>
+              Paste an address or point the camera at a QR code. Salvio combines CoinGecko and GeckoTerminal data
+              (liquidity, concentration, market age, who can still mint or freeze tokens) and stamps a verdict with the
+              reasons.
+            </p>
+            <ul class="ticks">
+              <li>Green means fewer known traps, never "will go up"</li>
+              <li>Live signals: whales selling, holders leaving</li>
+              <li>Red blocks the purchase in one tap</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip">
+            <h4>GATOX</h4>
+            <p class="mono small muted">9xQe…pump · launched 9 h ago · example</p>
+            <div class="perf"></div>
+            <ul class="reasons">
+              <li>Little money in the pool: your price can swing a lot.</li>
+              <li>Its market is less than a week old.</li>
+            </ul>
+            <div class="stamp stamp-amber"><span>CAUTION</span></div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-copy">
+            <h3>Use it with real money, protected.</h3>
+            <p>
+              On mainnet, every screen carries the real-money band. Send checks the destination against your own
+              history, swap shows the route and the cost, and the check-up finds idle rent, spam and forgotten
+              permissions.
+            </p>
+            <ul class="ticks">
+              <li>Wallet watchdog: warns you when whales sell what you hold</li>
+              <li>Daily summary, ±10% alerts and a home-screen widget</li>
+              <li>It only warns. It never sells anything on its own</li>
+            </ul>
+          </div>
+          <div class="slip demo-slip real">
+            <p class="real-band mono">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="5" y="11" width="14" height="9" rx="1" />
+                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+              </svg>
+              REAL MONEY · MAINNET
+            </p>
+            <h4>Wallet check-up</h4>
+            <div class="slip-row"><span>Rent to recover</span><span class="mono">0.37 SOL</span></div>
+            <div class="slip-row"><span>Spam tokens</span><span class="mono">12</span></div>
+            <div class="slip-row"><span>Open permissions</span><span class="mono">1</span></div>
+            <p class="slip-note">Example values from simulated real wallets.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- LIVE DEMO -->
+      <section class="live" id="trap">
+        <div class="live-copy">
+          <h2>Trap or not?</h2>
+          <p>
+            The most searched tokens on Solana right now, with the same verdict as the app. Tap one, or paste any token
+            address.
+          </p>
+          <p class="fine">Most searched doesn't mean rising, or safe.</p>
+        </div>
+
+        <div class="live-panel">
+          <form class="check-form" id="check-form">
+            <label for="addr" class="visually-hidden">Token address</label>
+            <input
+              id="addr"
+              name="addr"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste the token address (mint)"
+            />
+            <button class="btn" type="submit">Check</button>
+          </form>
+          <div class="chips" id="chips" aria-label="Most searched now">
+            <span class="chip chip-loading">Loading the most searched…</span>
+          </div>
+
+          <div class="slip verdict" id="verdict" aria-live="polite">
+            <p class="verdict-empty">Pick a token to see the verdict.</p>
+          </div>
+          <p class="attribution mono">Data by CoinGecko API</p>
+        </div>
+      </section>
+
+      <!-- FLOW -->
+      <section class="flow">
+        <h2 class="section-title">Who does what, from tap to chain.</h2>
+        <div class="slip till">
+          <div class="till-line">
+            <span class="till-who mono">YOU</span>
+            <span>Tap Send, Swap or Check.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">SALVIO</span>
+            <span>Builds the transaction and explains the cost, the destination and the risk in plain words.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">COINGECKO</span>
+            <span>Prices, liquidity, holders, trades and most searched tokens, through our server.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">YOUR WALLET</span>
+            <span>Shows the request and signs. The keys never leave it.</span>
+          </div>
+          <div class="till-line">
+            <span class="till-who mono">SOLANA</span>
+            <span>Confirms in seconds, for a fraction of a cent.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq" id="faq">
+        <h2 class="section-title">Straight answers.</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Is Salvio a wallet? Does it hold my keys?</summary>
+            <p>
+              No. Salvio prepares and explains; your wallet (Phantom, Solflare or the Seeker's) signs through Mobile
+              Wallet Adapter. If you uninstall Salvio, your money stays exactly where it was.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need a Seeker?</summary>
+            <p>
+              No. It was built for people who just got a Seeker, and it recognizes the SKR token and the Genesis Token,
+              but it runs on any Android phone with a Solana wallet installed.
+            </p>
+          </details>
+          <details>
+            <summary>Does green mean I can buy?</summary>
+            <p>
+              No. Green means Salvio found fewer known traps. It says nothing about the price going up. Salvio does not
+              give financial advice.
+            </p>
+          </details>
+          <details>
+            <summary>Do the lessons cost money?</summary>
+            <p>
+              No. The lessons run on Devnet, a test network. The app itself gives you practice SOL. Real money only
+              shows up in the Wallet tab, always with the real-money band at the top.
+            </p>
+          </details>
+          <details>
+            <summary>Where does the data come from?</summary>
+            <p>
+              From the CoinGecko API (including GeckoTerminal on-chain data), through Salvio's server, which keeps the
+              API key and caches responses. The Solana network is read through its own RPC.
+            </p>
+          </details>
+          <details>
+            <summary>How much does it cost?</summary>
+            <p>It's free. You only pay the Solana network fee when you do something with real money.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta">
+        <div class="slip cta-slip torn">
+          <h2>Start with practice. Finish protected.</h2>
+          <p>Get the APK, connect your wallet and finish your first lesson in two minutes.</p>
+          <a class="btn" href="/download">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
+            Get it for Android
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <p class="brand"><img src="/img/icon.png" alt="" width="24" height="24" /> <span>Salvio</span></p>
+        <p class="fine">Built for the Long Tail hackathon (CoinGecko API × Superteam), Seeker Mobile track.</p>
+      </div>
+      <p class="fine">
+        Not financial advice. Prices and risk data can be delayed or wrong.
+        <br />
+        <span class="mono">Data by CoinGecko API</span>
+      </p>
+    </footer>
+
+    <script src="/site.js" defer></script>
+  </body>
+</html>

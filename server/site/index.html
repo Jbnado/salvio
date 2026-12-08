@@ -3,17 +3,28 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Salvio: o recibo antes do dinheiro sair</title>
+    <title>Salvio: aprenda Solana fazendo, com dados da CoinGecko</title>
     <meta
       name="description"
-      content="Salvio ensina cripto com transações de verdade na sua carteira e confere cada envio, troca e token antes de você assinar. Dados da CoinGecko API, feito para o Solana Seeker."
+      content="Ganhou um Seeker e não sabe por onde começar? Salvio ensina Solana com transações reais na Devnet e depois usa os dados da CoinGecko API para checar token, endereço e troca antes de você assinar."
     />
     <meta name="theme-color" content="#EEF3EF" />
+    <link rel="alternate" hreflang="pt-BR" href="https://salvio.jbnado.dev/" />
+    <link rel="alternate" hreflang="en" href="https://salvio.jbnado.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://salvio.jbnado.dev/en/" />
+    <script>
+      // Browsers not set to Portuguese get the English page, unless the visitor already picked a language.
+      try {
+        const pick = localStorage.getItem('salvio-lang')
+        const pt = (navigator.languages || [navigator.language]).some((l) => /^pt/i.test(l))
+        if (pick === 'en' || (!pick && !pt)) location.replace('/en/' + location.hash)
+      } catch {}
+    </script>
     <link rel="icon" href="/img/icon.png" />
-    <meta property="og:title" content="Salvio: o recibo antes do dinheiro sair" />
+    <meta property="og:title" content="Salvio: aprenda Solana fazendo, com dados da CoinGecko" />
     <meta
       property="og:description"
-      content="Aprenda cripto fazendo, na Devnet, e use uma carteira que te protege na hora do risco."
+      content="Lições com transações reais na Solana Devnet e uma carteira que usa os dados da CoinGecko API para te proteger na hora do risco."
     />
     <meta property="og:image" content="https://salvio.jbnado.dev/img/icon.png" />
     <link rel="preload" href="/fonts/Archivo_800ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
@@ -32,6 +43,7 @@
         <a href="#cilada">Cilada ou não?</a>
         <a href="#perguntas">Perguntas</a>
       </nav>
+      <a class="lang" href="/en/" hreflang="en" lang="en" data-lang="en" aria-label="Read in English">EN</a>
       <a class="btn btn-small" href="/download">Baixar APK</a>
     </header>
 
@@ -39,11 +51,12 @@
       <!-- HERO -->
       <section class="hero">
         <div class="hero-copy">
-          <p class="practice-mark">Solana Seeker · Android · CoinGecko API</p>
-          <h1>O recibo antes do dinheiro sair.</h1>
+          <p class="kicker">Ganhou um Seeker e não sabe por onde começar?</p>
+          <h1>Aprenda Solana fazendo. Depois, use sem cair em golpe.</h1>
           <p class="lead">
-            Salvio ensina cripto com transações de verdade na sua própria carteira. Depois, confere cada envio, troca e
-            token antes de você assinar, e diz em uma frase por quê.
+            Lições curtas com transações reais na Solana Devnet, usando a sua própria carteira. Depois, o Salvio usa os
+            dados da CoinGecko para checar o token antes de você comprar, conferir o endereço antes de enviar e avisar
+            quando as baleias vendem.
           </p>
           <div class="actions">
             <a class="btn" href="/download">
@@ -52,9 +65,11 @@
             </a>
             <a class="btn btn-secondary" href="#cilada">Testar um token agora</a>
           </div>
-          <p class="fine">
-            APK grátis · funciona com Phantom, Solflare e a carteira do Seeker · não guarda suas chaves
+          <p class="powered">
+            <span><span class="mono">Dados</span> CoinGecko API</span>
+            <span><span class="mono">Rede</span> Solana</span>
           </p>
+          <p class="fine">Grátis · Phantom, Solflare ou a carteira do Seeker · o Salvio nunca guarda suas chaves</p>
         </div>
 
         <div class="hero-art" aria-hidden="true">
@@ -62,12 +77,13 @@
             <img src="/img/app-scan.webp" alt="" width="600" height="1333" />
           </div>
           <div class="slip slip-float">
-            <div class="slip-row"><span>Enviar</span><span class="mono">0,25 SOL</span></div>
+            <p class="practice-tag mono">TREINO · DEVNET</p>
+            <h4>Lição 5 de 7: Enviar SOL</h4>
+            <div class="slip-row"><span>Você enviou</span><span class="mono">0,01 SOL</span></div>
             <div class="slip-row muted"><span>Taxa de rede</span><span class="mono">0,000005 SOL</span></div>
             <div class="perf"></div>
-            <div class="slip-row"><span>Destino</span><span class="mono">7xKX…gAsU</span></div>
-            <p class="slip-note">Parece com um endereço do seu histórico, mas não é igual.</p>
-            <div class="stamp stamp-amber"><span>CUIDADO</span></div>
+            <p class="slip-note">Transação real, dinheiro de treino. Confira no explorer.</p>
+            <div class="stamp stamp-green"><span>FEITO</span></div>
           </div>
         </div>
       </section>

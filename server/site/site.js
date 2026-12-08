@@ -19,38 +19,79 @@
     'jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v',
     'bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1',
   ])
-  const LEVEL = {
-    green: {
-      ink: 'green',
-      word: 'Parece OK',
-      stamp: 'OK',
-      meaning: 'Menos armadilhas conhecidas. Não quer dizer que vai subir.',
+  // The page's own lang picks the copy: index.html is pt-BR, en/index.html is en.
+  const EN = document.documentElement.lang.startsWith('en')
+  const LOCALE = EN ? 'en-US' : 'pt-BR'
+  const COPY = {
+    pt: {
+      level: {
+        green: {
+          word: 'Parece OK',
+          stamp: 'OK',
+          meaning: 'Menos armadilhas conhecidas. Não quer dizer que vai subir.',
+        },
+        yellow: {
+          word: 'Cuidado',
+          stamp: 'CUIDADO',
+          meaning: 'Tem sinais de risco. Entenda os motivos antes de comprar.',
+        },
+        red: { word: 'Risco alto', stamp: 'RISCO', meaning: 'Sinais fortes de armadilha. O app bloqueia a compra.' },
+      },
+      reason: {
+        mint_authority: 'O criador ainda pode criar mais tokens.',
+        freeze_authority: 'O criador pode congelar seus tokens.',
+        honeypot: 'Talvez você não consiga vender.',
+        concentrated: 'Poucas carteiras têm metade ou mais do token.',
+        very_concentrated: '10 carteiras têm 80% ou mais do token.',
+        low_liquidity: 'Pouco dinheiro na pool: seu preço pode variar muito.',
+        very_low_liquidity: 'Quase nenhum dinheiro na pool: você pode perder muito negociando.',
+        new_pool: 'O mercado dele tem menos de uma semana.',
+        low_trust_score: 'Nota de confiança baixa no GeckoTerminal.',
+        not_enough_data: 'Não há dados suficientes para avaliar este token.',
+      },
+      facts: ['Dinheiro na pool', '10 maiores carteiras', 'Idade do mercado'],
+      lessThanDay: 'menos de 1 dia',
+      daysUnit: 'dias',
+      noTraps: 'Nenhuma das armadilhas que o Salvio confere apareceu.',
+      noMarket: 'Não achamos mercado para este endereço na Solana.',
+      failed: 'Não deu para checar agora. Tente de novo em instantes.',
+      trendingFailed: 'Os mais buscados não carregaram. Cole um endereço.',
+      notAddress: 'Isso não parece um endereço de token da Solana.',
     },
-    yellow: {
-      ink: 'amber',
-      word: 'Cuidado',
-      stamp: 'CUIDADO',
-      meaning: 'Tem sinais de risco. Entenda os motivos antes de comprar.',
-    },
-    red: {
-      ink: 'red',
-      word: 'Risco alto',
-      stamp: 'RISCO',
-      meaning: 'Sinais fortes de armadilha. O app bloqueia a compra.',
+    en: {
+      level: {
+        green: { word: 'Looks OK', stamp: 'OK', meaning: 'Fewer known traps. It does not mean it will go up.' },
+        yellow: {
+          word: 'Caution',
+          stamp: 'CAUTION',
+          meaning: 'There are risk signs. Read the reasons before you buy.',
+        },
+        red: { word: 'High risk', stamp: 'RISK', meaning: 'Strong signs of a trap. The app blocks the purchase.' },
+      },
+      reason: {
+        mint_authority: 'The creator can still mint more tokens.',
+        freeze_authority: 'The creator can freeze your tokens.',
+        honeypot: 'You may not be able to sell.',
+        concentrated: 'A few wallets hold half or more of the token.',
+        very_concentrated: '10 wallets hold 80% or more of the token.',
+        low_liquidity: 'Little money in the pool: your price can swing a lot.',
+        very_low_liquidity: 'Almost no money in the pool: you can lose a lot trading it.',
+        new_pool: 'Its market is less than a week old.',
+        low_trust_score: 'Low trust score on GeckoTerminal.',
+        not_enough_data: 'Not enough data to judge this token.',
+      },
+      facts: ['Money in the pool', 'Top 10 wallets', 'Market age'],
+      lessThanDay: 'under 1 day',
+      daysUnit: 'days',
+      noTraps: 'None of the traps Salvio checks for showed up.',
+      noMarket: 'We found no market for this address on Solana.',
+      failed: 'Could not check right now. Try again in a moment.',
+      trendingFailed: 'The most searched tokens did not load. Paste an address.',
+      notAddress: 'That does not look like a Solana token address.',
     },
   }
-  const REASON = {
-    mint_authority: 'O criador ainda pode criar mais tokens.',
-    freeze_authority: 'O criador pode congelar seus tokens.',
-    honeypot: 'Talvez você não consiga vender.',
-    concentrated: 'Poucas carteiras têm metade ou mais do token.',
-    very_concentrated: '10 carteiras têm 80% ou mais do token.',
-    low_liquidity: 'Pouco dinheiro na pool: seu preço pode variar muito.',
-    very_low_liquidity: 'Quase nenhum dinheiro na pool: você pode perder muito negociando.',
-    new_pool: 'O mercado dele tem menos de uma semana.',
-    low_trust_score: 'Nota de confiança baixa no GeckoTerminal.',
-    not_enough_data: 'Não há dados suficientes para avaliar este token.',
-  }
+  const T = EN ? COPY.en : COPY.pt
+  const INK = { green: 'green', yellow: 'amber', red: 'red' }
   const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 
   function scoreRisk(input) {
@@ -91,15 +132,15 @@
   const usd = (n) =>
     n === null || n === undefined
       ? '—'
-      : new Intl.NumberFormat('pt-BR', {
+      : new Intl.NumberFormat(LOCALE, {
           style: 'currency',
           currency: 'USD',
           notation: n >= 100_000 ? 'compact' : 'standard',
           maximumFractionDigits: n >= 1 ? 0 : 6,
         }).format(n)
   const pct = (n) =>
-    n === null || n === undefined ? '—' : `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
-  const days = (n) => (n === null || n === undefined ? '—' : n < 1 ? 'menos de 1 dia' : `${Math.floor(n)} dias`)
+    n === null || n === undefined ? '—' : `${n.toLocaleString(LOCALE, { maximumFractionDigits: 1 })}%`
+  const days = (n) => (n === null || n === undefined ? '—' : n < 1 ? T.lessThanDay : `${Math.floor(n)} ${T.daysUnit}`)
   const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`
   const safeImg = (u) => (typeof u === 'string' && u.startsWith('https://') ? u : null)
 
@@ -134,14 +175,14 @@
       const res = await fetch(`/v1/risk/${encodeURIComponent(address)}`)
       if (run !== current) return
       if (res.status === 404) {
-        show(el('p', { class: 'verdict-error', text: 'Não achamos mercado para este endereço na Solana.' }))
+        show(el('p', { class: 'verdict-error', text: T.noMarket }))
         return
       }
       if (!res.ok) throw new Error(String(res.status))
       const data = await res.json()
       if (run !== current) return
       const { level, reasons } = scoreRisk(data)
-      const L = LEVEL[level]
+      const L = T.level[level]
       const img = safeImg(known?.imageUrl)
       const head = el(
         'div',
@@ -156,14 +197,14 @@
       )
       const facts = el('dl', { class: 'facts' })
       for (const [k, v] of [
-        ['Dinheiro na pool', usd(data.liquidityUsd)],
-        ['10 maiores carteiras', pct(data.top10Pct)],
-        ['Idade do mercado', days(data.poolAgeDays)],
+        [T.facts[0], usd(data.liquidityUsd)],
+        [T.facts[1], pct(data.top10Pct)],
+        [T.facts[2], days(data.poolAgeDays)],
       ])
         facts.append(el('div', {}, el('dt', { text: k }), el('dd', { text: v })))
       const list = el('ul', { class: 'reasons' })
-      for (const r of reasons) list.append(el('li', { text: REASON[r] ?? r }))
-      if (!reasons.length) list.append(el('li', { text: 'Nenhuma das armadilhas que o Salvio confere apareceu.' }))
+      for (const r of reasons) list.append(el('li', { text: T.reason[r] ?? r }))
+      if (!reasons.length) list.append(el('li', { text: T.noTraps }))
       show(
         head,
         el('div', { class: 'perf' }),
@@ -173,11 +214,11 @@
         facts,
         el('div', { class: 'perf' }),
         list,
-        el('div', { class: `stamp stamp-${L.ink}`, 'aria-hidden': 'true' }, el('span', { text: L.stamp })),
+        el('div', { class: `stamp stamp-${INK[level]}`, 'aria-hidden': 'true' }, el('span', { text: L.stamp })),
       )
     } catch {
       if (run !== current) return
-      show(el('p', { class: 'verdict-error', text: 'Não deu para checar agora. Tente de novo em instantes.' }))
+      show(el('p', { class: 'verdict-error', text: T.failed }))
     }
   }
 
@@ -207,9 +248,7 @@
       )
       check(top[0].address, top[0])
     } catch {
-      chips.replaceChildren(
-        el('span', { class: 'chip chip-loading', text: 'Os mais buscados não carregaram. Cole um endereço.' }),
-      )
+      chips.replaceChildren(el('span', { class: 'chip chip-loading', text: T.trendingFailed }))
     }
   }
 
@@ -217,12 +256,20 @@
     e.preventDefault()
     const a = input.value.trim()
     if (!BASE58.test(a)) {
-      show(el('p', { class: 'verdict-error', text: 'Isso não parece um endereço de token da Solana.' }))
+      show(el('p', { class: 'verdict-error', text: T.notAddress }))
       input.focus()
       return
     }
     check(a)
   })
+
+  // Remember an explicit language pick, so the root page stops sending this visitor by browser language.
+  for (const a of document.querySelectorAll('[data-lang]'))
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('salvio-lang', a.dataset.lang)
+      } catch {}
+    })
 
   loadTrending()
 })()

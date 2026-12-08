@@ -10,7 +10,19 @@ describe('landing page', () => {
     const res = await web.request('/', {}, makeEnv())
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/html')
-    expect(await res.text()).toContain('O recibo antes do dinheiro sair.')
+    expect(await res.text()).toContain('Aprenda Solana fazendo.')
+  })
+
+  it('serves the English page at /en/', async () => {
+    const res = await web.request('/en/', {}, makeEnv())
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('Learn Solana by doing.')
+  })
+
+  it('sends /en to /en/ so the page and its links resolve', async () => {
+    const res = await web.request('/en', { redirect: 'manual' }, makeEnv())
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe('/en/')
   })
 
   it('serves its stylesheet, script and fonts', async () => {
