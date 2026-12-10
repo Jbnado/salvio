@@ -3,6 +3,7 @@ import { isValidSolanaAddress } from './address'
 import {
   createPracticeWallet,
   loadPracticeMode,
+  practiceSwitch,
   loadPracticeWallet,
   PRACTICE_FAUCET_SOL,
   PRACTICE_FEE_SOL,
@@ -65,5 +66,18 @@ describe('practice storage', () => {
     expect(await loadPracticeMode()).toBe('devnet')
     await AsyncStorage.setItem('practice:mode:v1', 'junk')
     expect(await loadPracticeMode()).toBe('sim')
+  })
+})
+
+describe('practiceSwitch', () => {
+  it('waits for the person to turn on test mode in the wallet before using Devnet', () => {
+    expect(practiceSwitch('sim', 'devnet')).toEqual({ apply: false, guide: 'on' })
+  })
+  it('goes back to the practice wallet at once and reminds to turn test mode off', () => {
+    expect(practiceSwitch('devnet', 'sim')).toEqual({ apply: true, guide: 'off' })
+  })
+  it('does nothing when the mode is already picked', () => {
+    expect(practiceSwitch('sim', 'sim')).toEqual({ apply: false, guide: null })
+    expect(practiceSwitch('devnet', 'devnet')).toEqual({ apply: false, guide: null })
   })
 })

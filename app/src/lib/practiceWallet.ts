@@ -95,3 +95,16 @@ export async function loadPracticeMode(): Promise<PracticeMode> {
 export async function savePracticeMode(m: PracticeMode): Promise<void> {
   await AsyncStorage.setItem(MODE_KEY, m)
 }
+
+/**
+ * Picking a practice mode in Settings. Devnet only takes effect once the person says the wallet is on the
+ * test network (otherwise Phantom blocks the practice transaction as "malicious"); going back to the practice
+ * wallet is immediate, with a reminder to turn test mode off so real-money screens can connect again.
+ */
+export function practiceSwitch(
+  current: PracticeMode,
+  picked: PracticeMode,
+): { apply: boolean; guide: 'on' | 'off' | null } {
+  if (current === picked) return { apply: false, guide: null }
+  return picked === 'devnet' ? { apply: false, guide: 'on' } : { apply: true, guide: 'off' }
+}

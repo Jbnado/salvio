@@ -12,6 +12,7 @@ import { Banner, Body, Button, Card, Row, Small } from '../../../ui/kit'
 import { colors, family, font, radius } from '../../../ui/theme'
 import { QrScanner } from '../../scanner/QrScanner'
 import { WalletAppLinks } from '../../../components/WalletAppLinks'
+import { WalletSteps } from '../../../components/WalletNetworkGuide'
 import { usePracticeMode } from '../../../state/practiceMode'
 import { ActionError, LESSON_SEND_SOL, runAction, type ActionResult } from '../actions'
 import { practiceApproval, runPracticeAction, type Approval } from '../practiceActions'
@@ -137,7 +138,17 @@ export function DoCard({ action, promptKey, state, onStart, onOk, onFailed }: Pr
         <Card>
           <Row>
             <MaterialIcons name="swap-horiz" size={22} color={colors.primary} />
-            <Small style={styles.flex}>{t('do.devnetTip')}</Small>
+            <Body style={[styles.flex, styles.bold]}>{t('do.devnetTip')}</Body>
+          </Row>
+          <WalletSteps guide="on" />
+        </Card>
+      )}
+
+      {!sim && action === 'receive_faucet' && (
+        <Card>
+          <Row>
+            <MaterialIcons name="info-outline" size={22} color={colors.primary} />
+            <Small style={styles.flex}>{t('do.receive.devnetBalance')}</Small>
           </Row>
         </Card>
       )}

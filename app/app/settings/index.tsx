@@ -3,7 +3,9 @@ import { backOr } from '@/src/lib/nav'
 import { type PropsWithChildren, useState } from 'react'
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoAttribution } from '@/src/components/CoinGeckoAttribution'
+import { WalletNetworkGuide } from '@/src/components/WalletNetworkGuide'
 import { CURRENCIES } from '@/src/lib/currency'
+import { practiceSwitch, type PracticeMode } from '@/src/lib/practiceWallet'
 import { t, useLocale } from '@/src/lib/i18n'
 import { useCurrency } from '@/src/state/currency'
 import { usePracticeMode } from '@/src/state/practiceMode'
@@ -20,6 +22,12 @@ export default function SettingsScreen() {
   const [practice, setPractice] = usePracticeMode()
   const [currency, setCurrency] = useCurrency()
   const [open, setOpen] = useState<Open>(null)
+  const [guide, setGuide] = useState<'on' | 'off' | null>(null)
+  const pickPractice = (m: PracticeMode) => {
+    const s = practiceSwitch(practice, m)
+    if (s.apply) setPractice(m)
+    setGuide(s.guide)
+  }
   const toggle = (o: Open) => setOpen((cur) => (cur === o ? null : o))
 
   return (
@@ -68,11 +76,15 @@ export default function SettingsScreen() {
           onPress={() => toggle('practice')}
         >
           <View style={styles.chips}>
-            <Chip label={t('settings.practice.sim')} selected={practice === 'sim'} onPress={() => setPractice('sim')} />
+            <Chip
+              label={t('settings.practice.sim')}
+              selected={practice === 'sim'}
+              onPress={() => pickPractice('sim')}
+            />
             <Chip
               label={t('settings.practice.devnet')}
               selected={practice === 'devnet'}
-              onPress={() => setPractice('devnet')}
+              onPress={() => pickPractice('devnet')}
             />
           </View>
           <Small>{t('settings.practice.body')}</Small>
@@ -105,6 +117,14 @@ export default function SettingsScreen() {
 
       <Small>{t('settings.disclaimer')}</Small>
       <CoinGeckoAttribution />
+      <WalletNetworkGuide
+        guide={guide}
+        onConfirm={() => {
+          if (guide === 'on') setPractice('devnet')
+          setGuide(null)
+        }}
+        onClose={() => setGuide(null)}
+      />
     </Screen>
   )
 }
