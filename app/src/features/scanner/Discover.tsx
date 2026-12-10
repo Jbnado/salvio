@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RiskLight } from '../../components/RiskLight'
 import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api'
 import { isNewToken, launchCheck, sinceLabel } from '../../lib/discover'
@@ -19,12 +20,15 @@ export function SearchResults({ query, onPick }: { query: string; onPick: Pick }
     staleTime: 600_000,
   })
   return (
-    <Section title={t('discover.results')} loading={q.isLoading} failed={q.isError}>
-      {q.data?.length === 0 && <Body muted>{t('discover.none')}</Body>}
-      {q.data?.map((tk) => (
-        <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
-      ))}
-    </Section>
+    <>
+      <Section title={t('discover.results')} loading={q.isLoading} failed={q.isError}>
+        {q.data?.length === 0 && <Body muted>{t('discover.none')}</Body>}
+        {q.data?.map((tk) => (
+          <MarketRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
+        ))}
+      </Section>
+      <CoinGeckoAttribution />
+    </>
   )
 }
 
@@ -54,6 +58,7 @@ export function DiscoverHome({ onPick }: { onPick: Pick }) {
           <LaunchRow key={tk.address} token={tk} onPress={() => onPick(tk.address)} />
         ))}
       </Section>
+      <CoinGeckoAttribution />
     </>
   )
 }

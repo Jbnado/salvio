@@ -1,6 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { CoinGeckoAttribution } from '../../../components/CoinGeckoAttribution'
 import { formatAmount, shortAddress } from '../../../lib/format'
 import { t } from '../../../lib/i18n'
 import { Body, Button, Mono, Perforation, PracticeMark, Row, Small, Title } from '../../../ui/kit'
@@ -71,6 +72,7 @@ function Content({ approval }: { approval: Approval }) {
             <Line label={t('practice.sheet.fee')} value={`${formatAmount(approval.feeSol)} SOL`} />
             <Line label={t('practice.sheet.network')} value={t('practice.sheet.networkValue')} />
           </View>
+          {approval.kind !== 'send' && <CoinGeckoAttribution />}
         </>
       )}
     </View>

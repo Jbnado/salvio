@@ -13,6 +13,7 @@ import { artFor } from '../../ui/art/names'
 import { Banner, Body, Button, Card, PracticeMark, ProgressBar, Row, Screen, Small, Title } from '../../ui/kit'
 import { colors, font } from '../../ui/theme'
 import { DEVNET, explorerTx } from '../../wallet/WalletProviders'
+import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import type { ActionResult } from './actions'
 import { DoCard } from './cards/DoCard'
 import { LearnCard } from './cards/LearnCard'
@@ -168,6 +169,7 @@ function TxSuccess({ result }: { result: ActionResult }) {
             })
           : t(result.practice ? 'do.success.practice' : 'do.success')}
       </Banner>
+      {result.simulated && <CoinGeckoAttribution />}
       {result.signature && !result.practice && (
         <Button
           kind="ghost"
