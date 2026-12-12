@@ -10,13 +10,13 @@ describe('landing page', () => {
     const res = await web.request('/', {}, makeEnv())
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/html')
-    expect(await res.text()).toContain('Aprenda Solana fazendo.')
+    expect(await res.text()).toContain('O jeito certo de começar em cripto')
   })
 
   it('serves the English page at /en/', async () => {
     const res = await web.request('/en/', {}, makeEnv())
     expect(res.status).toBe(200)
-    expect(await res.text()).toContain('Learn Solana by doing.')
+    expect(await res.text()).toContain('The right way to start with crypto')
   })
 
   it('sends /en to /en/ so the page and its links resolve', async () => {
