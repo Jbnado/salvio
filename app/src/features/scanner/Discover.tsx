@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RiskLight } from '../../components/RiskLight'
+import { TokenLogo } from '../../components/TokenLogo'
 import { getRadar, getTrending, searchTokens, type FoundToken, type LaunchedToken } from '../../lib/api'
 import { isNewToken, launchCheck, sinceLabel } from '../../lib/discover'
 import { formatPct } from '../../lib/format'
 import { t } from '../../lib/i18n'
 import { Body, Card, Perforation, Small } from '../../ui/kit'
-import { colors, family, radius, space } from '../../ui/theme'
+import { colors, family, space } from '../../ui/theme'
 import { useMoney } from '../../state/currency'
 
 type Pick = (address: string) => void
@@ -88,21 +89,6 @@ function Section({
   )
 }
 
-/** The first letter sits under the logo, so a logo that fails to load still leaves something to recognize. */
-function Logo({ uri, symbol }: { uri: string | null; symbol: string }) {
-  return (
-    <View style={[styles.logo, styles.logoBlank]}>
-      <Text style={styles.logoLetter}>{initial(symbol)}</Text>
-      {uri && <Image source={{ uri }} style={[styles.logoImg, StyleSheet.absoluteFill]} />}
-    </View>
-  )
-}
-
-const initial = (symbol: string) => {
-  const chars = Array.from(symbol) // whole emoji, not half of one
-  return (chars.find((c) => /[A-Za-z0-9]/.test(c)) ?? chars[0] ?? '?').toUpperCase()
-}
-
 function RowShell({
   token,
   onPress,
@@ -120,7 +106,7 @@ function RowShell({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Logo uri={token.imageUrl} symbol={token.symbol} />
+      <TokenLogo uri={token.imageUrl} />
       <View style={styles.names}>
         <Text style={styles.symbol} numberOfLines={1}>
           {token.symbol}
@@ -184,10 +170,6 @@ const styles = StyleSheet.create({
   sectionTitle: { fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, minHeight: 52 },
   pressed: { opacity: 0.7 },
-  logo: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.primarySoft, overflow: 'hidden' },
-  logoImg: { width: 36, height: 36, borderRadius: radius.pill },
-  logoBlank: { alignItems: 'center', justifyContent: 'center' },
-  logoLetter: { fontFamily: family.bold, color: colors.primary, fontSize: 16 },
   names: { flex: 1, minWidth: 0 },
   symbol: { fontFamily: family.bold, fontSize: 16, color: colors.text },
   name: { fontSize: 13, color: colors.textSubtle, fontFamily: family.regular },

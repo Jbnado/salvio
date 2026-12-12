@@ -5,12 +5,13 @@ import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import * as Clipboard from 'expo-clipboard'
 import { router } from 'expo-router'
 import { type ComponentProps, useEffect, useState } from 'react'
-import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import QRCode from 'react-qr-code'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { OWNER_KEY } from '../../background/daily'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RealMoneyBanner } from '../../components/RealMoneyBanner'
+import { TokenLogo } from '../../components/TokenLogo'
 import { WalletAppLinks } from '../../components/WalletAppLinks'
 import { lessonById, REQUIRED_IDS } from '../../lessons'
 import { getTrending } from '../../lib/api'
@@ -114,7 +115,7 @@ export function HomeScreen() {
               <MaterialIcons name="lock" size={22} color={colors.realMoney} />
               <Body style={styles.bold}>{t('learn.realMode.title')}</Body>
             </View>
-            <Body muted>{t('learn.realMode.locked')}</Body>
+            <Body muted>{t('learn.realMode.locked', { count: REQUIRED_IDS.length })}</Body>
             <Button label={t('home.learnFirst')} onPress={() => router.push('/learn')} />
             <Button
               kind="ghost"
@@ -316,9 +317,7 @@ function TokensCard({ holdings, hiddenCount, masked }: { holdings: Holding[]; hi
             onPress={() => router.push({ pathname: '/scan', params: { address: h.mint } })}
             style={({ pressed }) => [styles.tokenRow, pressed && styles.pressed]}
           >
-            <View style={styles.tokenLogo}>
-              <Text style={styles.tokenLetter}>{h.symbol.slice(0, 1).toUpperCase()}</Text>
-            </View>
+            <TokenLogo uri={h.imageUrl} size={40} />
             <View style={styles.flex}>
               <Body style={styles.bold}>{h.symbol}</Body>
               <Mono style={styles.addr}>{masked ? '•••' : formatAmount(h.amount)}</Mono>
@@ -386,12 +385,7 @@ function TrendingStrip() {
               onPress={() => router.push({ pathname: '/scan', params: { address: tk.address } })}
               style={({ pressed }) => [styles.mini, pressed && styles.pressed]}
             >
-              <View style={styles.miniLogo}>
-                <Text style={styles.miniLetter}>{tk.symbol.slice(0, 1).toUpperCase()}</Text>
-                {tk.imageUrl && (
-                  <Image source={{ uri: tk.imageUrl }} style={[styles.miniImg, StyleSheet.absoluteFill]} />
-                )}
-              </View>
+              <TokenLogo uri={tk.imageUrl} size={32} />
               <Text style={styles.miniSymbol} numberOfLines={1}>
                 {tk.symbol}
               </Text>
@@ -469,15 +463,6 @@ const styles = StyleSheet.create({
   shortcutHighlight: { backgroundColor: colors.primarySoft },
   shortcutCircleOn: { backgroundColor: colors.primary },
   shortcutLabel: { fontFamily: family.medium, fontSize: 12, color: colors.text },
-  tokenLogo: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tokenLetter: { fontFamily: family.bold, fontSize: 16, color: colors.primary },
   off: { opacity: 0.35 },
   pressed: { opacity: 0.7 },
   lockedSlip: { backgroundColor: colors.realMoneySoft },
@@ -503,17 +488,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  miniLogo: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  miniImg: { width: 32, height: 32, borderRadius: radius.pill },
-  miniLetter: { fontFamily: family.bold, color: colors.primary },
   miniSymbol: { fontFamily: family.bold, fontSize: 14, color: colors.text },
   newTag: {
     alignSelf: 'flex-start',

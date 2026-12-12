@@ -39,9 +39,9 @@ describe('i18n', () => {
   })
 
   it('attribution text is exact', () => {
-    expect(t('attribution.coingecko')).toBe('Data by CoinGecko API')
+    expect(t('attribution.coingecko')).toBe('Powered by Coingecko API')
     setLocale('pt')
-    expect(t('attribution.coingecko')).toBe('Data by CoinGecko API')
+    expect(t('attribution.coingecko')).toBe('Powered by Coingecko API')
   })
 })
 

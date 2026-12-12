@@ -7,7 +7,14 @@ export const JUP_MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 export const DEFAULT_WATCHLIST = [SOL_MINT, USDC_MINT, BONK_MINT, JUP_MINT]
 export const LAMPORTS_PER_SOL = 1_000_000_000
 
-export type Holding = { mint: string; symbol: string; amount: number; usd: number | null; change24hPct: number | null }
+export type Holding = {
+  mint: string
+  symbol: string
+  imageUrl: string | null
+  amount: number
+  usd: number | null
+  change24hPct: number | null
+}
 
 const shortMint = (m: string) => `${m.slice(0, 4)}…${m.slice(-4)}`
 
@@ -33,6 +40,7 @@ export function mergeBalances(
       return {
         mint: e.mint,
         symbol: s?.symbol ?? (e.mint === SOL_MINT ? 'SOL' : shortMint(e.mint)),
+        imageUrl: s?.imageUrl ?? null,
         amount: e.uiAmount,
         usd: price === null ? null : e.uiAmount * price,
         change24hPct: s?.change24hPct ?? null,

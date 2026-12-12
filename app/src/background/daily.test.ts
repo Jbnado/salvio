@@ -71,7 +71,9 @@ describe('runDaily', () => {
   })
 
   it('uses the saved wallet when there is one', async () => {
-    const d = deps({ fetchHoldings: async () => [{ mint: 'a', symbol: 'SOL', amount: 1, usd: 50, change24hPct: 0 }] })
+    const d = deps({
+      fetchHoldings: async () => [{ mint: 'a', symbol: 'SOL', imageUrl: null, amount: 1, usd: 50, change24hPct: 0 }],
+    })
     await d.setItem('owner:mainnet', 'OWNER')
     await runDaily(d)
     expect(d.sent[0]).toMatchObject({ titleKey: 'daily.wallet.flat', vars: { total: '$50.00' } })
@@ -79,7 +81,9 @@ describe('runDaily', () => {
 
   it('the wallet watchdog warns once a day about a held token big wallets are dumping, and saves what it saw', async () => {
     const d = deps({
-      fetchHoldings: async () => [{ mint: 'MEME', symbol: 'MEME', amount: 1000, usd: 80, change24hPct: -3 }],
+      fetchHoldings: async () => [
+        { mint: 'MEME', symbol: 'MEME', imageUrl: null, amount: 1000, usd: 80, change24hPct: -3 },
+      ],
       fetchSignals: async () => ({
         holdersNow: 500,
         holdersChange7dPct: 1,

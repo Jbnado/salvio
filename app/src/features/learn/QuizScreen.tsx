@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RiskLight } from '../../components/RiskLight'
+import { TokenLogo } from '../../components/TokenLogo'
 import { returnTo } from '../../lib/nav'
 import { getQuiz } from '../../lib/api'
 import { t, useLocale } from '../../lib/i18n'
@@ -79,11 +80,7 @@ export function QuizScreen() {
       <Small>{t('quiz.counter', { n: index + 1, total: tokens.length })}</Small>
       <Card>
         <Row>
-          {token.imageUrl ? (
-            <Image source={{ uri: token.imageUrl }} style={styles.logo} />
-          ) : (
-            <View style={[styles.logo, styles.noLogo]} />
-          )}
+          <TokenLogo uri={token.imageUrl} size={44} />
           <View style={styles.flex}>
             <Body style={styles.symbol}>{token.symbol}</Body>
             <Small>{token.name}</Small>
@@ -193,6 +190,4 @@ const styles = StyleSheet.create({
   rulesHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 },
   link: { color: colors.primary, fontWeight: '700' },
   score: { fontSize: 44, lineHeight: 52, letterSpacing: -1.5, color: colors.primary },
-  logo: { width: 44, height: 44, borderRadius: 22 },
-  noLogo: { backgroundColor: colors.border },
 })

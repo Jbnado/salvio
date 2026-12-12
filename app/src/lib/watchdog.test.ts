@@ -8,6 +8,7 @@ const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 const h = (mint: string, symbol: string, usd: number | null): Holding => ({
   mint,
   symbol,
+  imageUrl: null,
   amount: 1,
   usd,
   change24hPct: 0,

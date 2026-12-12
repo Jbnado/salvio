@@ -107,7 +107,11 @@ export function HomeScreen() {
           <MaterialIcons name={progress.realModeUnlocked ? 'lock-open' : 'lock'} size={22} color={colors.realMoney} />
           <Body style={styles.bold}>{t('learn.realMode.title')}</Body>
         </Row>
-        <Body muted>{progress.realModeUnlocked ? t('learn.realMode.unlocked') : t('learn.realMode.locked')}</Body>
+        <Body muted>
+          {progress.realModeUnlocked
+            ? t('learn.realMode.unlocked')
+            : t('learn.realMode.locked', { count: REQUIRED_IDS.length })}
+        </Body>
         {progress.realModeUnlocked ? (
           <Button label={t('learn.realMode.open')} onPress={() => router.push('/wallet')} />
         ) : (

@@ -49,7 +49,7 @@ describe('mergeBalances', () => {
 
   it('includes SOL from lamports', () => {
     const h = mergeBalances([], 1_500_000_000, [snap(SOL_MINT, 'SOL', 100, -2)])
-    expect(h).toEqual([{ mint: SOL_MINT, symbol: 'SOL', amount: 1.5, usd: 150, change24hPct: -2 }])
+    expect(h).toEqual([{ mint: SOL_MINT, symbol: 'SOL', imageUrl: null, amount: 1.5, usd: 150, change24hPct: -2 }])
   })
 
   it('adds up several accounts of the same mint into one holding', () => {
@@ -61,7 +61,13 @@ describe('mergeBalances', () => {
       0,
       [snap(USDC, 'USDC', 1)],
     )
-    expect(h).toEqual([{ mint: USDC, symbol: 'USDC', amount: 5, usd: 5, change24hPct: 1 }])
+    expect(h).toEqual([{ mint: USDC, symbol: 'USDC', imageUrl: null, amount: 5, usd: 5, change24hPct: 1 }])
+  })
+
+  it("keeps the token's logo from its snapshot", () => {
+    const logo = 'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png'
+    const h = mergeBalances([{ mint: USDC, uiAmount: 1 }], 0, [{ ...snap(USDC, 'USDC', 1), imageUrl: logo }])
+    expect(h[0].imageUrl).toBe(logo)
   })
 
   it('skips zero-amount token accounts', () => {

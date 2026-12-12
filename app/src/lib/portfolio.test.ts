@@ -18,6 +18,7 @@ const snap = (
 const hold = (symbol: string, usd: number | null, change24hPct: number | null): Holding => ({
   mint: symbol,
   symbol,
+  imageUrl: null,
   amount: 1,
   usd,
   change24hPct,
