@@ -100,6 +100,8 @@
   --fg-2: #55545f;
   --fg-3: #6e6d7a;
   --rule: #eceaf1;
+  /* Icons in tinted circles: the app's violet on light pages, a lighter one on dark. */
+  --ic: #7b3ff2;
 }
 html[data-theme='dark'] {
   --page: #16121f;
@@ -107,6 +109,7 @@ html[data-theme='dark'] {
   --fg-2: #d9d4e6;
   --fg-3: #a8a2ba;
   --rule: #2e2640;
+  --ic: #b394ff;
 }
 
 * {
@@ -192,18 +195,17 @@ html.lenis body {
   flex: 1;
 }
 .brand {
+  display: block;
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: var(--ink);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-weight: 800;
-  font-size: 22px;
+  overflow: hidden;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+.brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .pill-link {
   height: 46px;
@@ -227,6 +229,7 @@ html.lenis body {
 .pill-link.lang {
   background: var(--ink);
   color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
 }
 html[data-theme='dark'] .pill-link.lang {
   background: transparent;
@@ -274,14 +277,73 @@ html[data-nav='hero'] .pill-link.apk {
   letter-spacing: -0.01em;
   color: var(--fg);
 }
-.list {
+/* Bullets with a real icon each (a Material icon or a token's logo) in a tinted circle. */
+.ilist {
   margin: 0;
-  padding-left: 20px;
-  font-size: 18px;
-  line-height: 1.4;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.ilist li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ilist .ii {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ic) 14%, transparent);
+  color: var(--ic);
+}
+.ilist .ii img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.fchips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fchips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+}
+.fchips .fi {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ic) 14%, transparent);
+  color: var(--ic);
+}
+.fchips .fi img {
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 .btn {
   height: 42px;
@@ -648,13 +710,10 @@ html[data-nav='hero'] .pill-link.apk {
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  color: #fff;
+  display: block;
   flex: 0 0 auto;
-  font-size: 17px;
+  object-fit: cover;
+  background: #f6f5f8;
 }
 .m-attr {
   font-size: 12px;
@@ -751,7 +810,7 @@ html[data-nav='hero'] .pill-link.apk {
   }
   48%,
   70% {
-    transform: translateY(-270px);
+    transform: translateY(-336px);
   }
   96%,
   100% {
@@ -814,15 +873,29 @@ html[data-nav='hero'] .pill-link.apk {
     bob 5.5s ease-in-out calc(var(--d) + 0.7s) infinite;
 }
 .toast .ti {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+.toast .ti img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+}
+.toast .ti i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-weight: 800;
-  flex: 0 0 auto;
+  box-shadow: 0 0 0 2px #fff;
 }
 .toast b {
   display: block;
@@ -849,17 +922,25 @@ html[data-nav='hero'] .pill-link.apk {
 /* Live strip of the most searched tokens (filled by site.js). */
 .ticker {
   margin-top: 44px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 .ticker[hidden] {
   display: none;
 }
+.ticker-win {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
 .ticker-label {
   margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
   color: var(--fg-3);
+}
+.ticker-label svg {
+  color: #ff8a3d;
 }
 .ticker-track {
   display: flex;
@@ -896,11 +977,20 @@ html[data-nav='hero'] .pill-link.apk {
   background: rgba(255, 255, 255, 0.12);
 }
 .tick img,
-.tick .dot {
+.tick .tok {
   width: 36px;
   height: 36px;
   border-radius: 999px;
   object-fit: cover;
+}
+/* A token without a logo gets the generic token icon, never its first letter. */
+.tok {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--violet-soft);
+  color: var(--violet);
 }
 .tick b {
   font-weight: 600;
@@ -954,13 +1044,12 @@ html.js .sec:not(.on) .ring {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-weight: 800;
 }
 .verdict-block b {
   display: block;
   font-size: 16px;
 }
-.verdict-block span.m {
+.verdict-block .vm {
   display: block;
   font-size: 13px;
   line-height: 1.4;
@@ -1031,7 +1120,7 @@ html.js .sec:not(.on) .ring {
   gap: 12px;
 }
 .token-head img,
-.token-head .dot {
+.token-head .tok {
   width: 44px;
   height: 44px;
   border-radius: 999px;
@@ -1130,6 +1219,127 @@ html.js .sec:not(.on) .ring {
   font-weight: 700;
   letter-spacing: -3px;
 }
+.sq-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.zero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 26px 14px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  box-shadow: 0 16px 40px rgba(30, 10, 60, 0.25);
+}
+.square.addr {
+  align-items: flex-start;
+  gap: 12px;
+}
+.addr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.addr-row.ok svg {
+  color: var(--green);
+}
+.addr-row.bad svg {
+  color: var(--red);
+}
+.addr-row .diff {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--red-soft);
+  color: var(--red);
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+  font-size: 13px;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.pair img {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+}
+.pair i {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  margin: 0 -7px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #7a4a00;
+  box-shadow: 0 4px 12px rgba(122, 74, 0, 0.18);
+}
+.notifs {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notif {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(40, 20, 80, 0.15);
+}
+.notif img {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.notif .thumb {
+  border-radius: 999px;
+}
+.notif span {
+  flex: 1;
+  min-width: 0;
+}
+.notif b {
+  display: block;
+  font-size: 13px;
+}
+.notif small {
+  display: block;
+  font-size: 12px;
+  color: var(--subtle);
+}
 
 /* Live demo */
 .demo-form {
@@ -1169,7 +1379,8 @@ html.js .sec:not(.on) .ring {
   gap: 8px;
   cursor: pointer;
 }
-.chip img {
+.chip img,
+.chip .tok {
   width: 22px;
   height: 22px;
   border-radius: 999px;
@@ -1234,12 +1445,29 @@ html.js .sec:not(.on) .ring {
   justify-content: space-between;
   text-decoration: none;
 }
+.stat-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 .stat b {
   font-size: 56px;
   font-weight: 700;
   letter-spacing: -2px;
 }
-.stat span {
+.stat .si {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ic) 16%, transparent);
+  color: var(--ic);
+}
+.stat .cap {
   font-size: 15px;
   line-height: 1.4;
   color: var(--fg-2);
@@ -1249,12 +1477,86 @@ html.js .sec:not(.on) .ring {
   color: #fff;
   box-shadow: none;
 }
-.stat.cta span {
+.stat.cta .cap {
   color: #fff;
   font-size: 30px;
   letter-spacing: -0.02em;
 }
-.stat.cta b {
+.stat.cta > img {
+  width: 104px;
+  height: 104px;
+  border-radius: 28px;
+  box-shadow: 0 18px 40px rgba(20, 8, 50, 0.4);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stat.cta:hover > img {
+  transform: translateY(-6px);
+}
+/* The small drawings in the number cards; they come in one by one when the section arrives. */
+.art {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eps i,
+.steps i {
+  font-style: normal;
+  transition:
+    opacity 0.4s,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--n) * 70ms + 0.3s);
+}
+html.js .sec:not(.on) .eps i,
+html.js .sec:not(.on) .steps i {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.eps i {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--violet-2) 16%, transparent);
+  color: var(--fg-2);
+  font-size: 11px;
+}
+.sign {
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #9b6bff, #7b3ff2);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 8px 20px rgba(123, 63, 242, 0.3);
+}
+.steps i {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg-3);
+}
+.steps i.done {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.steps i.now {
+  background: var(--violet);
+  color: #fff;
+}
+.cta-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.cta-foot b {
+  margin-left: auto;
   font-size: 40px;
   letter-spacing: 0;
 }
@@ -1286,6 +1588,7 @@ html:not(.fx) .footer {
   --fg-2: #d9d4e6;
   --fg-3: #a8a2ba;
   --rule: #2e2640;
+  --ic: #b394ff;
   background: var(--ink);
   color: #fff;
 }
@@ -1420,6 +1723,10 @@ html.fx .portal .phone {
   .ticker-track {
     flex-wrap: wrap;
     width: auto;
+  }
+  .eps i,
+  .steps i {
+    transition: none;
   }
   body {
     transition: none;

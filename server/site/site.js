@@ -93,7 +93,16 @@
   }
   const T = EN ? COPY.en : COPY.pt
   const DOT = { green: 'green', yellow: 'amber', red: 'red' }
-  const ICON = { green: '✓', yellow: '!', red: '✕' }
+  // Material icons (round), the set the app draws with: one per verdict, and coins for a token with no logo.
+  const ICON = {
+    green:
+      '<path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41L9 16.17z"/>',
+    yellow:
+      '<circle cx="12" cy="19" r="2"/><path d="M12 3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2s2-.9 2-2V5c0-1.1-.9-2-2-2z"/>',
+    red: '<path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/>',
+    token:
+      '<path d="M15 4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zM3 12c0-2.39 1.4-4.46 3.43-5.42.34-.16.57-.47.57-.84v-.19c0-.68-.71-1.11-1.32-.82C2.92 5.99 1 8.77 1 12s1.92 6.01 4.68 7.27c.61.28 1.32-.14 1.32-.82v-.18c0-.37-.23-.69-.57-.85A5.994 5.994 0 0 1 3 12z"/>',
+  }
   const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 
   function scoreRisk(input) {
@@ -156,6 +165,16 @@
     for (const kid of kids) if (kid) n.append(kid)
     return n
   }
+  function icon(name, size, cls) {
+    const n = el('span', { class: cls, 'aria-hidden': 'true' })
+    n.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${ICON[name]}</svg>`
+    return n
+  }
+  // The token's logo, or the coins icon when it has none.
+  const tokenLogo = (img, size) =>
+    img
+      ? el('img', { src: img, alt: '', width: String(size), height: String(size), loading: 'lazy' })
+      : icon('token', Math.round(size * 0.55), 'tok')
 
   const verdict = document.getElementById('verdict')
   const chips = document.getElementById('chips')
@@ -185,13 +204,10 @@
       if (run !== current) return
       const { level, reasons } = scoreRisk(data)
       const L = T.level[level]
-      const img = safeImg(known?.imageUrl)
       const head = el(
         'div',
         { class: 'token-head' },
-        img
-          ? el('img', { src: img, alt: '', width: '44', height: '44', loading: 'lazy' })
-          : el('span', { class: 'dot', style: 'background:var(--violet)', text: (data.symbol || '?').slice(0, 1) }),
+        tokenLogo(safeImg(known?.imageUrl), 44),
         el(
           'div',
           {},
@@ -202,8 +218,8 @@
       const block = el(
         'div',
         { class: `verdict-block v-${level}` },
-        el('span', { class: 'ic', 'aria-hidden': 'true', text: ICON[level] }),
-        el('span', {}, el('b', { text: L.word }), el('span', { class: 'm', text: L.meaning })),
+        icon(level, 22, 'ic'),
+        el('span', {}, el('b', { text: L.word }), el('span', { class: 'vm', text: L.meaning })),
       )
       const facts = el('dl', { class: 'facts' })
       for (const [k, v] of [
@@ -229,14 +245,11 @@
     const track = document.getElementById('ticker-track')
     if (!box || !track || list.length < 3) return
     const item = (t) => {
-      const img = safeImg(t.imageUrl)
       const fresh = t.createdAt && Date.now() - Date.parse(t.createdAt) < 7 * DAY
       const b = el(
         'button',
         { class: 'tick', type: 'button' },
-        img
-          ? el('img', { src: img, alt: '', width: '36', height: '36', loading: 'lazy' })
-          : el('span', { class: 'dot', style: 'background:var(--violet)', text: t.symbol.slice(0, 1) }),
+        tokenLogo(safeImg(t.imageUrl), 36),
         el(
           'span',
           {},
@@ -273,11 +286,10 @@
       if (!top.length) throw new Error('empty')
       chips.replaceChildren(
         ...top.map((t) => {
-          const img = safeImg(t.imageUrl)
           const b = el(
             'button',
             { class: 'chip', type: 'button', 'aria-pressed': 'false' },
-            img ? el('img', { src: img, alt: '', width: '26', height: '26', loading: 'lazy' }) : null,
+            tokenLogo(safeImg(t.imageUrl), 26),
             el('span', { text: t.symbol }),
           )
           b.dataset.address = t.address
