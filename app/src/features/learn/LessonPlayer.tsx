@@ -164,7 +164,7 @@ function TxSuccess({ result }: { result: ActionResult }) {
       <Banner tone="success">
         {result.simulated
           ? t(result.practice ? 'do.simulated.practice' : 'do.simulated', {
-              sol: result.simulated.amountSol,
+              sol: formatAmount(result.simulated.amountSol),
               usdc: formatAmount(result.simulated.outUsdc),
             })
           : t(result.practice ? 'do.success.practice' : 'do.success')}

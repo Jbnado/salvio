@@ -14,7 +14,7 @@ import { MAINNET } from '../wallet/networks'
 import { GAINERS_KEY } from '../widget/gainers'
 import { GainersWidget, GAINERS_WIDGET_NAME } from '../widget/GainersWidget'
 import { PortfolioWidget, WIDGET_NAME } from '../widget/PortfolioWidget'
-import { type DailyDeps, runDaily, SUMMARY_KEY } from './daily'
+import { type DailyDeps, notificationContent, runDaily, SUMMARY_KEY } from './daily'
 
 export const DAILY_TASK = 'salvio-daily'
 export const CHANNEL_ID = 'daily'
@@ -34,7 +34,7 @@ export function realDailyDeps(): DailyDeps {
       const { status } = await Notifications.getPermissionsAsync()
       if (status !== 'granted') return // user said no: the app keeps working without notifications
       await Notifications.scheduleNotificationAsync({
-        content: { title: t(n.titleKey, n.vars), body: t(n.bodyKey, n.vars), data: { url: n.url } },
+        content: notificationContent(n, t),
         trigger: { channelId: CHANNEL_ID },
       })
     },

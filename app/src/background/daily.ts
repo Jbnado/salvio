@@ -20,6 +20,19 @@ export type LocalNotification = {
   url: string
 }
 
+/** What the system shows. Every notification here carries CoinGecko data, so each one credits it in the subtitle. */
+export function notificationContent(
+  n: LocalNotification,
+  translate: (key: string, vars?: Record<string, string | number>) => string,
+) {
+  return {
+    title: translate(n.titleKey, n.vars),
+    body: translate(n.bodyKey, n.vars),
+    subtitle: translate('attribution.coingecko'),
+    data: { url: n.url },
+  }
+}
+
 /** Everything with side effects is injected so the schedule logic is testable and the same code runs in the app and in the background task. */
 export type DailyDeps = {
   now(): Date

@@ -1,4 +1,4 @@
-import { isDailyDue, localDay, runDaily, type DailyDeps } from './daily'
+import { isDailyDue, localDay, notificationContent, runDaily, type DailyDeps } from './daily'
 import type { TokenSnapshot } from '../lib/types'
 
 const snap = (address: string, symbol: string, change24hPct: number): TokenSnapshot => ({
@@ -138,5 +138,22 @@ describe('runDaily', () => {
     })
     await expect(runDaily(d)).resolves.toBeUndefined()
     expect(d.sent).toEqual([])
+  })
+})
+
+describe('notificationContent', () => {
+  it('credits CoinGecko on every notification, since all of them carry its data', () => {
+    const tr = (key: string, vars?: Record<string, string | number>) => (vars ? `${key}:${vars.symbol}` : key)
+    expect(
+      notificationContent(
+        { titleKey: 'alert.bigMove.title', bodyKey: 'alert.bigMove.body', vars: { symbol: 'BONK' }, url: 'salvio://x' },
+        tr,
+      ),
+    ).toEqual({
+      title: 'alert.bigMove.title:BONK',
+      body: 'alert.bigMove.body:BONK',
+      subtitle: 'attribution.coingecko',
+      data: { url: 'salvio://x' },
+    })
   })
 })
