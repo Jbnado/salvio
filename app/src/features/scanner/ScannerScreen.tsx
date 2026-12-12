@@ -92,7 +92,7 @@ export function ScannerScreen({ onClose, startWithCamera }: { onClose?: () => vo
 }
 
 const styles = StyleSheet.create({
-  container: { padding: space.xl, gap: space.lg, backgroundColor: colors.bg, flexGrow: 1 },
+  container: { padding: space.xl, gap: space.lg, flexGrow: 1 },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,

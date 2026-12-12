@@ -24,7 +24,7 @@ import { classifyTxError, connectErrorKey } from '../../lib/txErrors'
 import { loadWatchlist } from '../../lib/watchlist'
 import { useMoney } from '../../state/currency'
 import { useProgress } from '../../state/ProgressProvider'
-import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, Small } from '../../ui/kit'
+import { Banner, Body, Button, Card, Mono, Perforation, ProgressBar, ScreenGradient, Small } from '../../ui/kit'
 import { colors, family, radius, space } from '../../ui/theme'
 import { getTokensChunked, useWalletData } from '../real/walletData'
 import { WatchdogCard } from '../real/WatchdogCard'
@@ -83,6 +83,7 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenGradient />
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
@@ -90,16 +91,8 @@ export function HomeScreen() {
         }
       >
         <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('tab.settings')}
-            onPress={() => router.push('/settings')}
-            style={styles.avatar}
-          >
-            <MaterialIcons name="person" size={26} color={colors.onPrimary} />
-          </Pressable>
           <View style={styles.flex}>
-            <Text style={styles.hello}>{t('home.hello')}</Text>
+            <Text style={styles.hello}>{t('tab.wallet')}</Text>
             {address && <Mono style={styles.addr}>{shortAddress(address)}</Mono>}
           </View>
           {d && (
@@ -144,11 +137,24 @@ export function HomeScreen() {
         ) : (
           <View style={styles.balance}>
             <Small>{t('wallet.total')}</Small>
-            <Text style={styles.total} accessibilityLabel={hidden ? t('home.balanceHidden') : undefined}>
+            <Text
+              style={styles.total}
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              accessibilityLabel={hidden ? t('home.balanceHidden') : undefined}
+            >
               {hidden ? '••••••' : d ? formatUsd(d.totalUsd) : '…'}
             </Text>
             {summary?.change24hPct != null && !hidden && (
-              <Text style={[styles.change, { color: summary.change24hPct >= 0 ? colors.success : colors.danger }]}>
+              <Text
+                style={[
+                  styles.change,
+                  summary.change24hPct >= 0
+                    ? { color: colors.success, backgroundColor: colors.successSoft }
+                    : { color: colors.danger, backgroundColor: colors.dangerSoft },
+                ]}
+              >
+                {summary.change24hPct >= 0 ? '▲ ' : '▼ '}
                 {t('home.today', { pct: formatPct(summary.change24hPct) })}
               </Text>
             )}
@@ -157,29 +163,30 @@ export function HomeScreen() {
 
         <View style={styles.shortcuts}>
           <Shortcut
-            icon="call-received"
+            icon="qr-code-scanner"
+            label={t('home.check')}
+            enabled={shortcuts.check}
+            highlight
+            onPress={() => router.push('/scanner')}
+          />
+          <Shortcut
+            icon="south"
             label={t('home.receive')}
             enabled={shortcuts.receive}
             active={receiveOpen}
             onPress={() => setReceiveOpen((o) => !o)}
           />
           <Shortcut
-            icon="call-made"
-            label={t('wallet.send')}
-            enabled={shortcuts.send}
-            onPress={() => router.push('/wallet/send')}
-          />
-          <Shortcut
-            icon="swap-horiz"
+            icon="sync"
             label={t('wallet.swap')}
             enabled={shortcuts.swap}
             onPress={() => router.push('/wallet/swap')}
           />
           <Shortcut
-            icon="qr-code-scanner"
-            label={t('home.check')}
-            enabled={shortcuts.check}
-            onPress={() => router.push('/scanner')}
+            icon="north-east"
+            label={t('wallet.send')}
+            enabled={shortcuts.send}
+            onPress={() => router.push('/wallet/send')}
           />
           <Shortcut
             icon="health-and-safety"
@@ -253,12 +260,14 @@ function Shortcut({
   label,
   enabled,
   active,
+  highlight,
   onPress,
 }: {
   icon: IconName
   label: string
   enabled: boolean
   active?: boolean
+  highlight?: boolean
   onPress(): void
 }) {
   return (
@@ -269,7 +278,7 @@ function Shortcut({
       onPress={onPress}
       style={({ pressed }) => [styles.shortcut, !enabled && styles.off, pressed && styles.pressed]}
     >
-      <View style={[styles.shortcutCircle, active && styles.shortcutCircleOn]}>
+      <View style={[styles.shortcutCircle, highlight && styles.shortcutHighlight, active && styles.shortcutCircleOn]}>
         <MaterialIcons name={icon} size={26} color={active ? colors.onPrimary : colors.primary} />
       </View>
       <Text style={styles.shortcutLabel} numberOfLines={1}>
@@ -307,6 +316,9 @@ function TokensCard({ holdings, hiddenCount, masked }: { holdings: Holding[]; hi
             onPress={() => router.push({ pathname: '/scan', params: { address: h.mint } })}
             style={({ pressed }) => [styles.tokenRow, pressed && styles.pressed]}
           >
+            <View style={styles.tokenLogo}>
+              <Text style={styles.tokenLetter}>{h.symbol.slice(0, 1).toUpperCase()}</Text>
+            </View>
             <View style={styles.flex}>
               <Body style={styles.bold}>{h.symbol}</Body>
               <Mono style={styles.addr}>{masked ? '•••' : formatAmount(h.amount)}</Mono>
@@ -425,33 +437,47 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: space.xl, gap: space.lg, paddingBottom: space.xxl * 2 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  avatar: {
+  hello: { fontFamily: family.bold, fontSize: 24, color: colors.text, letterSpacing: -0.5 },
+  iconBtn: {
     width: 44,
     height: 44,
     borderRadius: radius.pill,
-    backgroundColor: colors.primary,
+    backgroundColor: 'rgba(255,255,255,0.8)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hello: { fontFamily: family.bold, fontSize: 20, color: colors.text },
-  iconBtn: { padding: space.xs },
-  balance: { gap: 2, paddingVertical: space.sm },
-  total: { fontFamily: family.monoBold, fontSize: 38, letterSpacing: -1, color: colors.text },
-  change: { fontFamily: family.mono, fontSize: 14 },
-  shortcuts: { flexDirection: 'row', justifyContent: 'space-between' },
-  shortcut: { alignItems: 'center', gap: space.xs, width: 64 },
-  shortcutCircle: {
-    width: 56,
-    height: 56,
+  balance: { gap: space.sm, paddingVertical: space.md, alignItems: 'center' },
+  total: { fontFamily: family.bold, fontSize: 50, letterSpacing: -2, color: colors.text },
+  change: {
+    fontFamily: family.semibold,
+    fontSize: 14,
+    paddingHorizontal: space.md,
+    paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  shortcuts: { flexDirection: 'row', gap: space.sm },
+  shortcut: { flex: 1, alignItems: 'center', gap: space.sm },
+  shortcutCircle: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 18,
+    backgroundColor: colors.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  shortcutCircleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  shortcutLabel: { fontFamily: family.semibold, fontSize: 12, color: colors.text },
+  shortcutHighlight: { backgroundColor: colors.primarySoft },
+  shortcutCircleOn: { backgroundColor: colors.primary },
+  shortcutLabel: { fontFamily: family.medium, fontSize: 12, color: colors.text },
+  tokenLogo: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tokenLetter: { fontFamily: family.bold, fontSize: 16, color: colors.primary },
   off: { opacity: 0.35 },
   pressed: { opacity: 0.7 },
   lockedSlip: { backgroundColor: colors.realMoneySoft },

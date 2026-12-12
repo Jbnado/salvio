@@ -13,7 +13,7 @@ import { formatAmount, formatSol, shortAddress } from '../../lib/format'
 import { t, useLocale } from '../../lib/i18n'
 import { buildCheckupTxs, CHECKUP_ACTIONS_PER_TX, confirmOrThrow } from '../../lib/tx'
 import { classifyTxError, txErrorKey } from '../../lib/txErrors'
-import { Banner, Body, Button, Card, Mono, Perforation, Row, Screen, Small, Stamp, Title } from '../../ui/kit'
+import { Banner, Body, Button, Card, Mono, Perforation, Row, Screen, Small, Title } from '../../ui/kit'
 import { colors, font } from '../../ui/theme'
 import { explorerTx, MAINNET } from '../../wallet/WalletProviders'
 import { useMoney } from '../../state/currency'
@@ -161,7 +161,9 @@ export function CheckupScreen() {
         <Card torn>
           {plan.issues === 0 ? (
             <Row>
-              <Stamp label={t('checkup.stampClean')} color={colors.success} size={84} />
+              <View style={styles.cleanIcon} accessible accessibilityLabel={t('checkup.stampClean')}>
+                <MaterialIcons name="check" size={30} color={colors.onPrimary} />
+              </View>
               <Body style={[styles.bold, styles.flex]}>{t('checkup.clean')}</Body>
             </Row>
           ) : (
@@ -241,6 +243,14 @@ export function CheckupScreen() {
 }
 
 const styles = StyleSheet.create({
+  cleanIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: colors.success,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   bold: { fontWeight: '700' },
   flex: { flex: 1 },
   recover: { fontSize: 34, letterSpacing: -1, lineHeight: 40, color: colors.success },

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScannerScreen } from '@/src/features/scanner/ScannerScreen'
 import { TokenReport } from '@/src/features/scanner/TokenReport'
 import { t } from '@/src/lib/i18n'
+import { ScreenGradient } from '@/src/ui/kit'
 import { colors, space } from '@/src/ui/theme'
 
 const close = () => backOr('/wallet')
@@ -18,6 +19,7 @@ export default function ScanRoute() {
   const { address, camera } = useLocalSearchParams<{ address?: string; camera?: string }>()
   return (
     <SafeAreaView style={styles.safe}>
+      <ScreenGradient />
       {typeof address === 'string' && address ? (
         <ScrollView contentContainerStyle={styles.content}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={close} hitSlop={12}>

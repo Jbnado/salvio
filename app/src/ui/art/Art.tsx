@@ -22,7 +22,7 @@ const TINT: Record<Tint, string> = {
   amber: '#FFC44D',
   mint: '#BFF2DA',
 }
-const INK = colors.primary
+const INK = colors.text
 const W = 3
 const OFFSET = { x: 5, y: 4 }
 

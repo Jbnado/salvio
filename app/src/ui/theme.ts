@@ -1,48 +1,50 @@
 /*
- * DIRECTION CONTRACT (seed ec4b70c4, palette C "Solana sobrio")
- * THESIS: Salvio is the receipt you get before money moves. Every answer is a slip of paper:
- *   what will happen, what it costs, and a verdict stamped in ink.
- * OWN-WORLD: a calm sage counter, white paper slips, deep forest-green ink and stamps;
- *   Solana's green and violet appear as print colors in the drawings, never as UI chrome.
- * STORY: practice slips say TREINO/DEVNET; real money always carries a dark violet security band.
- * FIRST VIEWPORT: one slip, one verdict, one action. Numbers in a mono face, like a till printout.
- * FORM: Archivo for words; JetBrains Mono for amounts, addresses, data. Small radii, one soft shadow.
- * FINISH: green/amber/red are stamp inks with a word next to them, never color alone.
+ * DIRECTION: a light, soft wallet. White and lilac grounds with a blush-to-lilac gradient at the top,
+ * violet as the single action color, big centered numbers, rounded tiles and cards.
+ * STORY: practice screens carry a violet TREINO pill; real money always carries the dark "Dinheiro real" pill.
+ * FINISH: green/amber/red are risk and change inks with a word next to them, never color alone.
  */
 
 export const colors = {
-  /** The counter the slips sit on: pale sage. */
-  bg: '#EEF3EF',
-  /** Paper. */
+  /** Screen background under the top gradient: near-white with a lilac cast. */
+  bg: '#FBF9FD',
+  /** Cards. */
   surface: '#FFFFFF',
-  /** Perforation, dividers, input outlines. */
-  border: '#C9D6CE',
-  text: '#0F2A22',
-  textMuted: '#3B5249',
-  textSubtle: '#566B62',
-  /** Stamp ink and primary actions: forest green. */
-  primary: '#0F3B2E',
-  primarySoft: '#DCE9E1',
+  /** Soft tiles: action squares, inputs, secondary buttons. */
+  tile: '#F5F4F8',
+  /** Hairlines and dividers. */
+  border: '#ECEAF1',
+  text: '#121216',
+  textMuted: '#55545F',
+  textSubtle: '#6E6D7A',
+  /** The one action color: violet. */
+  primary: '#7B3FF2',
+  primaryLight: '#9B6BFF',
+  primarySoft: '#EEE6FF',
   onPrimary: '#FFFFFF',
-  success: '#0B7A4B',
-  successSoft: '#D9F2E5',
-  warning: '#9A5B00',
-  warningSoft: '#FAEDD5',
-  danger: '#C2261F',
-  dangerSoft: '#FBE4E1',
-  /** Security band for mainnet (real money): deep violet with a mint line, unlike any practice screen. */
-  realMoney: '#24124A',
-  realMoneyText: '#C9F7E3',
-  realMoneySoft: '#EEE8FB',
-  /** Practice (Devnet) watermark ink. */
-  practice: '#71857B',
+  /** Green, amber and red stay as risk and change inks only, always next to a word. */
+  success: '#1B8F55',
+  successSoft: '#E3F7EC',
+  warning: '#A86200',
+  warningSoft: '#FFF2DB',
+  danger: '#D22F35',
+  dangerSoft: '#FDE8E8',
+  /** Real money (mainnet): a dark pill, never shown on practice screens. */
+  realMoney: '#16121F',
+  realMoneyText: '#FFFFFF',
+  realMoneySoft: '#F1EEF7',
+  /** Practice (Devnet) mark. */
+  practice: '#7B3FF2',
+  /** Top-of-screen gradient: blush into lilac into the background. */
+  gradTop: '#FBEFF6',
+  gradMid: '#F3EEFF',
   /** Print colors for the drawings only (Solana green and violet). */
   printGreen: '#14F195',
   printViolet: '#9945FF',
 } as const
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const
-export const radius = { sm: 4, md: 6, lg: 8, pill: 999 } as const
+export const radius = { sm: 8, md: 16, lg: 24, pill: 999 } as const
 export const font = { small: 13, body: 16, large: 18, title: 28, hero: 34 } as const
 
 /** Custom fonts on Android ignore fontWeight: each weight is its own family. */
@@ -66,11 +68,11 @@ export function familyFor(weight: string | number | undefined): string {
   return family.regular
 }
 
-/** One soft paper shadow: offset down, blurred. */
+/** One soft card shadow: low, wide and faintly violet. */
 export const paperShadow = {
-  shadowColor: '#0E1A24',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.08,
-  shadowRadius: 6,
+  shadowColor: '#281450',
+  shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.07,
+  shadowRadius: 16,
   elevation: 2,
 } as const

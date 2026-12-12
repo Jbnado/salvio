@@ -11,6 +11,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { colors, family, familyFor, font, paperShadow, radius, space } from './theme'
 
@@ -29,6 +30,7 @@ export function Screen({
 }: PropsWithChildren<{ scroll?: boolean; style?: StyleProp<ViewStyle> }>) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenGradient />
       {scroll ? (
         <ScrollView contentContainerStyle={[styles.content, style]} keyboardShouldPersistTaps="handled">
           {children}
@@ -37,6 +39,18 @@ export function Screen({
         <View style={[styles.content, styles.fill, style]}>{children}</View>
       )}
     </SafeAreaView>
+  )
+}
+
+/** The blush-to-lilac wash behind the top of every screen. */
+export function ScreenGradient() {
+  return (
+    <LinearGradient
+      colors={[colors.gradTop, colors.gradMid, colors.bg]}
+      locations={[0, 0.35, 0.7]}
+      style={styles.gradient}
+      pointerEvents="none"
+    />
   )
 }
 
@@ -64,7 +78,7 @@ export function Card({
   onPress,
   torn,
 }: PropsWithChildren<{ style?: StyleProp<ViewStyle>; onPress?: () => void; torn?: boolean }>) {
-  const edge = torn ? <TornEdge /> : null
+  const edge = null
   if (onPress)
     return (
       <Pressable
@@ -84,52 +98,14 @@ export function Card({
   )
 }
 
-const TEETH = Array.from({ length: 48 }, (_, i) => i)
-function TornEdge() {
-  return (
-    <View style={styles.tornEdge} pointerEvents="none">
-      {TEETH.map((i) => (
-        <View key={i} style={styles.tooth} />
-      ))}
-    </View>
-  )
-}
-
-/** Perforated line between parts of a slip. */
-const DASHES = Array.from({ length: 70 }, (_, i) => i)
+/** Hairline between parts of a card. */
 export function Perforation({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View
       style={[styles.perforation, style]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-    >
-      {DASHES.map((i) => (
-        <View key={i} style={styles.dash} />
-      ))}
-    </View>
-  )
-}
-
-/** A rubber stamp: the only rotated thing in the app, reserved for verdicts. */
-export function Stamp({ label, color, sub, size = 96 }: { label: string; color: string; sub?: string; size?: number }) {
-  return (
-    <View
-      style={[styles.stamp, { width: size, height: size, borderRadius: size / 2, borderColor: color }]}
-      accessible
-      accessibilityLabel={label}
-    >
-      <View style={[styles.stampInner, { borderRadius: size / 2 - 6, borderColor: color }]}>
-        <Text
-          style={[styles.stampText, { color, fontSize: size > 80 ? 14 : 11 }]}
-          numberOfLines={2}
-          adjustsFontSizeToFit
-        >
-          {label.toUpperCase()}
-        </Text>
-        {sub ? <Text style={[styles.stampSub, { color }]}>{sub}</Text> : null}
-      </View>
-    </View>
+    />
   )
 }
 
@@ -214,7 +190,7 @@ export function Banner({ children, tone = 'info' }: PropsWithChildren<{ tone?: T
   if (tone === 'real')
     return (
       <View style={styles.band} accessibilityRole="summary">
-        <MaterialIcons name="lock" size={16} color={colors.realMoneyText} />
+        <MaterialIcons name="lock" size={14} color={colors.realMoneyText} />
         <Text style={styles.bandText}>{children}</Text>
       </View>
     )
@@ -240,7 +216,7 @@ export function PracticeMark({ label }: { label: string }) {
 
 const buttonKinds: Record<ButtonKind, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary },
-  secondary: { bg: colors.surface, fg: colors.primary, border: colors.primary },
+  secondary: { bg: colors.tile, fg: colors.text, border: colors.tile },
   danger: { bg: colors.danger, fg: colors.onPrimary, border: colors.danger },
   ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
 }
@@ -257,46 +233,18 @@ const bannerTones: Record<Exclude<Tone, 'real'>, { bg: string; fg: string; icon:
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
+  gradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
   content: { padding: space.xl, gap: space.lg, flexGrow: 1 },
   fill: { flex: 1 },
-  title: { fontSize: font.title, fontWeight: '800', color: colors.text, letterSpacing: -0.6, lineHeight: 34 },
+  title: { fontSize: font.title, fontWeight: '800', color: colors.text, letterSpacing: -0.8, lineHeight: 34 },
   body: { fontSize: font.body, color: colors.text, lineHeight: 23 },
   muted: { color: colors.textMuted },
   small: { fontSize: font.small, color: colors.textSubtle, lineHeight: 18 },
   mono: { fontFamily: family.mono, fontSize: font.body, color: colors.text, letterSpacing: -0.2 },
   monoBold: { fontFamily: family.monoBold },
-  card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.lg, gap: space.sm, ...paperShadow },
-  tornPad: { paddingBottom: space.xl + 4, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  tornEdge: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: -7,
-    height: 14,
-    flexDirection: 'row',
-    overflow: 'hidden',
-  },
-  tooth: { width: 14, height: 14, backgroundColor: colors.bg, transform: [{ rotate: '45deg' }] },
-  perforation: { flexDirection: 'row', overflow: 'hidden', height: 2, gap: 4, marginVertical: space.xs },
-  dash: { width: 6, height: 2, backgroundColor: colors.border, borderRadius: 1 },
-  stamp: {
-    borderWidth: 3,
-    padding: 3,
-    transform: [{ rotate: '-9deg' }],
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.92,
-  },
-  stampInner: {
-    flex: 1,
-    alignSelf: 'stretch',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  stampText: { fontFamily: family.black, letterSpacing: 0.8, textAlign: 'center' },
-  stampSub: { fontFamily: family.monoBold, fontSize: 9, letterSpacing: 1, marginTop: 2 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 18, gap: space.sm, ...paperShadow },
+  tornPad: {},
+  perforation: { height: 1, backgroundColor: colors.border, marginVertical: space.xs },
   pressed: { opacity: 0.86, transform: [{ translateY: 1 }] },
   pressedCard: { opacity: 0.92 },
   disabled: { opacity: 0.4 },
@@ -305,27 +253,27 @@ const styles = StyleSheet.create({
     gap: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 52,
+    minHeight: 54,
     paddingVertical: 12,
     paddingHorizontal: space.xl,
-    borderRadius: radius.md,
+    borderRadius: 18,
     borderWidth: 1.5,
   },
   buttonText: { fontSize: font.body, fontFamily: family.bold, letterSpacing: 0.1 },
-  ghostText: { textDecorationLine: 'underline' },
+  ghostText: {},
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   chip: {
     minHeight: 40,
-    paddingHorizontal: space.md,
+    paddingHorizontal: 14,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.tile,
+    backgroundColor: colors.tile,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontFamily: family.monoBold, fontSize: 14, color: colors.primary, letterSpacing: 0.2 },
+  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { fontFamily: family.semibold, fontSize: 14, color: colors.text },
   chipTextOn: { color: colors.onPrimary },
   track: { height: 8, backgroundColor: colors.border, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: 8, backgroundColor: colors.primary, borderRadius: radius.pill },
@@ -341,25 +289,21 @@ const styles = StyleSheet.create({
   bannerText: { flex: 1, fontSize: 15, lineHeight: 21, fontFamily: family.semibold },
   band: {
     flexDirection: 'row',
+    alignSelf: 'center',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
+    gap: 6,
     backgroundColor: colors.realMoney,
-    paddingVertical: space.sm,
+    paddingVertical: 6,
     paddingHorizontal: space.md,
-    borderRadius: radius.sm,
-    borderBottomWidth: 2,
-    borderBottomColor: colors.realMoneyText,
+    borderRadius: radius.pill,
   },
-  bandText: { color: colors.realMoneyText, fontFamily: family.monoBold, fontSize: 12, letterSpacing: 1.2 },
+  bandText: { color: colors.realMoneyText, fontFamily: family.semibold, fontSize: 12, letterSpacing: 0.2 },
   practice: {
     alignSelf: 'flex-start',
-    borderWidth: 1.5,
-    borderColor: colors.practice,
-    borderStyle: 'dashed',
-    borderRadius: radius.sm,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: 5,
   },
-  practiceText: { color: colors.practice, fontFamily: family.monoBold, fontSize: 11, letterSpacing: 1.4 },
+  practiceText: { color: colors.practice, fontFamily: family.bold, fontSize: 12, letterSpacing: 0.4 },
 })

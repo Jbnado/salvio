@@ -6,7 +6,7 @@ import { t, useLocale } from '../../lib/i18n'
 import { loadOnboardingSeen, markOnboardingSeen, ONBOARDING_STEPS, shouldShowOnboarding } from '../../lib/onboarding'
 import { useProgress } from '../../state/ProgressProvider'
 import { Art } from '../../ui/art/Art'
-import { Body, Button, Mono, Small, Title } from '../../ui/kit'
+import { Body, Button, Mono, ScreenGradient, Small, Title } from '../../ui/kit'
 import { colors, space } from '../../ui/theme'
 
 /** Covers the app on a true first launch with three slips; gone for good once skipped or finished. */
@@ -45,6 +45,7 @@ function Onboarding({ onDone }: { onDone(startLesson: boolean): void }) {
 
   return (
     <View style={styles.cover}>
+      <ScreenGradient />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.top}>
           <Mono style={styles.step}>{t('onboarding.step', { n: i + 1, total: ONBOARDING_STEPS.length })}</Mono>
