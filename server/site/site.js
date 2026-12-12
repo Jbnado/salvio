@@ -27,15 +27,13 @@
       level: {
         green: {
           word: 'Parece OK',
-          stamp: 'OK',
           meaning: 'Menos armadilhas conhecidas. Não quer dizer que vai subir.',
         },
         yellow: {
           word: 'Cuidado',
-          stamp: 'CUIDADO',
           meaning: 'Tem sinais de risco. Entenda os motivos antes de comprar.',
         },
-        red: { word: 'Risco alto', stamp: 'RISCO', meaning: 'Sinais fortes de armadilha. O app bloqueia a compra.' },
+        red: { word: 'Risco alto', meaning: 'Sinais fortes de armadilha. O app bloqueia a compra.' },
       },
       reason: {
         mint_authority: 'O criador ainda pode criar mais tokens.',
@@ -60,13 +58,12 @@
     },
     en: {
       level: {
-        green: { word: 'Looks OK', stamp: 'OK', meaning: 'Fewer known traps. It does not mean it will go up.' },
+        green: { word: 'Looks OK', meaning: 'Fewer known traps. It does not mean it will go up.' },
         yellow: {
           word: 'Caution',
-          stamp: 'CAUTION',
           meaning: 'There are risk signs. Read the reasons before you buy.',
         },
-        red: { word: 'High risk', stamp: 'RISK', meaning: 'Strong signs of a trap. The app blocks the purchase.' },
+        red: { word: 'High risk', meaning: 'Strong signs of a trap. The app blocks the purchase.' },
       },
       reason: {
         mint_authority: 'The creator can still mint more tokens.',
@@ -91,7 +88,8 @@
     },
   }
   const T = EN ? COPY.en : COPY.pt
-  const INK = { green: 'green', yellow: 'amber', red: 'red' }
+  const DOT = { green: 'green', yellow: 'amber', red: 'red' }
+  const ICON = { green: '✓', yellow: '!', red: '✕' }
   const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 
   function scoreRisk(input) {
@@ -186,14 +184,22 @@
       const img = safeImg(known?.imageUrl)
       const head = el(
         'div',
-        { class: 'verdict-head' },
-        img ? el('img', { src: img, alt: '', width: '48', height: '48', loading: 'lazy' }) : null,
+        { class: 'token-head' },
+        img
+          ? el('img', { src: img, alt: '', width: '44', height: '44', loading: 'lazy' })
+          : el('span', { class: 'dot', style: 'background:var(--violet)', text: (data.symbol || '?').slice(0, 1) }),
         el(
           'div',
           {},
           el('h3', { text: data.symbol || known?.symbol || short(address) }),
-          el('p', { class: 'mono small muted', text: `${short(address)}${data.name ? ` · ${data.name}` : ''}` }),
+          el('p', { class: 'mono', text: `${short(address)}${data.name ? ` · ${data.name}` : ''}` }),
         ),
+      )
+      const block = el(
+        'div',
+        { class: `verdict-block v-${level}` },
+        el('span', { class: 'ic', 'aria-hidden': 'true', text: ICON[level] }),
+        el('span', {}, el('b', { text: L.word }), el('span', { class: 'm', text: L.meaning })),
       )
       const facts = el('dl', { class: 'facts' })
       for (const [k, v] of [
@@ -203,19 +209,9 @@
       ])
         facts.append(el('div', {}, el('dt', { text: k }), el('dd', { text: v })))
       const list = el('ul', { class: 'reasons' })
-      for (const r of reasons) list.append(el('li', { text: T.reason[r] ?? r }))
-      if (!reasons.length) list.append(el('li', { text: T.noTraps }))
-      show(
-        head,
-        el('div', { class: 'perf' }),
-        el('p', { class: `verdict-level ${level}`, text: L.word }),
-        el('p', { class: 'muted', text: L.meaning }),
-        el('div', { class: 'perf' }),
-        facts,
-        el('div', { class: 'perf' }),
-        list,
-        el('div', { class: `stamp stamp-${INK[level]}`, 'aria-hidden': 'true' }, el('span', { text: L.stamp })),
-      )
+      for (const r of reasons) list.append(el('li', { text: T.reason[r] ?? r, style: `--dot: var(--${DOT[level]})` }))
+      if (!reasons.length) list.append(el('li', { text: T.noTraps, style: '--dot: var(--green)' }))
+      show(head, block, list, facts, el('p', { class: 'attr', text: 'Data by CoinGecko API' }))
     } catch {
       if (run !== current) return
       show(el('p', { class: 'verdict-error', text: T.failed }))

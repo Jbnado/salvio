@@ -8,7 +8,7 @@
       name="description"
       content="Ganhou um Seeker e não sabe por onde começar? Salvio ensina Solana com transações reais na Devnet e depois usa os dados da CoinGecko API para checar token, endereço e troca antes de você assinar."
     />
-    <meta name="theme-color" content="#EEF3EF" />
+    <meta name="theme-color" content="#7B3FF2" />
     <link rel="alternate" hreflang="pt-BR" href="https://salvio.jbnado.dev/" />
     <link rel="alternate" hreflang="en" href="https://salvio.jbnado.dev/en/" />
     <link rel="alternate" hreflang="x-default" href="https://salvio.jbnado.dev/en/" />
@@ -27,316 +27,675 @@
       content="Lições com transações reais na Solana Devnet e uma carteira que usa os dados da CoinGecko API para te proteger na hora do risco."
     />
     <meta property="og:image" content="https://salvio.jbnado.dev/img/icon.png" />
-    <link rel="preload" href="/fonts/Archivo_800ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Archivo_600SemiBold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="/site.css" />
   </head>
   <body>
     <a class="skip" href="#main">Pular para o conteúdo</a>
 
     <header class="nav">
-      <a class="brand" href="/" aria-label="Salvio, início">
-        <img src="/img/icon.png" alt="" width="32" height="32" />
-        <span>Salvio</span>
-      </a>
-      <nav aria-label="Seções">
-        <a href="#como">Como funciona</a>
-        <a href="#cilada">Cilada ou não?</a>
-        <a href="#perguntas">Perguntas</a>
-      </nav>
-      <a class="lang" href="/en/" hreflang="en" lang="en" data-lang="en" aria-label="Read in English">EN</a>
-      <a class="btn btn-small" href="/download">Baixar APK</a>
+      <a class="brand" href="/" aria-label="Salvio, início">S</a>
+      <span class="spacer"></span>
+      <a class="pill-link light" href="/download">Baixar APK <span aria-hidden="true">→</span></a>
+      <a class="pill-link dark mono" href="/en/" data-lang="en" lang="en">EN</a>
     </header>
 
     <main id="main">
-      <!-- HERO -->
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="kicker">Ganhou um Seeker e não sabe por onde começar?</p>
-          <h1>Aprenda Solana fazendo. Depois, use sem cair em golpe.</h1>
-          <p class="lead">
-            Lições curtas com transações reais na Solana Devnet, usando a sua própria carteira. Depois, o Salvio usa os
-            dados da CoinGecko para checar o token antes de você comprar, conferir o endereço antes de enviar e avisar
-            quando as baleias vendem.
-          </p>
-          <div class="actions">
-            <a class="btn" href="/download">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
-              Baixar para Android
-            </a>
-            <a class="btn btn-secondary" href="#cilada">Testar um token agora</a>
+      <section class="section violet">
+        <div class="row">
+          <h1 class="h hero">O jeito certo de começar em cripto</h1>
+          <div class="phone" aria-hidden="true">
+            <div class="screen">
+              <p class="s-title">Carteira</p>
+              <span class="real-pill"
+                ><svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                >Dinheiro real · Mainnet</span
+              >
+              <div class="balance"><small>US$</small> 1.284,49</div>
+              <span class="change">▲ 2,1% hoje</span>
+              <div class="tiles">
+                <div>
+                  <div class="tile on">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+                      />
+                      <path d="M8 12h8" />
+                    </svg>
+                  </div>
+                  Checar
+                </div>
+                <div>
+                  <div class="tile">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 4v16" />
+                      <path d="m6 14 6 6 6-6" />
+                    </svg>
+                  </div>
+                  Receber
+                </div>
+                <div>
+                  <div class="tile">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 8h14l-3-3" />
+                      <path d="M20 16H6l3 3" />
+                    </svg>
+                  </div>
+                  Trocar
+                </div>
+                <div>
+                  <div class="tile">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 17 17 7" />
+                      <path d="M8 7h9v9" />
+                    </svg>
+                  </div>
+                  Enviar
+                </div>
+              </div>
+              <div class="list-card">
+                <div class="li">
+                  <span class="dot" style="background: #9945ff">S</span><span class="grow b">SOL</span
+                  ><span class="mono">US$ 884,30</span>
+                </div>
+                <div class="li">
+                  <span class="dot" style="background: #2775ca">U</span><span class="grow b">USDC</span
+                  ><span class="mono">US$ 300,00</span>
+                </div>
+                <div class="li">
+                  <span class="dot" style="background: #f7a21b">B</span><span class="grow b">BONK</span
+                  ><span class="mono">US$ 61,20</span>
+                </div>
+                <div class="li">
+                  <span class="dot" style="background: #121216">S</span><span class="grow b">SKR</span
+                  ><span class="mono">US$ 39,00</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <p class="powered">
-            <span><span class="mono">Dados</span> CoinGecko API</span>
-            <span><span class="mono">Rede</span> Solana</span>
-          </p>
-          <p class="fine">Grátis · Phantom, Solflare ou a carteira do Seeker · o Salvio nunca guarda suas chaves</p>
-        </div>
-
-        <div class="hero-art" aria-hidden="true">
-          <div class="phone">
-            <img src="/img/app-scan.webp" alt="" width="600" height="1333" />
-          </div>
-          <div class="slip slip-float">
-            <p class="practice-tag mono">TREINO · DEVNET</p>
-            <h4>Lição 5 de 7: Enviar SOL</h4>
-            <div class="slip-row"><span>Você enviou</span><span class="mono">0,01 SOL</span></div>
-            <div class="slip-row muted"><span>Taxa de rede</span><span class="mono">0,000005 SOL</span></div>
-            <div class="perf"></div>
-            <p class="slip-note">Transação real, dinheiro de treino. Confira no explorer.</p>
-            <div class="stamp stamp-green"><span>FEITO</span></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TRUST BAR -->
-      <section class="trust" aria-label="Feito com">
-        <p><span class="mono">Dados</span> CoinGecko API</p>
-        <p><span class="mono">Rede</span> Solana</p>
-        <p><span class="mono">Aparelho</span> Seeker e qualquer Android</p>
-        <p><span class="mono">Assinatura</span> Mobile Wallet Adapter</p>
-        <p><span class="mono">Treino</span> Devnet, sem dinheiro</p>
-      </section>
-
-      <!-- PROBLEM -->
-      <section class="problem">
-        <div class="problem-copy">
-          <h2>Na blockchain não existe estorno.</h2>
-          <p>
-            Quem acabou de ganhar um Seeker recebe tokens que nunca pediu, links de airdrop e endereços que parecem o
-            seu. As carteiras mostram o que vai acontecer em linguagem de máquina, e um toque errado não tem volta.
-          </p>
-          <p>Salvio fica entre você e esse toque: prepara, explica e só então passa para a sua carteira assinar.</p>
-        </div>
-        <div class="slip receipt torn" aria-label="Armadilhas comuns">
-          <p class="receipt-head mono">ARMADILHAS DE QUEM COMEÇA</p>
-          <div class="perf"></div>
-          <ul class="traps">
-            <li><span>Airdrop falso que pede para conectar a carteira</span><span class="mono">−tudo</span></li>
-            <li><span>Endereço parecido colado do histórico</span><span class="mono">−envio</span></li>
-            <li><span>Token sem dinheiro na pool: compra mas não vende</span><span class="mono">−compra</span></li>
-            <li><span>Permissão esquecida para um app gastar seus tokens</span><span class="mono">−saldo</span></li>
-            <li><span>Contas vazias guardando aluguel parado</span><span class="mono">SOL preso</span></li>
-          </ul>
-          <div class="perf"></div>
-          <div class="slip-row total"><span>Estorno possível</span><span class="mono">0,00</span></div>
-        </div>
-      </section>
-
-      <!-- STEPS -->
-      <section class="steps" id="como">
-        <h2 class="section-title">Aprende fazendo. Depois, ele te protege.</h2>
-
-        <article class="step">
-          <div class="step-copy">
-            <h3>Treine com a sua carteira, sem arriscar nada.</h3>
-            <p>
-              Lições curtas rodam transações reais na Devnet: você conecta a Phantom ou a carteira do Seeker, recebe SOL
-              de treino, envia e vê no explorer. São as mesmas telas que você vai usar com dinheiro de verdade.
+          <div class="copy">
+            <p class="p">
+              Aprenda Solana com transações reais na Devnet, usando a sua própria carteira. Depois, use de verdade com
+              um app que confere token, endereço e troca antes de você assinar.
             </p>
-            <ul class="ticks">
-              <li>8 lições com quiz, uma ação real em cada</li>
-              <li>Sua carteira assina; o Salvio nunca vê suas chaves</li>
-              <li>Tudo marcado como treino, para não confundir</li>
-            </ul>
+            <a class="btn white" href="/download"
+              ><svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v13" />
+                <path d="m6 11 6 6 6-6" />
+                <path d="M4 21h16" /></svg
+              >Baixar para Android</a
+            >
           </div>
-          <div class="slip demo-slip">
-            <p class="practice-tag mono">TREINO · DEVNET</p>
-            <h4>Enviar SOL</h4>
-            <div class="slip-row"><span>Valor</span><span class="mono">0,01 SOL</span></div>
-            <div class="slip-row muted"><span>Taxa</span><span class="mono">0,000005 SOL</span></div>
-            <div class="perf"></div>
-            <div class="slip-row"><span>Para</span><span class="mono">Faucet do Salvio</span></div>
-            <div class="stamp stamp-green"><span>FEITO</span></div>
-          </div>
-        </article>
+        </div>
+      </section>
 
-        <article class="step step-flip">
-          <div class="step-copy">
-            <h3>Cheque o token antes de comprar.</h3>
-            <p>
-              Cole um endereço ou aponte a câmera para um QR. O Salvio cruza os dados da CoinGecko e do GeckoTerminal
-              (liquidez, concentração, idade do mercado, quem ainda pode criar ou congelar tokens) e carimba um veredito
-              com os motivos.
-            </p>
-            <ul class="ticks">
-              <li>Verde quer dizer menos armadilhas conhecidas, nunca "vai subir"</li>
-              <li>Sinais ao vivo: baleias vendendo, holders saindo</li>
-              <li>Vermelho bloqueia a compra em um toque</li>
-            </ul>
+      <section class="section soft" id="how">
+        <div class="row">
+          <h2 class="h">Aprenda com transações de verdade</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen">
+              <span class="practice-pill">TREINO</span>
+              <p class="s-title">Aprender</p>
+              <p style="margin: 0; font-size: 12px; color: var(--subtle)">3 de 8 lições · 20 XP</p>
+              <div class="list-card">
+                <div class="li">
+                  <span class="dot" style="background: var(--green)"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span
+                  ><span class="grow"
+                    ><span class="b">1. Sua carteira</span><br /><span style="color: var(--subtle)"
+                      >Concluída</span
+                    ></span
+                  >
+                </div>
+                <div class="li">
+                  <span class="dot" style="background: var(--green)"
+                    ><svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span
+                  ><span class="grow"
+                    ><span class="b">2. Moedas e preços</span><br /><span style="color: var(--subtle)"
+                      >Concluída</span
+                    ></span
+                  >
+                </div>
+                <div class="li">
+                  <span class="dot" style="background: var(--violet)">3</span
+                  ><span class="grow"
+                    ><span class="b">3. De onde vêm os dados</span><br /><span style="color: var(--subtle)"
+                      >10 XP</span
+                    ></span
+                  >
+                </div>
+                <div class="li" style="opacity: 0.45">
+                  <span class="dot" style="background: var(--tile); color: var(--subtle)"
+                    ><svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span
+                  ><span class="grow"
+                    ><span class="b">4. Receber</span><br /><span style="color: var(--subtle)">Bloqueada</span></span
+                  >
+                </div>
+                <div class="li" style="opacity: 0.45">
+                  <span class="dot" style="background: var(--tile); color: var(--subtle)"
+                    ><svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span
+                  ><span class="grow"
+                    ><span class="b">5. Esse token é seguro?</span><br /><span style="color: var(--subtle)"
+                      >Bloqueada</span
+                    ></span
+                  >
+                </div>
+              </div>
+              <div class="mini-btn">Continuar</div>
+            </div>
           </div>
-          <div class="slip demo-slip">
-            <h4>GATOX</h4>
-            <p class="mono small muted">9xQe…pump · lançado há 9 h · exemplo</p>
-            <div class="perf"></div>
+          <div class="copy">
+            <p class="p">
+              Lições curtas rodam nas mesmas telas da carteira. Você recebe SOL de treino do Salvio, envia, confere no
+              explorer e ganha XP. Dinheiro de mentira, transação de verdade.
+            </p>
+            <a class="btn outline" href="#check">Testar um token</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section ink">
+        <div class="row">
+          <h2 class="h">O veredito vem antes da compra</h2>
+          <div class="token-card" aria-hidden="true">
+            <div class="token-head">
+              <span class="dot" style="background: var(--violet)">G</span>
+              <div>
+                <h3>GATOX</h3>
+                <p>Lançado há 9 h · exemplo</p>
+              </div>
+            </div>
+            <div class="verdict-block v-yellow">
+              <span class="ic"
+                ><svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 8v5" />
+                  <path d="M12 16.5v.5" />
+                  <path
+                    d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+                  /></svg></span
+              ><span
+                ><b>Cuidado</b><span class="m">Tem sinais de risco. Entenda os motivos antes de comprar.</span></span
+              >
+            </div>
             <ul class="reasons">
-              <li>Pouco dinheiro na pool: seu preço pode variar muito.</li>
-              <li>O mercado dele tem menos de uma semana.</li>
-            </ul>
-            <div class="stamp stamp-amber"><span>CUIDADO</span></div>
-          </div>
-        </article>
-
-        <article class="step">
-          <div class="step-copy">
-            <h3>Use com dinheiro de verdade, protegido.</h3>
-            <p>
-              Na mainnet, toda tela carrega a faixa de dinheiro real. Envio confere o destino contra o seu próprio
-              histórico, troca mostra a rota e o custo, e o check-up acha aluguel parado, spam e permissões esquecidas.
-            </p>
-            <ul class="ticks">
-              <li>Vigia da carteira: avisa quando as baleias vendem o que você tem</li>
-              <li>Resumo diário, alerta de ±10% e widget na tela inicial</li>
-              <li>Só avisa. Nunca vende nada sozinho</li>
+              <li style="--dot: var(--amber)">Pouco dinheiro na pool: seu preço pode variar muito.</li>
+              <li style="--dot: var(--amber)">O mercado dele tem menos de uma semana.</li>
+              <li style="--dot: var(--green)">Ninguém pode criar nem congelar tokens.</li>
             </ul>
           </div>
-          <div class="slip demo-slip real">
-            <p class="real-band mono">
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <rect x="5" y="11" width="14" height="9" rx="1" />
-                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-              </svg>
-              DINHEIRO REAL · MAINNET
-            </p>
-            <h4>Check-up da carteira</h4>
-            <div class="slip-row"><span>Aluguel para recuperar</span><span class="mono">0,37 SOL</span></div>
-            <div class="slip-row"><span>Tokens de spam</span><span class="mono">12</span></div>
-            <div class="slip-row"><span>Permissões abertas</span><span class="mono">1</span></div>
-            <p class="slip-note">Valores de exemplo, de carteiras reais simuladas.</p>
-          </div>
-        </article>
-      </section>
-
-      <!-- LIVE DEMO -->
-      <section class="live" id="cilada">
-        <div class="live-copy">
-          <h2>Cilada ou não?</h2>
-          <p>
-            Os tokens mais buscados agora na Solana, com o mesmo veredito do app. Toque em um, ou cole o endereço de
-            qualquer token.
-          </p>
-          <p class="fine">Mais buscado não quer dizer subindo, nem seguro.</p>
-        </div>
-
-        <div class="live-panel">
-          <form class="check-form" id="check-form">
-            <label for="addr" class="visually-hidden">Endereço do token</label>
-            <input
-              id="addr"
-              name="addr"
-              class="mono"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Cole o endereço do token (mint)"
-            />
-            <button class="btn" type="submit">Checar</button>
-          </form>
-          <div class="chips" id="chips" aria-label="Mais buscados agora">
-            <span class="chip chip-loading">Carregando os mais buscados…</span>
-          </div>
-
-          <div class="slip verdict" id="verdict" aria-live="polite">
-            <p class="verdict-empty">Escolha um token para ver o veredito.</p>
-          </div>
-          <p class="attribution mono">Data by CoinGecko API</p>
-        </div>
-      </section>
-
-      <!-- FLOW -->
-      <section class="flow">
-        <h2 class="section-title">Quem faz o quê, do toque à rede.</h2>
-        <div class="slip till">
-          <div class="till-line">
-            <span class="till-who mono">VOCÊ</span>
-            <span>Toca em Enviar, Trocar ou Checar.</span>
-          </div>
-          <div class="till-line">
-            <span class="till-who mono">SALVIO</span>
-            <span>Prepara a transação e explica o custo, o destino e o risco em português.</span>
-          </div>
-          <div class="till-line">
-            <span class="till-who mono">COINGECKO</span>
-            <span>Preços, liquidez, holders, negociações e mais buscados, pelo nosso servidor.</span>
-          </div>
-          <div class="till-line">
-            <span class="till-who mono">SUA CARTEIRA</span>
-            <span>Mostra o pedido e assina. As chaves nunca saem dela.</span>
-          </div>
-          <div class="till-line">
-            <span class="till-who mono">SOLANA</span>
-            <span>Confirma em segundos, por uma fração de centavo.</span>
+          <div class="copy">
+            <ul class="list">
+              <li>Liquidez, concentração e idade do mercado</li>
+              <li>Quem ainda pode criar ou congelar o token</li>
+              <li>Baleias vendendo e holders saindo, ao vivo</li>
+              <li>Verde quer dizer menos armadilhas, nunca "vai subir"</li>
+            </ul>
+            <a class="btn outline" href="#check">Testar um token</a>
           </div>
         </div>
       </section>
 
-      <!-- FAQ -->
-      <section class="faq" id="perguntas">
-        <h2 class="section-title">Perguntas diretas.</h2>
-        <div class="faq-list">
-          <details>
-            <summary>O Salvio é uma carteira? Ele guarda minhas chaves?</summary>
-            <p>
-              Não guarda. O Salvio prepara e explica; quem assina é a sua carteira (Phantom, Solflare ou a do Seeker)
-              pelo Mobile Wallet Adapter. Se você desinstalar o Salvio, seu dinheiro continua exatamente onde estava.
-            </p>
-          </details>
-          <details>
-            <summary>Preciso de um Seeker?</summary>
-            <p>
-              Não. Foi feito pensando em quem acabou de ganhar um Seeker, e reconhece o token SKR e o Genesis Token, mas
-              roda em qualquer Android com uma carteira Solana instalada.
-            </p>
-          </details>
-          <details>
-            <summary>Verde quer dizer que posso comprar?</summary>
-            <p>
-              Não. Verde quer dizer que o Salvio achou menos armadilhas conhecidas. Não diz nada sobre o preço subir. O
-              Salvio não dá conselho financeiro.
-            </p>
-          </details>
-          <details>
-            <summary>As lições gastam dinheiro?</summary>
-            <p>
-              Não. As lições rodam na Devnet, uma rede de testes. O próprio app te dá SOL de treino. Dinheiro de verdade
-              só aparece na aba Carteira, sempre com a faixa de dinheiro real no topo.
-            </p>
-          </details>
-          <details>
-            <summary>De onde vêm os dados?</summary>
-            <p>
-              Da CoinGecko API (incluindo o GeckoTerminal on-chain), passando pelo servidor do Salvio, que guarda a
-              chave da API e faz cache. A rede Solana é lida por um RPC próprio.
-            </p>
-          </details>
-          <details>
-            <summary>Quanto custa?</summary>
-            <p>É grátis. Você só paga a taxa da rede Solana quando faz algo com dinheiro de verdade.</p>
-          </details>
+      <section class="section ink">
+        <div class="stack">
+          <div class="sec-head">
+            <div>
+              <h2 class="h">As armadilhas, avisadas na hora</h2>
+              <p>Na blockchain não existe estorno. Então o Salvio confere antes.</p>
+            </div>
+          </div>
+          <div class="cards">
+            <figure>
+              <div class="square" style="background: var(--violet)">
+                <span
+                  class="mono"
+                  style="
+                    background: #fff;
+                    color: var(--red);
+                    border-radius: 999px;
+                    padding: 16px 28px;
+                    font-size: 48px;
+                    font-weight: 700;
+                    letter-spacing: -2px;
+                  "
+                  >0,00</span
+                >
+              </div>
+              <figcaption>Estorno possível depois de assinar. Por isso o Salvio confere antes.</figcaption>
+            </figure>
+            <figure>
+              <div class="square" style="background: #fff; color: var(--text); align-items: flex-start">
+                <span class="mono" style="font-size: 17px"><b>7xKX</b> q9Fm 2LtA … <b>Wq8P</b></span
+                ><span class="mono" style="font-size: 17px"
+                  ><b>7xKX</b> <span style="color: var(--red); background: var(--red-soft)">Tz4a mQ1e</span> …
+                  <b>Wq8P</b></span
+                ><span
+                  style="
+                    margin-top: 6px;
+                    padding: 6px 12px;
+                    border-radius: 999px;
+                    background: var(--red-soft);
+                    color: var(--red);
+                    font-weight: 600;
+                    font-size: 13px;
+                  "
+                  >Endereço imitado</span
+                >
+              </div>
+              <figcaption>Endereço que imita um seu? Comparamos com o seu histórico.</figcaption>
+            </figure>
+            <figure>
+              <div class="square" style="background: var(--amber-soft); color: #7a4a00">
+                <span class="mono big-num">3,2%</span
+                ><span class="mono" style="font-size: 12px; letter-spacing: 0.08em">SLIPPAGE NESTA TROCA</span>
+              </div>
+              <figcaption>Troca cara ou pool rasa? Você vê o custo real antes.</figcaption>
+            </figure>
+            <figure>
+              <div class="square" style="background: var(--violet-soft)">
+                <div
+                  style="
+                    width: 100%;
+                    background: #fff;
+                    border-radius: 16px;
+                    padding: 14px;
+                    display: flex;
+                    gap: 12px;
+                    align-items: center;
+                    color: var(--text);
+                    box-shadow: 0 10px 30px rgba(40, 20, 80, 0.15);
+                  "
+                >
+                  <span
+                    class="brand"
+                    style="width: 40px; height: 40px; font-size: 17px; box-shadow: none; flex: 0 0 auto"
+                    >S</span
+                  ><span
+                    ><b style="display: block; font-size: 14px">Baleias vendendo BONK</b
+                    ><span style="font-size: 12px; color: var(--subtle)">Salvio · agora</span></span
+                  >
+                </div>
+              </div>
+              <figcaption>Alertas de ±10%, resumo diário e widget. Só avisa, nunca vende.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
-      <!-- CTA -->
-      <section class="cta">
-        <div class="slip cta-slip torn">
-          <h2>Comece no treino. Termine protegido.</h2>
-          <p>Baixe o APK, conecte sua carteira e faça a primeira lição em dois minutos.</p>
-          <a class="btn" href="/download">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
-            Baixar para Android
-          </a>
+      <section class="section">
+        <div class="row">
+          <h2 class="h">Sua carteira em dia, sem sustos</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen dark">
+              <p class="s-title">Check-up</p>
+              <div
+                style="
+                  width: 190px;
+                  height: 190px;
+                  margin: 8px auto 0;
+                  border-radius: 50%;
+                  background: conic-gradient(var(--violet-2) 0 72%, var(--ink-line) 72% 100%);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <div
+                  style="
+                    width: 166px;
+                    height: 166px;
+                    border-radius: 50%;
+                    background: var(--ink);
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <span style="font-size: 28px; font-weight: 600; letter-spacing: -1px">0,37 SOL</span
+                  ><span style="font-size: 12px; color: var(--ink-text)">para recuperar</span>
+                </div>
+              </div>
+              <div style="font-size: 13px; margin-top: 8px">
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 10px 0;
+                    border-top: 1px solid var(--ink-line);
+                  "
+                >
+                  <span>Aluguel parado</span><span class="mono">0,37 SOL</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 10px 0;
+                    border-top: 1px solid var(--ink-line);
+                  "
+                >
+                  <span>Tokens de spam</span><span class="mono">12</span>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 10px 0;
+                    border-top: 1px solid var(--ink-line);
+                  "
+                >
+                  <span>Permissões abertas</span><span class="mono">1</span>
+                </div>
+              </div>
+              <div class="mini-btn" style="background: #fff; color: var(--text)">Resolver tudo</div>
+            </div>
+          </div>
+          <div class="copy">
+            <p class="p">
+              O check-up acha aluguel parado em contas vazias, tokens de spam e permissões esquecidas. Você revisa e a
+              sua carteira assina.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section soft">
+        <div class="row">
+          <h2 class="h">Enviar é rápido, e conferido</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen violet" style="padding: 44px 22px 0">
+              <span class="real-pill" style="align-self: flex-start"
+                ><svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                >Mainnet</span
+              >
+              <p
+                class="mono"
+                style="margin: 28px 0 0; text-align: center; font-size: 60px; font-weight: 700; letter-spacing: -3px"
+              >
+                0,5
+              </p>
+              <p class="mono" style="margin: 0 0 20px; text-align: center; font-size: 13px; color: var(--violet-soft)">
+                SOL · ≈ US$ 71,20
+              </p>
+              <div
+                class="mono"
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  row-gap: 18px;
+                  text-align: center;
+                  font-size: 22px;
+                "
+              >
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+                ><span>8</span><span>9</span><span>,</span><span>0</span><span>←</span>
+              </div>
+              <div style="margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                <div class="mini-btn" style="background: rgba(255, 255, 255, 0.16)">Ler QR</div>
+                <div class="mini-btn" style="background: #fff; color: var(--violet)">Revisar</div>
+              </div>
+            </div>
+          </div>
+          <div class="copy">
+            <ul class="list">
+              <li>Escaneie um QR ou cole o endereço</li>
+              <li>Taxa, aluguel e saldo final antes de assinar</li>
+              <li>Destino novo? O Salvio pergunta antes</li>
+              <li>Quem assina é a sua carteira, sempre</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="row">
+          <h2 class="h">Proteção em cada toque, envio e troca</h2>
+          <div class="phone" aria-hidden="true">
+            <div class="screen">
+              <span class="real-pill"
+                ><svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+                >Dinheiro real · Mainnet</span
+              >
+              <div class="verdict-block v-red">
+                <span class="ic"
+                  ><svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 7l10 10M17 7 7 17" /></svg></span
+                ><span><b>Pare aqui</b><span class="m">Esse endereço imita um que você usa.</span></span>
+              </div>
+              <div class="list-card" style="padding: 12px">
+                <p class="mono" style="margin: 0 0 4px; font-size: 9px; color: var(--subtle)">VOCÊ JÁ PAGOU 6 VEZES</p>
+                <p class="mono" style="margin: 0 0 10px; font-size: 12px">7xKX q9Fm 2LtA … Wq8P</p>
+                <p
+                  class="mono"
+                  style="
+                    margin: 0 0 4px;
+                    padding-top: 10px;
+                    border-top: 1px solid var(--line);
+                    font-size: 9px;
+                    color: var(--red);
+                  "
+                >
+                  ESTE DESTINO
+                </p>
+                <p class="mono" style="margin: 0; font-size: 12px">
+                  7xKX <span style="color: var(--red); background: var(--red-soft)">Tz4a mQ1e</span> … Wq8P
+                </p>
+              </div>
+              <div class="mini-btn">Voltar e corrigir</div>
+            </div>
+          </div>
+          <div class="copy">
+            <p class="p">
+              O Salvio lê as suas últimas transações para saber para quem você paga. Endereço imitado, poeira suspeita,
+              enviar todo o SOL ou ficar sem taxa: ele para e explica. E nunca guarda as suas chaves.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section ink" id="check">
+        <div class="row">
+          <h2 class="h">Cilada ou não? Teste um token agora</h2>
+          <div class="token-card verdict" id="verdict" aria-live="polite">
+            <p style="margin: 0; color: var(--subtle)">Escolha um token para ver o veredito.</p>
+          </div>
+          <div class="copy" style="gap: 18px">
+            <form class="demo-form" id="check-form">
+              <label class="sr-only" for="addr">Cole o endereço de qualquer token da Solana</label>
+              <input
+                id="addr"
+                name="addr"
+                class="mono"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Endereço do token (mint)"
+              />
+              <button class="btn lilac" type="submit">Checar →</button>
+            </form>
+            <p class="p" style="font-size: 15px">
+              Mais buscados agora. Mais buscado não quer dizer subindo, nem seguro.
+            </p>
+            <div class="chips" id="chips"><span class="chip chip-loading">Carregando os mais buscados…</span></div>
+            <p class="attr" style="text-align: left; color: var(--ink-text)">Data by CoinGecko API</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section ink">
+        <div class="stack">
+          <h2 class="h" style="max-width: 560px; margin-bottom: 64px">Salvio deixa cripto simples, e seguro</h2>
+          <div class="stats">
+            <div class="stat">
+              <b class="mono">13</b><span>endpoints da CoinGecko API por trás de cada veredito</span>
+            </div>
+            <div class="stat"><b class="mono">0</b><span>chaves guardadas. Quem assina é a sua carteira</span></div>
+            <div class="stat"><b class="mono">8</b><span>lições com transação real na Devnet</span></div>
+            <a class="stat cta" href="/download"><span>Baixar o Salvio</span><b aria-hidden="true">→</b></a>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <div>
-        <p class="brand"><img src="/img/icon.png" alt="" width="24" height="24" /> <span>Salvio</span></p>
-        <p class="fine">Feito para o hackathon Long Tail (CoinGecko API × Superteam), trilha Seeker Mobile.</p>
+        <p>
+          Não é conselho financeiro. Preços e dados de risco podem atrasar ou estar errados.
+          <span class="mono">Data by CoinGecko API</span>
+        </p>
+        <p>Feito para o hackathon Long Tail (CoinGecko API × Superteam), trilha Seeker Mobile.</p>
       </div>
-      <p class="fine">
-        Não é conselho financeiro. Preços e dados de risco podem atrasar ou estar errados.
-        <br />
-        <span class="mono">Data by CoinGecko API</span>
-      </p>
     </footer>
 
     <script src="/site.js" defer></script>
