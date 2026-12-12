@@ -48,6 +48,8 @@
         not_enough_data: 'Não há dados suficientes para avaliar este token.',
       },
       facts: ['Dinheiro na pool', '10 maiores carteiras', 'Idade do mercado'],
+      pool: 'Pool',
+      fresh: 'Novo',
       lessThanDay: 'menos de 1 dia',
       daysUnit: 'dias',
       noTraps: 'Nenhuma das armadilhas que o Salvio confere apareceu.',
@@ -78,6 +80,8 @@
         not_enough_data: 'Not enough data to judge this token.',
       },
       facts: ['Money in the pool', 'Top 10 wallets', 'Market age'],
+      pool: 'Pool',
+      fresh: 'New',
       lessThanDay: 'under 1 day',
       daysUnit: 'days',
       noTraps: 'None of the traps Salvio checks for showed up.',
@@ -218,12 +222,54 @@
     }
   }
 
+  // The live strip under the trap cards: the same most searched tokens, each one a shortcut to the check.
+  const DAY = 86_400_000
+  function fillTicker(list) {
+    const box = document.getElementById('ticker')
+    const track = document.getElementById('ticker-track')
+    if (!box || !track || list.length < 3) return
+    const item = (t) => {
+      const img = safeImg(t.imageUrl)
+      const fresh = t.createdAt && Date.now() - Date.parse(t.createdAt) < 7 * DAY
+      const b = el(
+        'button',
+        { class: 'tick', type: 'button' },
+        img
+          ? el('img', { src: img, alt: '', width: '36', height: '36', loading: 'lazy' })
+          : el('span', { class: 'dot', style: 'background:var(--violet)', text: t.symbol.slice(0, 1) }),
+        el(
+          'span',
+          {},
+          el('b', { text: t.symbol }),
+          document.createTextNode(' '),
+          el('small', { text: `${T.pool} ${usd(t.liquidityUsd)}` }),
+        ),
+        fresh ? el('span', { class: 'new', text: T.fresh }) : null,
+      )
+      b.addEventListener('click', () => {
+        input.value = t.address
+        check(t.address, t)
+        const target = document.getElementById('check')
+        if (window.salvioScrollTo) window.salvioScrollTo(target)
+        else target.scrollIntoView({ behavior: 'smooth' })
+      })
+      return b
+    }
+    // Two copies side by side, so the strip loops without a seam; the copy is hidden from screen readers.
+    const copy = el('div', { style: 'display:contents', 'aria-hidden': 'true' }, ...list.map(item))
+    for (const b of copy.querySelectorAll('button')) b.tabIndex = -1
+    track.replaceChildren(...list.map(item), copy)
+    box.hidden = false
+  }
+
   async function loadTrending() {
     try {
       const res = await fetch('/v1/trending')
       if (!res.ok) throw new Error(String(res.status))
       const { tokens } = await res.json()
-      const top = (tokens ?? []).filter((t) => BASE58.test(t.address)).slice(0, 6)
+      const valid = (tokens ?? []).filter((t) => BASE58.test(t.address))
+      fillTicker(valid.slice(0, 14))
+      const top = valid.slice(0, 6)
       if (!top.length) throw new Error('empty')
       chips.replaceChildren(
         ...top.map((t) => {
