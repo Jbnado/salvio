@@ -13,6 +13,7 @@ import { getRisk, resolveSkr } from '../../lib/api'
 import { SOL_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSend, isLookalike } from '../../lib/coach'
 import { formatAmount, shortAddress } from '../../lib/format'
+import { buzz } from '../../lib/haptics'
 import { t, useLocale } from '../../lib/i18n'
 import { riskGate } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
@@ -111,8 +112,10 @@ export function SendScreen() {
       sig = await signAndSendTransaction(built.transaction, built.minContextSlot)
       await confirmOrThrow(connection, { signature: sig, ...built.latestBlockhash })
       setSignature(sig)
+      buzz('success')
       void qc.invalidateQueries({ queryKey: ['wallet'] })
     } catch (e) {
+      buzz('danger')
       setError(t(txErrorKey(classifyTxError(e), 'mainnet')))
       // Once the wallet returned a signature the transaction may still land: show it instead of inviting a second send.
       if (sig) setFailedSig(sig)

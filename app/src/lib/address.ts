@@ -25,6 +25,12 @@ export function isValidSolanaAddress(s: string): boolean {
   return BASE58.test(s) && base58ByteLength(s) === 32
 }
 
+/** The first real Solana address inside free text: a message, a link, a tweet. null when there is none. */
+export function addressInText(text: string): string | null {
+  for (const m of text.matchAll(/[1-9A-HJ-NP-Za-km-z]{32,44}/g)) if (isValidSolanaAddress(m[0])) return m[0]
+  return null
+}
+
 /** A single `.skr` label such as "alice.skr" (Seeker names). The server resolves it to the wallet that owns it. */
 export function isSkrName(s: string): boolean {
   return /^[a-z0-9][a-z0-9_-]{0,62}\.skr$/i.test(s.trim())

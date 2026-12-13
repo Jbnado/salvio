@@ -1,4 +1,4 @@
-import { isSkrName, isValidSolanaAddress, parseScannedAddress } from './address'
+import { addressInText, isSkrName, isValidSolanaAddress, parseScannedAddress } from './address'
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 
@@ -49,7 +49,27 @@ describe('isSkrName', () => {
     for (const ok of ['alice.skr', 'Alice.SKR', 'a-b_9.skr']) expect(isSkrName(ok)).toBe(true)
   })
   it('rejects addresses, other TLDs, subdomains and junk', () => {
-    for (const bad of ['alice', 'alice.sol', 'a.b.skr', '.skr', 'a b.skr', 'So11111111111111111111111111111111111111112'])
+    for (const bad of [
+      'alice',
+      'alice.sol',
+      'a.b.skr',
+      '.skr',
+      'a b.skr',
+      'So11111111111111111111111111111111111111112',
+    ])
       expect(isSkrName(bad)).toBe(false)
+  })
+})
+
+describe('addressInText', () => {
+  it('finds an address on its own, inside a sentence, and inside a link', () => {
+    expect(addressInText(BONK)).toBe(BONK)
+    expect(addressInText(`compra esse aqui ${BONK} vai subir!!`)).toBe(BONK)
+    expect(addressInText(`https://dexscreener.com/solana/${BONK}?ref=x`)).toBe(BONK)
+  })
+  it('skips base58-looking words that are not 32-byte addresses', () => {
+    expect(addressInText('abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQR')).toBeNull()
+    expect(addressInText('bonk')).toBeNull()
+    expect(addressInText('')).toBeNull()
   })
 })

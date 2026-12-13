@@ -10,8 +10,17 @@ import { DiscoverHome, SearchResults } from './Discover'
 import { QrScanner } from './QrScanner'
 
 /** Explore: find a token by name, paste or scan its address. A token opens its own report screen. */
-export function ScannerScreen({ onClose, startWithCamera }: { onClose?: () => void; startWithCamera?: boolean }) {
-  const [input, setInput] = useState('')
+export function ScannerScreen({
+  onClose,
+  startWithCamera,
+  initialInput = '',
+}: {
+  onClose?: () => void
+  startWithCamera?: boolean
+  /** Text another app shared with Salvio that holds no address: searched by name. */
+  initialInput?: string
+}) {
+  const [input, setInput] = useState(initialInput)
   const [tooShort, setTooShort] = useState(false)
   const [cameraOpen, setCameraOpen] = useState(!!startWithCamera)
   const [debounced, setDebounced] = useState(input)

@@ -14,6 +14,7 @@ import { ApiError, getRisk, getSwapQuote, getSwapTx } from '../../lib/api'
 import { BONK_MINT, JUP_MINT, SOL_MINT, USDC_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSwap } from '../../lib/coach'
 import { formatAmount, formatShare } from '../../lib/format'
+import { buzz } from '../../lib/haptics'
 import { t, useLocale } from '../../lib/i18n'
 import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
@@ -123,6 +124,7 @@ export function SwapScreen() {
         Number(quote.inAmount),
       )
       if (verdict === 'would_fail' || verdict === 'takes_too_much') {
+        buzz('danger')
         setError(t(verdict === 'would_fail' ? 'swap.sim.wouldFail' : 'swap.sim.tooMuch'))
         setQuote(null)
         return
@@ -135,8 +137,10 @@ export function SwapScreen() {
         lastValidBlockHeight: built.lastValidBlockHeight,
       })
       setSignature(sig)
+      buzz('success')
       void qc.invalidateQueries({ queryKey: ['wallet'] })
     } catch (e) {
+      buzz('danger')
       const kind = classifyTxError(e)
       setError(t(txErrorKey(kind, 'mainnet')))
       if (sig) setFailedSig(sig)

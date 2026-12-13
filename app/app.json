@@ -112,7 +112,8 @@
         }
       ],
       "./plugins/withReleaseSigning",
-      "./plugins/withWidgetStrings"
+      "./plugins/withWidgetStrings",
+      "./plugins/withCheckFromAnywhere"
     ],
     "experiments": {
       "reactCompiler": false,

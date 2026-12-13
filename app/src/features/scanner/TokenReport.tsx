@@ -1,12 +1,14 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
+import { useEffect } from 'react'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { PriceChart } from '../../components/PriceChart'
 import { RiskLight } from '../../components/RiskLight'
 import { getRisk, getSignals } from '../../lib/api'
 import { buyOffer } from '../../lib/gates'
+import { buzz, buzzForRisk } from '../../lib/haptics'
 import { t, useLocale } from '../../lib/i18n'
 import { scoreRisk } from '../../lib/risk'
 import { loadWatchlist, toggleWatch } from '../../lib/watchlist'
@@ -19,6 +21,10 @@ import { colors, family, space } from '../../ui/theme'
 export function TokenReport({ address }: { address: string }) {
   useLocale()
   const q = useQuery({ queryKey: ['risk', address], queryFn: () => getRisk(address), staleTime: 300_000 })
+  const level = q.isSuccess ? scoreRisk(q.data ?? null).level : null
+  useEffect(() => {
+    if (level) buzz(buzzForRisk(level))
+  }, [level, address])
   if (q.isLoading) return <ActivityIndicator size="large" color={colors.primary} />
   if (q.isError) return <Banner tone="danger">{t('scanner.unavailable')}</Banner>
   const token = q.data ?? null
