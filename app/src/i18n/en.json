@@ -180,6 +180,8 @@
   "swap.needSol": "You need SOL for this.",
   "swap.noRoute": "No market found for this token.",
   "swap.quoteError": "Couldn't get a quote. Try again.",
+  "swap.sim.wouldFail": "We checked before opening the wallet: this swap would fail right now. Nothing was sent. Get a new quote.",
+  "swap.sim.tooMuch": "We checked before opening the wallet: this transaction would take more SOL than the quote showed. Nothing was sent. Don't sign; get a new quote.",
   "swap.done": "Swap confirmed!",
   "seeker.skrBalance": "Your SKR balance: {amount} SKR",
   "tx.error.failed_onchain": "The network rejected the transaction (the network fee was still charged). Nothing else moved. Check the explorer and try again.",

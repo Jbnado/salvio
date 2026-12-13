@@ -15,6 +15,8 @@ export const ALLOWED_METHODS = new Set([
   'getSlot',
   'getTokenAccountsByOwner',
   'getTransaction',
+  // Dry run only: nothing is sent. Lets the app check a swap before the wallet opens.
+  'simulateTransaction',
 ])
 export const MAX_BATCH = 25
 export const RPC_PER_IP_PER_MIN = 120

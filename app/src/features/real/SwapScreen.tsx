@@ -19,6 +19,7 @@ import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
 import { confirmOrThrow, toRawAmount } from '../../lib/tx'
 import { classifyTxError, connectErrorKey, txErrorKey } from '../../lib/txErrors'
+import { dryRunSwap, judgeSwapSimulation } from '../../lib/swapGuard'
 import type { SwapQuote } from '../../lib/types'
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit'
 import { colors, family, radius } from '../../ui/theme'
@@ -116,6 +117,16 @@ export function SwapScreen() {
     try {
       const built = await getSwapTx(quote.raw, owner.toBase58())
       const tx = VersionedTransaction.deserialize(Uint8Array.from(Buffer.from(built.txBase64, 'base64')))
+      // Before the wallet opens: dry-run the exact transaction and compare it with what the quote showed.
+      const verdict = judgeSwapSimulation(
+        await dryRunSwap(connection, tx, owner).catch(() => null),
+        Number(quote.inAmount),
+      )
+      if (verdict === 'would_fail' || verdict === 'takes_too_much') {
+        setError(t(verdict === 'would_fail' ? 'swap.sim.wouldFail' : 'swap.sim.tooMuch'))
+        setQuote(null)
+        return
+      }
       const slot = await connection.getSlot()
       sig = await signAndSendTransaction(tx, slot)
       await confirmOrThrow(connection, {

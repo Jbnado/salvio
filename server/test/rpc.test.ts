@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { handleRpc, RPC_PER_IP_PER_MIN } from '../src/rpc'
+import { ALLOWED_METHODS, handleRpc, RPC_PER_IP_PER_MIN } from '../src/rpc'
 import { makeEnv } from './helpers'
 
 const NOW = new Date('2026-12-06T12:00:30Z')
@@ -59,5 +59,12 @@ describe('handleRpc', () => {
       throw new Error('down')
     })
     expect((await handleRpc(makeEnv(), call('getSlot'), '1.1.1.1', { fetch: f, now: () => NOW })).status).toBe(502)
+  })
+})
+
+describe('simulateTransaction', () => {
+  it('is allowed: the app dry-runs a swap before it opens the wallet', () => {
+    expect(ALLOWED_METHODS.has('simulateTransaction')).toBe(true)
+    expect(ALLOWED_METHODS.has('sendTransaction')).toBe(false)
   })
 })

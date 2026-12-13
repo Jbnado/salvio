@@ -180,6 +180,8 @@
   "swap.needSol": "Você precisa de SOL para isso.",
   "swap.noRoute": "Nenhum mercado encontrado para este token.",
   "swap.quoteError": "Não deu para cotar. Tente de novo.",
+  "swap.sim.wouldFail": "Conferimos antes de abrir a carteira: esta troca falharia agora. Nada foi enviado. Peça uma nova cotação.",
+  "swap.sim.tooMuch": "Conferimos antes de abrir a carteira: esta transação tiraria mais SOL do que a cotação mostrou. Nada foi enviado. Não assine; peça uma nova cotação.",
   "swap.done": "Troca confirmada!",
   "seeker.skrBalance": "Seu saldo de SKR: {amount} SKR",
   "tx.error.failed_onchain": "A rede rejeitou a transação (a taxa de rede foi cobrada mesmo assim). Nada mais saiu da carteira. Veja no explorer e tente de novo.",
