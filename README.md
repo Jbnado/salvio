@@ -45,7 +45,7 @@
 </div>
 
 <p align="center">
-  <strong>8</strong> lessons with real Devnet transactions · <strong>13</strong> Coingecko API endpoints · a verdict <strong>before</strong> every buy · <strong>0</strong> keys stored
+  <strong>8</strong> lessons with real Devnet transactions · <strong>16</strong> Coingecko API endpoints · a verdict <strong>before</strong> every buy · <strong>0</strong> keys stored
 </p>
 
 > [!TIP]
@@ -56,11 +56,12 @@
 Salvio is for the person who just got a Seeker, or is about to buy their first token from a tweet, and has no idea what is safe. The shortcut for judges:
 
 - **Usefulness:** the moment of risk in crypto is the second before you sign. Salvio sits right there: a plain-language verdict before a buy, a warning before paying a lookalike address, the real cost before a swap. It teaches the basics first, with practice money and real transactions.
-- **Coingecko data at work:** 13 endpoints, each with one job: the risk light (token security, holders, pools), live signals (holder trend, the largest holder, big trades), price charts, the "Trap or not?" challenge, the time machine lesson, the trending and just-launched radars, wallet prices, alerts and widgets, and the currency picker.
+- **Coingecko data at work:** 16 endpoints, each with one job: the risk light (token security, holders, pools), live signals (holder trend, the largest holder, big trades), price charts, the "Trap or not?" challenge, the time machine lesson, the trending and just-launched radars, wallet prices, alerts and widgets, and the currency picker.
 - **Execution:** a native Expo app scaffolded from the official Solana Mobile template, plus a deployed server at [salvio.jbnado.dev](https://salvio.jbnado.dev) that keeps every API key out of the APK. The app (Jest) and server (Vitest) have unit test suites, and GitHub Actions runs the app's tests before it builds each release APK.
 - **Solana integration:** Mobile Wallet Adapter to connect, sign a message and sign transactions: SOL transfers and Memo transactions on Devnet in the lessons; SPL transfers, Jupiter swaps and an account clean-up on Mainnet. The user's wallet always signs.
 - **Only makes sense on a phone:** camera QR scanning, push notifications (a daily summary, ±10% alerts, a wallet watchdog), three home-screen widgets, and the wallet app on the same device signing every step.
-- **Seeker:** Seeker Genesis Token detection with Solana Mobile's official package, the wallet's SKR balance, and an SKR lesson.
+- **Before you sign, check:** before the wallet opens, the swap is **dry-run** (`simulateTransaction` through the RPC proxy) and stopped if it would fail or take more SOL than the quote showed. Real SOL and token transfers carry a small **priority fee** with an explicit compute-unit limit, so the worst-case fee is known up front.
+- **Seeker:** Seeker Genesis Token detection with Solana Mobile's official package, the wallet's SKR balance, and an SKR lesson. Sending accepts **`.skr` names**, resolved fresh on every send by the server with the official `@solana-mobile/skr-domain` (never cached: the name decides where money goes).
 
 <!-- TABLE OF CONTENTS -->
 <details>
@@ -187,14 +188,14 @@ Most people get into crypto through a link: a token someone posted, a wallet the
 
 ## How Coingecko API is used
 
-Coingecko is the data behind every decision in Salvio: **13 endpoints**, one job each, across every tab. Every call goes through our own server ([`server/`](server), live at `https://salvio.jbnado.dev`), so the API key never ships in the APK or this repo. Every screen and widget with Coingecko data shows **"Powered by Coingecko API"**, linked to [coingecko.com/en/api](https://www.coingecko.com/en/api), as the attribution guide asks.
+Coingecko is the data behind every decision in Salvio: **16 endpoints**, one job each, across every tab. Every call goes through our own server ([`server/`](server), live at `https://salvio.jbnado.dev`), so the API key never ships in the APK or this repo. Every screen and widget with Coingecko data shows **"Powered by Coingecko API"**, linked to [coingecko.com/en/api](https://www.coingecko.com/en/api), as the attribution guide asks.
 
 ### Explore: find a token, then decide if it is a trap
 
 | What you see | Coingecko endpoint | Server route |
 |---|---|---|
-| **Search by name or symbol** ("bonk" → Bonk, BonkAI…), one row per Solana token, deepest pool first | `/onchain/search/pools?include=base_token` (filtered to Solana) | `GET /v1/search?q=` |
-| **Trending now**: what people look up on GeckoTerminal, topped up with the pools trading hardest on Solana | `/onchain/pools/trending_search?include=base_token` + `/onchain/networks/solana/trending_pools?include=base_token` | `GET /v1/trending` |
+| **Search by name or symbol** ("bonk" → Bonk, BonkAI…): Coingecko's ranked coins that live on Solana come first, so the real token is never buried under a look-alike; then one row per Solana token, deepest pool first | `/search` + `/coins/markets` + `/onchain/search/pools?include=base_token` (filtered to Solana) | `GET /v1/search?q=` |
+| **Trending now**: Solana pools trending in the last 6 hours, screened so a beginner never lands on a minutes-old pool: over a day old, above $50k in liquidity, never without a price | `/onchain/pools/megafilter?networks=solana&sort=h6_trending&reserve_in_usd_min=50000&pool_created_hour_min=24` | `GET /v1/trending` |
 | **Just launched** radar: tokens created minutes ago with a first risk look (never green; red for an empty pool or community reports, a warning when sellers outnumber buyers) | `/onchain/networks/solana/new_pools?include=base_token&include_gt_community_data=true` | `GET /v1/radar` |
 | **Risk light**: mint/freeze authority, top-10 holders, GT score, honeypot | `/onchain/networks/solana/tokens/{address}/info` | `GET /v1/risk/:address` |
 | Liquidity and pool age reasons in the risk light | `/onchain/networks/solana/tokens/{address}/pools` | `GET /v1/risk/:address` |
@@ -216,6 +217,7 @@ Coingecko is the data behind every decision in Salvio: **13 endpoints**, one job
 | What you see | Coingecko endpoint | Server route |
 |---|---|---|
 | Balances and total value, watchlist prices, daily summary notification, ±10% alerts, home-screen widgets | `/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | `GET /v1/tokens?addresses=` |
+| **Rising on Solana** widget: the five biggest 24h movers among established Solana coins, above a market cap floor | `/coins/markets?category=solana-ecosystem` + `/coins/list?include_platform=true` (coin id → Solana mint) | `GET /v1/gainers` |
 | Risk check before sending or swapping to a token, spam token detection | `/onchain/networks/solana/tokens/{address}/info` + `/pools` | `GET /v1/risk/:address` |
 
 ### Settings: your currency
@@ -236,7 +238,7 @@ The server caches responses in a key-value store (prices 60 s, radar 2 min, tren
 - **Mainnet wallet:** balances (SPL Token + Token-2022), SPL transfers with idempotent ATA creation (the rent deposit the app explains), swaps through **Jupiter** (quote and transaction built server-side, signed by the user's wallet), and the check-up's clean-up transactions, approved once.
 - **Address-poisoning protection:** the last 20 transactions are parsed to learn who you pay; a destination or an incoming dust transfer that matches the first 4 and last 4 characters of a known address is flagged.
 - **Seeker:** Seeker Genesis Token detection with Solana Mobile's official `@solana-mobile/skr-genesis-token`, and the wallet's **SKR** balance (mint `SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`). Cosmetic only: nothing is gated or paid.
-- **On the phone:** camera QR scanning (`expo-camera`), notifications and a background task for the daily summary and alerts (`expo-notifications`, `expo-background-task`), home-screen widgets (`react-native-android-widget`), and a `salvio://scan?address=` deep link.
+- **On the phone:** camera QR scanning (`expo-camera`), notifications and a background task for the daily summary and alerts (`expo-notifications`, `expo-background-task`), home-screen widgets (`react-native-android-widget`), and a `salvio://scan?address=` deep link. **"Check with Salvio"** appears in Android's text-selection menu and share sheet in any app: an address in the text opens its verdict, anything else is searched by name. The verdict and transaction results are also felt, with a different **haptic** pattern for green, yellow and red.
 
 <p align="right">(<a href="#readme-top">Back to top</a>)</p>
 
@@ -292,7 +294,7 @@ How Salvio answers each judging criterion of the track:
 | Criterion | How Salvio answers it |
 |---|---|
 | **Usefulness** | A real problem for a specific user: a beginner about to buy a token or send money, with no way to tell a trap. Salvio checks right before the signature, and teaches the basics first with practice money. |
-| **Coingecko data at work** | The data drives every decision: 13 endpoints behind the risk light, live signals, charts, radars, the quiz, the lessons, wallet prices, alerts, widgets and currencies. See [How Coingecko API is used](#how-coingecko-api-is-used). |
+| **Coingecko data at work** | The data drives every decision: 16 endpoints behind the risk light, live signals, charts, radars, the quiz, the lessons, wallet prices, alerts, widgets and currencies. See [How Coingecko API is used](#how-coingecko-api-is-used). |
 | **Execution** | Native app from the official template, deployed server, Devnet lessons and a Mainnet wallet, unit tests for the app and server, and a GitHub Actions build that publishes the APK. |
 | **Solana integration** | Mobile Wallet Adapter to connect and sign, Devnet transfers and Memo transactions, Mainnet SPL transfers, Jupiter swaps, account clean-up and on-chain history for address-poisoning checks. See [How Solana Mobile is used](#how-solana-mobile-is-used). |
 | **Design and demo** | One look across the app: plain words, a verdict that never predicts prices, and every risky step explained before the wallet opens. |
