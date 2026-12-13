@@ -4,7 +4,7 @@ import { cached, UpstreamError } from './cache'
 import { fetchRisk, fetchTokens } from './coingecko'
 import { BASE58_ADDRESS } from './address'
 import { faucetAddress, handleFaucet, realFaucetDeps } from './faucet'
-import { handleSeeker, realSeekerDeps } from './seeker'
+import { handleSeeker, handleSkrName, realSeekerDeps, realSkrDeps } from './seeker'
 import { buildSwapTx, compareDexes, fetchQuote, JupiterError, MAX_SLIPPAGE_BPS } from './jupiter'
 import {
   fetchChart,
@@ -197,6 +197,11 @@ app.post('/v1/swap/tx', async (c) => {
 
 app.get('/v1/seeker/:address', async (c) => {
   const r = await handleSeeker(c.env, c.req.param('address'), realSeekerDeps(c.env))
+  return c.json(r.body, r.status)
+})
+
+app.get('/v1/skr/:name', async (c) => {
+  const r = await handleSkrName(c.req.param('name'), realSkrDeps(c.env))
   return c.json(r.body, r.status)
 })
 

@@ -1,4 +1,4 @@
-import { isValidSolanaAddress, parseScannedAddress } from './address'
+import { isSkrName, isValidSolanaAddress, parseScannedAddress } from './address'
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 
@@ -41,5 +41,15 @@ describe('parseScannedAddress', () => {
   })
   it('returns null for base58 of wrong length', () => {
     expect(parseScannedAddress('abc123')).toBeNull()
+  })
+})
+
+describe('isSkrName', () => {
+  it('accepts a single .skr label in any case', () => {
+    for (const ok of ['alice.skr', 'Alice.SKR', 'a-b_9.skr']) expect(isSkrName(ok)).toBe(true)
+  })
+  it('rejects addresses, other TLDs, subdomains and junk', () => {
+    for (const bad of ['alice', 'alice.sol', 'a.b.skr', '.skr', 'a b.skr', 'So11111111111111111111111111111111111111112'])
+      expect(isSkrName(bad)).toBe(false)
   })
 })

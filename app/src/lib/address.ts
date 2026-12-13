@@ -25,6 +25,11 @@ export function isValidSolanaAddress(s: string): boolean {
   return BASE58.test(s) && base58ByteLength(s) === 32
 }
 
+/** A single `.skr` label such as "alice.skr" (Seeker names). The server resolves it to the wallet that owns it. */
+export function isSkrName(s: string): boolean {
+  return /^[a-z0-9][a-z0-9_-]{0,62}\.skr$/i.test(s.trim())
+}
+
 /** amount stays a string exactly as encoded, so it can go straight into the amount field (Number would print 1e-7). */
 export function parseScannedAddress(raw: string): { address: string; amount?: string } | null {
   const s = raw.trim()

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/index'
-import { getSkrBalance, handleSeeker, SKR_MINT, type SeekerDeps } from '../src/seeker'
+import { getSkrBalance, handleSeeker, handleSkrName, SKR_MINT, type SeekerDeps } from '../src/seeker'
 import { BONK, makeEnv } from './helpers'
 
 afterEach(() => vi.restoreAllMocks())
@@ -88,5 +88,39 @@ describe('GET /v1/seeker/:address', () => {
     const res = await app.request('/v1/seeker/abc!', {}, makeEnv())
     expect(res.status).toBe(400)
     expect(spy).not.toHaveBeenCalled()
+  })
+})
+
+describe('handleSkrName', () => {
+  it('resolves a .skr name to its owner, lowercasing the name', async () => {
+    const resolve = vi.fn(async () => BONK)
+    expect(await handleSkrName('Alice.SKR', { resolve })).toEqual({
+      status: 200,
+      body: { name: 'alice.skr', owner: BONK },
+    })
+    expect(resolve).toHaveBeenCalledWith('alice.skr')
+  })
+
+  it('is 404 for a name nobody owns', async () => {
+    expect(await handleSkrName('nobody.skr', { resolve: async () => null })).toEqual({
+      status: 404,
+      body: { error: 'not_found' },
+    })
+  })
+
+  it('rejects anything that is not a .skr name without touching the RPC', async () => {
+    const resolve = vi.fn(async () => BONK)
+    for (const bad of ['alice.sol', 'alice', '.skr', 'a b.skr', `${'a'.repeat(64)}.skr`])
+      expect((await handleSkrName(bad, { resolve })).status).toBe(400)
+    expect(resolve).not.toHaveBeenCalled()
+  })
+
+  it('maps RPC failure to 503, never to "not found"', async () => {
+    const r = await handleSkrName('alice.skr', {
+      resolve: async () => {
+        throw new Error('rpc down')
+      },
+    })
+    expect(r).toEqual({ status: 503, body: { error: 'rpc_unavailable' } })
   })
 })

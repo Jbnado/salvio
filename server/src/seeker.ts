@@ -1,3 +1,4 @@
+import { resolveSkrDomain } from '@solana-mobile/skr-domain'
 import { hasSeekerGenesisToken } from '@solana-mobile/skr-genesis-token'
 import { address, createSolanaRpc } from '@solana/kit'
 import { BASE58_ADDRESS } from './address'
@@ -64,4 +65,29 @@ export function realSeekerDeps(env: Env): SeekerDeps {
     hasGenesis: (owner) => hasSeekerGenesisToken(rpc, address(owner)),
     skrBalance: (owner) => getSkrBalance(env.MAINNET_RPC_URL, owner),
   }
+}
+
+const SKR_NAME = /^[a-z0-9][a-z0-9_-]{0,62}\.skr$/
+
+/**
+ * "alice.skr" → the wallet that owns it now. Never cached: the answer decides where money goes,
+ * and a name can change hands. RPC failure is 503, never "not found".
+ */
+export async function handleSkrName(
+  input: string,
+  deps: { resolve(name: string): Promise<string | null> },
+): Promise<{ status: 200 | 400 | 404 | 503; body: unknown }> {
+  const name = input.trim().toLowerCase()
+  if (!SKR_NAME.test(name)) return { status: 400, body: { error: 'invalid_name' } }
+  try {
+    const owner = await deps.resolve(name)
+    return owner ? { status: 200, body: { name, owner } } : { status: 404, body: { error: 'not_found' } }
+  } catch {
+    return { status: 503, body: { error: 'rpc_unavailable' } }
+  }
+}
+
+export function realSkrDeps(env: Env): { resolve(name: string): Promise<string | null> } {
+  const rpc = createSolanaRpc(env.MAINNET_RPC_URL)
+  return { resolve: async (name) => (await resolveSkrDomain(rpc, name))?.owner ?? null }
 }

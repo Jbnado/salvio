@@ -70,6 +70,16 @@ export async function getSeeker(owner: string): Promise<SeekerInfo> {
   }
 }
 
+/** "alice.skr" → owner wallet, or null when nobody owns it. Any other failure throws: never guess where money goes. */
+export async function resolveSkr(name: string): Promise<string | null> {
+  try {
+    return (await call<{ owner: string }>(`/v1/skr/${encodeURIComponent(name)}`)).owner
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null
+    throw e
+  }
+}
+
 export type FaucetResult =
   { ok: true; signature: string } | { ok: false; reason: 'rate_limited' | 'empty' | 'error'; retryAfterSec?: number }
 

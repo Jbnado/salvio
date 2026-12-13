@@ -8,8 +8,8 @@ import { CoinGeckoAttribution } from '../../components/CoinGeckoAttribution'
 import { RealMoneyBanner } from '../../components/RealMoneyBanner'
 import { RiskLight } from '../../components/RiskLight'
 import { backOr } from '../../lib/nav'
-import { isValidSolanaAddress } from '../../lib/address'
-import { getRisk } from '../../lib/api'
+import { isSkrName, isValidSolanaAddress } from '../../lib/address'
+import { getRisk, resolveSkr } from '../../lib/api'
 import { SOL_MINT } from '../../lib/balances'
 import { BLOCKING, coachForSend, isLookalike } from '../../lib/coach'
 import { formatAmount, shortAddress } from '../../lib/format'
@@ -44,7 +44,18 @@ export function SendScreen() {
   const holding = d?.holdings.find((h) => h.mint === mint)
   const isSol = mint === SOL_MINT
   const decimals = isSol ? 9 : (d?.meta[mint]?.decimals ?? 0)
-  const to = target.trim()
+  const typed = target.trim()
+  const skrName = isSkrName(typed) ? typed.toLowerCase() : null
+  // Resolved fresh every time: the name decides where the money goes, and names can change hands.
+  const skr = useQuery({
+    queryKey: ['skr', skrName],
+    queryFn: () => resolveSkr(skrName!),
+    enabled: !!skrName,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  })
+  const to = skrName ? (skr.data ?? '') : typed
   const targetOk = isValidSolanaAddress(to)
   const raw = toRawAmount(amount, decimals)
   const uiAmount = raw === null ? 0 : Number(raw) / 10 ** decimals
@@ -155,7 +166,7 @@ export function SendScreen() {
 
       <Small>{t('do.send.to')}</Small>
       <TextInput
-        style={[styles.input, to !== '' && !targetOk && styles.inputError]}
+        style={[styles.input, typed !== '' && !skrName && !targetOk && styles.inputError]}
         value={target}
         onChangeText={(v) => {
           setTarget(v)
@@ -165,7 +176,13 @@ export function SendScreen() {
         autoCapitalize="none"
         autoCorrect={false}
       />
-      {to !== '' && !targetOk && <Small style={styles.err}>{t('scanner.notAddress')}</Small>}
+      {typed !== '' && !skrName && !targetOk && <Small style={styles.err}>{t('scanner.notAddress')}</Small>}
+      {skrName && skr.isLoading && <Small>{t('send.skr.resolving', { name: skrName })}</Small>}
+      {skrName && skr.isError && <Small style={styles.err}>{t('send.skr.error')}</Small>}
+      {skrName && skr.isSuccess && !targetOk && (
+        <Small style={styles.err}>{t('send.skr.notFound', { name: skrName })}</Small>
+      )}
+      {skrName && targetOk && <Small>{t('send.skr.resolved', { name: skrName, address: shortAddress(to) })}</Small>}
       <Button kind="secondary" label={t('scanner.scanQr')} onPress={() => setScanning(true)} />
 
       <Small>{t('send.amount')}</Small>
