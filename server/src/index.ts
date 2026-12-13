@@ -205,7 +205,7 @@ app.get('/v1/skr/:name', async (c) => {
   return c.json(r.body, r.status)
 })
 
-/** Discovery: currency rates, name search, new launches, most searched and price charts, all from CoinGecko. */
+/** Discovery: currency rates, name search, new launches, trending (megafilter) and price charts, all from CoinGecko. */
 type Ctx = Context<{ Bindings: Env }>
 
 function cachedRoute(

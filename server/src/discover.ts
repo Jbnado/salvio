@@ -106,19 +106,22 @@ export async function searchTokens(query: string, apiKey: string, mints: Record<
   return { tokens: [...ranked, ...deepestPerToken(solanaPools(pools)).filter((t) => !seen.has(t.address))] }
 }
 
-/** Most searched on GeckoTerminal (all chains, so few are Solana), topped up with Solana's trending pools. */
+/** Floors for the trending list: enough liquidity to trade out of, and a pool that has survived its first day. */
+export const TRENDING_MIN_LIQUIDITY_USD = 50_000
+export const TRENDING_MIN_POOL_AGE_HOURS = 24
+
+/**
+ * What is trending on Solana in the last 6 hours, screened by CoinGecko's megafilter so a beginner never opens the
+ * list to minutes-old pools. One entry per token (its deepest pool), in trending order; tokens with no price are
+ * dropped. Trending still does not mean safe: each token opens its own risk check.
+ */
 export async function fetchTrending(apiKey: string) {
-  const [searched, trading] = await Promise.all([
-    cgGet<GtPoolList>('/onchain/pools/trending_search?pools=10&include=base_token', apiKey),
-    cgGet<GtPoolList>('/onchain/networks/solana/trending_pools?include=base_token', apiKey),
-  ])
-  const tokens = deepestPerToken(solanaPools(searched))
-  const seen = new Set(tokens.map((t) => t.address))
-  for (const t of solanaPools(trading).map(tokenOf)) {
-    if (seen.has(t.address) || NOT_A_LAUNCH.has(t.address)) continue
-    seen.add(t.address)
-    tokens.push(t)
-  }
+  const json = await cgGet<GtPoolList>(
+    `/onchain/pools/megafilter?networks=solana&sort=h6_trending&reserve_in_usd_min=${TRENDING_MIN_LIQUIDITY_USD}` +
+      `&pool_created_hour_min=${TRENDING_MIN_POOL_AGE_HOURS}&include=base_token&page=1`,
+    apiKey,
+  )
+  const tokens = deepestPerToken(solanaPools(json)).filter((t) => !NOT_A_LAUNCH.has(t.address) && t.priceUsd !== null)
   return { tokens: tokens.slice(0, 10) }
 }
 

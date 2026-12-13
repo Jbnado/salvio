@@ -109,25 +109,25 @@ describe('GET /v1/search', () => {
       u === `${CG}/coins/list?include_platform=true`
         ? Response.json([])
         : u === `${CG}/search?query=bonk`
-        ? Response.json({ coins: [] })
-        : u === `${CG}/onchain/search/pools?query=bonk&include=base_token`
-        ? Response.json({
-            data: [
-              pool('p1', BONK, {
-                reserve_in_usd: '1000',
-                base_token_price_usd: '0.00002',
-                price_change_percentage: { h24: '1.5' },
-              }),
-              pool('p2', BONK, {
-                reserve_in_usd: '9000000',
-                base_token_price_usd: '0.000021',
-                price_change_percentage: { h24: '-2' },
-              }),
-              pool('p3', '0xabc', { reserve_in_usd: '5' }, 'eth'),
-            ],
-            included: [token(BONK, 'Bonk')],
-          })
-        : undefined,
+          ? Response.json({ coins: [] })
+          : u === `${CG}/onchain/search/pools?query=bonk&include=base_token`
+            ? Response.json({
+                data: [
+                  pool('p1', BONK, {
+                    reserve_in_usd: '1000',
+                    base_token_price_usd: '0.00002',
+                    price_change_percentage: { h24: '1.5' },
+                  }),
+                  pool('p2', BONK, {
+                    reserve_in_usd: '9000000',
+                    base_token_price_usd: '0.000021',
+                    price_change_percentage: { h24: '-2' },
+                  }),
+                  pool('p3', '0xabc', { reserve_in_usd: '5' }, 'eth'),
+                ],
+                included: [token(BONK, 'Bonk')],
+              })
+            : undefined,
     )
     const res = await app.request('/v1/search?q=BONK', {}, makeEnv())
     expect(res.status).toBe(200)
@@ -196,29 +196,45 @@ describe('GET /v1/radar', () => {
 })
 
 describe('GET /v1/trending', () => {
-  it('most searched Solana tokens first, topped up with the pools trading hardest on Solana', async () => {
+  const MEGA = `${CG}/onchain/pools/megafilter?networks=solana&sort=h6_trending&reserve_in_usd_min=50000&pool_created_hour_min=24&include=base_token&page=1`
+  const SOL = 'So11111111111111111111111111111111111111112'
+
+  it("asks CoinGecko's megafilter for Solana pools trending now, with real liquidity and at least a day old", async () => {
+    const seen: string[] = []
     mockFetch((u) => {
-      if (u === `${CG}/onchain/pools/trending_search?pools=10&include=base_token`)
-        return Response.json({
-          data: [pool('p1', BONK, { reserve_in_usd: '500' }), pool('p2', '0xdef', {}, 'eth')],
-          included: [token(BONK, 'Bonk')],
-        })
-      if (u === `${CG}/onchain/networks/solana/trending_pools?include=base_token`)
-        return Response.json({
-          data: [
-            pool('p3', BONK, { reserve_in_usd: '9' }),
-            pool('p4', NEWT, { base_token_price_usd: '0.5', pool_created_at: '2026-12-07T01:00:00Z' }),
-          ],
-          included: [token(BONK, 'Bonk'), token(NEWT, 'NEWT')],
-        })
-      return undefined
+      seen.push(u)
+      return u === MEGA
+        ? Response.json({
+            data: [pool('p1', BONK, { base_token_price_usd: '0.00002', reserve_in_usd: '90000' })],
+            included: [token(BONK, 'Bonk')],
+          })
+        : undefined
     })
     const res = await app.request('/v1/trending', {}, makeEnv())
     const { tokens } = (await res.json()) as any
-    expect(tokens.map((t: { address: string }) => t.address)).toEqual([BONK, NEWT])
-    expect(tokens[1].priceUsd).toBe(0.5)
-    // the 24h change of a pool younger than a day is measured from its launch, so the app needs its age
-    expect(tokens[1].createdAt).toBe('2026-12-07T01:00:00Z')
+    expect(seen).toEqual([MEGA])
+    expect(tokens).toHaveLength(1)
+    expect(tokens[0]).toMatchObject({ address: BONK, priceUsd: 0.00002, liquidityUsd: 90000 })
+  })
+
+  it('keeps trending order, one entry per token from its deepest pool, and drops SOL and tokens with no price', async () => {
+    mockFetch((u) =>
+      u === MEGA
+        ? Response.json({
+            data: [
+              pool('p1', NEWT, { base_token_price_usd: '0.5', reserve_in_usd: '60000' }),
+              pool('p2', SOL, { base_token_price_usd: '150', reserve_in_usd: '9000000' }),
+              pool('p3', BONK, { base_token_price_usd: '0.00002', reserve_in_usd: '70000' }),
+              pool('p4', NEWT, { base_token_price_usd: '0.51', reserve_in_usd: '800000' }),
+              pool('p5', 'NoPrice1111111111111111111111111111111111111', { reserve_in_usd: '75000' }),
+            ],
+            included: [token(NEWT, 'NEWT'), token(BONK, 'Bonk'), token(SOL, 'SOL')],
+          })
+        : undefined,
+    )
+    const { tokens } = (await (await app.request('/v1/trending', {}, makeEnv())).json()) as any
+    expect(tokens.map((t: { address: string }) => t.address)).toEqual([NEWT, BONK])
+    expect(tokens[0].liquidityUsd).toBe(800000)
   })
 })
 
