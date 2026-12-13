@@ -8,6 +8,7 @@ import {
   getAssociatedTokenAddressSync,
 } from '@solana/spl-token'
 import {
+  ComputeBudgetProgram,
   Connection,
   PublicKey,
   SystemProgram,
@@ -61,6 +62,19 @@ export type BuiltTx = {
   minContextSlot: number
 }
 
+/**
+ * Real-money transfers ask for a small priority fee so they still land when mainnet is busy. The unit limit is
+ * explicit, so the worst-case fee is known up front and stays inside FEE_RESERVE_SOL (see coach.ts).
+ */
+export const PRIORITY_MICRO_LAMPORTS = 20_000
+export type TxOpts = { priority?: boolean }
+
+const withBudget = (units: number, instructions: TransactionInstruction[]) => [
+  ComputeBudgetProgram.setComputeUnitLimit({ units }),
+  ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS }),
+  ...instructions,
+]
+
 async function build(
   connection: Connection,
   payer: PublicKey,
@@ -83,8 +97,11 @@ export function buildTransferTx(
   from: PublicKey,
   to: PublicKey,
   lamports: number,
+  opts: TxOpts = {},
 ): Promise<BuiltTx> {
-  return build(connection, from, [SystemProgram.transfer({ fromPubkey: from, toPubkey: to, lamports })])
+  const ixs = [SystemProgram.transfer({ fromPubkey: from, toPubkey: to, lamports })]
+  // A transfer plus the two budget instructions uses ~450 units.
+  return build(connection, from, opts.priority ? withBudget(2_000, ixs) : ixs)
 }
 
 export function buildMemoTx(connection: Connection, signer: PublicKey, memo: string): Promise<BuiltTx> {
@@ -132,13 +149,16 @@ export function buildSplTransferTx(
   amount: bigint,
   decimals: number,
   tokenProgram: PublicKey,
+  opts: TxOpts = {},
 ): Promise<BuiltTx> {
   const fromAta = getAssociatedTokenAddressSync(mint, owner, false, tokenProgram)
   const toAta = getAssociatedTokenAddressSync(mint, dest, true, tokenProgram)
-  return build(connection, owner, [
+  const ixs = [
     createAssociatedTokenAccountIdempotentInstruction(owner, toAta, dest, mint, tokenProgram),
     createTransferCheckedInstruction(fromAta, mint, toAta, owner, amount, decimals, [], tokenProgram),
-  ])
+  ]
+  // Generous on purpose: creating the receiver's account and Token-2022 extensions vary a lot.
+  return build(connection, owner, opts.priority ? withBudget(200_000, ixs) : ixs)
 }
 
 import type { CheckupAction } from './checkup'

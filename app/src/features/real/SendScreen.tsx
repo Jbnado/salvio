@@ -104,8 +104,10 @@ export function SendScreen() {
     try {
       const dest = new PublicKey(to)
       const built = isSol
-        ? await buildTransferTx(connection, owner, dest, Number(raw))
-        : await buildSplTransferTx(connection, owner, dest, new PublicKey(mint), raw, decimals, d!.meta[mint].program)
+        ? await buildTransferTx(connection, owner, dest, Number(raw), { priority: true })
+        : await buildSplTransferTx(connection, owner, dest, new PublicKey(mint), raw, decimals, d!.meta[mint].program, {
+            priority: true,
+          })
       sig = await signAndSendTransaction(built.transaction, built.minContextSlot)
       await confirmOrThrow(connection, { signature: sig, ...built.latestBlockhash })
       setSignature(sig)

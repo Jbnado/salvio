@@ -23,6 +23,7 @@ const connection = {
     value: { blockhash: '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin', lastValidBlockHeight: 100 },
   })),
 } as never
+import { FEE_RESERVE_SOL } from './coach'
 
 describe('buildTransferTx', () => {
   it('transfers exact lamports with min context slot', async () => {
@@ -204,5 +205,48 @@ describe('check-up transactions', () => {
     expect(built.latestBlockhash.lastValidBlockHeight).toBe(99)
     expect(connection.getLatestBlockhashAndContext).toHaveBeenCalledTimes(1)
     for (const tx of built.transactions) expect(tx.serialize().length).toBeLessThanOrEqual(1232)
+  })
+})
+
+describe('priority fee (real money)', () => {
+  const CB = 'ComputeBudget111111111111111111111111111111'
+  const budget = (transaction: Awaited<ReturnType<typeof buildTransferTx>>['transaction']) => {
+    const msg = transaction.message
+    const cb = msg.compiledInstructions.filter((ix) => msg.staticAccountKeys[ix.programIdIndex].toBase58() === CB)
+    const limit = cb.find((ix) => ix.data[0] === 2)
+    const price = cb.find((ix) => ix.data[0] === 3)
+    return {
+      count: cb.length,
+      firstTwoAreBudget: msg.compiledInstructions
+        .slice(0, 2)
+        .every((ix) => msg.staticAccountKeys[ix.programIdIndex].toBase58() === CB),
+      units: limit ? Buffer.from(limit.data).readUInt32LE(1) : 0,
+      microLamports: price ? Number(Buffer.from(price.data).readBigUInt64LE(1)) : 0,
+    }
+  }
+  /** base signature fee + priority, in lamports */
+  const worstFee = (b: { units: number; microLamports: number }) => 5000 + Math.ceil((b.units * b.microLamports) / 1e6)
+
+  it('lesson transfers carry no compute budget instructions', async () => {
+    expect(budget((await buildTransferTx(connection, from, to, 1)).transaction).count).toBe(0)
+  })
+
+  it('a real SOL transfer sets a limit and a price, and stays inside the fee reserve', async () => {
+    const b = budget((await buildTransferTx(connection, from, to, 1, { priority: true })).transaction)
+    expect(b.firstTwoAreBudget).toBe(true)
+    expect(b.units).toBeGreaterThanOrEqual(1000)
+    expect(b.microLamports).toBeGreaterThan(0)
+    expect(worstFee(b)).toBeLessThanOrEqual(FEE_RESERVE_SOL * 1e9)
+  })
+
+  it('a real token transfer leaves room to create the receiver account, inside the fee reserve', async () => {
+    const mint = Keypair.generate().publicKey
+    const { transaction } = await buildSplTransferTx(connection, from, to, mint, 1n, 6, TOKEN_PROGRAM_ID, {
+      priority: true,
+    })
+    const b = budget(transaction)
+    expect(b.firstTwoAreBudget).toBe(true)
+    expect(b.units).toBeGreaterThanOrEqual(100_000)
+    expect(worstFee(b)).toBeLessThanOrEqual(FEE_RESERVE_SOL * 1e9)
   })
 })
