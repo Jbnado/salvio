@@ -2,7 +2,7 @@
   "expo": {
     "name": "Salvio",
     "slug": "salvio",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "salvio",
@@ -18,7 +18,7 @@
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.RECORD_AUDIO"],
       "package": "com.salvio.app",
       "permissions": ["android.permission.CAMERA"],
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "bundler": "metro",
