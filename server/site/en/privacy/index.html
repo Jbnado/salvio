@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Salvio</title>
+    <meta
+      name="description"
+      content="Salvio has no account, no ads and no trackers. This page says what stays on your phone, what goes through our server and who else receives data."
+    />
+    <meta name="theme-color" content="#7B3FF2" />
+    <link rel="alternate" hreflang="pt-BR" href="https://salvio.jbnado.dev/privacy/" />
+    <link rel="alternate" hreflang="en" href="https://salvio.jbnado.dev/en/privacy/" />
+    <link rel="icon" href="/img/brand.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="brand" href="/en/" aria-label="Salvio, home"
+        ><img src="/img/brand.svg" alt="" width="48" height="48"
+      /></a>
+      <span class="spacer"></span>
+      <a class="pill-link apk" href="/download">Download APK <span aria-hidden="true">→</span></a>
+      <a class="pill-link lang mono" href="/privacy/" lang="pt-BR">PT</a>
+    </header>
+
+    <main id="main" class="doc">
+      <article>
+        <h1>Privacy policy</h1>
+        <p class="doc-lead">
+          Salvio has no account, no ads and no trackers. This page says what stays on your phone, what goes through our
+          server and who else receives data.
+        </p>
+        <h2>What Salvio never sees</h2>
+        <ul>
+          <li>Your recovery phrase and private keys. Every signature happens in your wallet app, outside Salvio.</li>
+          <li>Your name, email or phone number. The app has no sign-up.</li>
+        </ul>
+        <h2>What stays on your phone only</h2>
+        <ul>
+          <li>Lesson progress, watched tokens, language, currency and the last rates kept for offline use.</li>
+          <li>The authorization your wallet gives Salvio (your public address and a wallet session code).</li>
+          <li>Uninstalling the app or clearing its data erases all of it.</li>
+        </ul>
+        <h2>What goes through our server</h2>
+        <ul>
+          <li>The token addresses and the text you search or check, to build the risk verdict.</li>
+          <li>
+            Your public wallet address, to read balances, check the Seeker Genesis Token, build a swap and send practice
+            SOL on Devnet.
+          </li>
+          <li>
+            Your IP address, as with any server. It is used to limit abuse: a per-IP counter lasts up to 2 minutes, and
+            the practice SOL one up to 2 days, together with the address that received it.
+          </li>
+          <li>We cache market data, not a history of what you did. We do not sell or share data for advertising.</li>
+        </ul>
+        <h2>Who else receives data</h2>
+        <ul>
+          <li>
+            CoinGecko: provides prices and risk data. It receives the token addresses looked up from our server, not
+            your IP.
+          </li>
+          <li>
+            Jupiter: provides quotes and builds the swap. It receives your public address when you ask for a swap.
+          </li>
+          <li>The Solana network access provider: receives your public address and the transactions you send.</li>
+          <li>Your wallet app and GitHub (where the APK is downloaded from), each with its own policy.</li>
+        </ul>
+        <h2>The blockchain is public</h2>
+        <ul>
+          <li>
+            Every transaction you sign is visible to anyone, forever. Neither Salvio nor anyone else can erase it.
+          </li>
+        </ul>
+        <h2>Android permissions</h2>
+        <ul>
+          <li>Camera: only to read QR codes. Images are not stored or sent.</li>
+          <li>Notifications: the daily summary and alerts are generated on the phone itself.</li>
+          <li>Text selected or shared with "Check with Salvio": used only to find an address or a token name.</li>
+        </ul>
+        <h2>Children</h2>
+        <ul>
+          <li>Salvio is not intended for people under 18.</li>
+        </ul>
+        <h2>Changes and contact</h2>
+        <ul>
+          <li>
+            If this policy changes, the date below changes with it. Questions or requests: open an issue at
+            <a href="https://github.com/Jbnado/salvio/issues">github.com/Jbnado/salvio</a>.
+          </li>
+        </ul>
+        <p class="doc-date mono">Updated on December 13, 2026</p>
+        <p><a href="/en/">← Back to home</a></p>
+      </article>
+    </main>
+
+    <footer class="footer" data-theme="dark">
+      <div>
+        <p>
+          Not financial advice. Prices and risk data can be delayed or wrong.
+          <a class="mono" href="https://www.coingecko.com/en/api">Powered by Coingecko API</a>
+        </p>
+        <p><a href="/en/privacy/">Privacy</a> · <a href="/en/terms/">Terms</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

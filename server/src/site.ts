@@ -5,13 +5,14 @@ import { Hono, type Env as HonoEnv } from 'hono'
 export const DOWNLOAD_URL = 'https://github.com/Jbnado/salvio/releases/latest'
 
 /**
- * The VPS front door: the API first, then the landing page (pt-BR at /, en at /en/) from `root` (relative to the working directory) for
+ * The VPS front door: the API first, then the landing page (pt-BR at /, en at /en/) and its privacy and terms pages from `root` (relative to the working directory) for
  * every path the API does not answer. Node only: the Worker build keeps serving just the API.
  */
 export function withSite<E extends HonoEnv>(api: Hono<E>, root: string): Hono<E> {
   const web = new Hono<E>()
   web.get('/download', (c) => c.redirect(DOWNLOAD_URL, 302))
-  web.get('/en', (c) => c.redirect('/en/', 301))
+  for (const dir of ['/en', '/privacy', '/terms', '/en/privacy', '/en/terms'])
+    web.get(dir, (c) => c.redirect(`${dir}/`, 301))
   web.route('/', api)
   web.use(
     '/*',

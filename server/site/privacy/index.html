@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de privacidade · Salvio</title>
+    <meta
+      name="description"
+      content="O Salvio não tem conta, anúncios nem rastreadores. Esta página diz o que fica no seu aparelho, o que passa pelo nosso servidor e quem mais recebe dados."
+    />
+    <meta name="theme-color" content="#7B3FF2" />
+    <link rel="alternate" hreflang="pt-BR" href="https://salvio.jbnado.dev/privacy/" />
+    <link rel="alternate" hreflang="en" href="https://salvio.jbnado.dev/en/privacy/" />
+    <link rel="icon" href="/img/brand.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Pular para o conteúdo</a>
+
+    <header class="nav">
+      <a class="brand" href="/" aria-label="Salvio, início"
+        ><img src="/img/brand.svg" alt="" width="48" height="48"
+      /></a>
+      <span class="spacer"></span>
+      <a class="pill-link apk" href="/download">Baixar APK <span aria-hidden="true">→</span></a>
+      <a class="pill-link lang mono" href="/en/privacy/" lang="en">EN</a>
+    </header>
+
+    <main id="main" class="doc">
+      <article>
+        <h1>Política de privacidade</h1>
+        <p class="doc-lead">
+          O Salvio não tem conta, anúncios nem rastreadores. Esta página diz o que fica no seu aparelho, o que passa
+          pelo nosso servidor e quem mais recebe dados.
+        </p>
+        <h2>O que o Salvio nunca vê</h2>
+        <ul>
+          <li>
+            Sua frase de recuperação e suas chaves privadas. Toda assinatura acontece no seu app de carteira, fora do
+            Salvio.
+          </li>
+          <li>Seu nome, e-mail ou telefone. O app não pede cadastro.</li>
+        </ul>
+        <h2>O que fica só no seu aparelho</h2>
+        <ul>
+          <li>Progresso das lições, tokens acompanhados, idioma, moeda e as últimas cotações usadas offline.</li>
+          <li>
+            A autorização que a sua carteira dá ao Salvio (seu endereço público e um código de sessão da carteira).
+          </li>
+          <li>Desinstalar o app ou limpar os dados dele apaga tudo isso.</li>
+        </ul>
+        <h2>O que passa pelo nosso servidor</h2>
+        <ul>
+          <li>Os endereços de token e os textos que você busca ou confere, para montar o veredito de risco.</li>
+          <li>
+            Seu endereço público de carteira, para ler saldos, checar o Seeker Genesis Token, montar uma troca e enviar
+            SOL de treino na Devnet.
+          </li>
+          <li>
+            Seu endereço IP, como em qualquer servidor. Ele é usado para limitar abuso: um contador por IP dura até 2
+            minutos, e o do SOL de treino até 2 dias, junto com o endereço que recebeu.
+          </li>
+          <li>
+            Guardamos em cache dados de mercado, não um histórico do que você fez. Não vendemos nem compartilhamos dados
+            para publicidade.
+          </li>
+        </ul>
+        <h2>Quem mais recebe dados</h2>
+        <ul>
+          <li>
+            CoinGecko: fornece preços e dados de risco. Recebe do nosso servidor os endereços de token consultados, não
+            o seu IP.
+          </li>
+          <li>Jupiter: fornece cotações e monta a troca. Recebe seu endereço público quando você pede uma troca.</li>
+          <li>O provedor de acesso à rede Solana: recebe seu endereço público e as transações que você envia.</li>
+          <li>Seu app de carteira e o GitHub (de onde o APK é baixado), cada um com a própria política.</li>
+        </ul>
+        <h2>A blockchain é pública</h2>
+        <ul>
+          <li>
+            Toda transação que você assina fica visível para qualquer pessoa, para sempre. Nem o Salvio nem ninguém
+            consegue apagar.
+          </li>
+        </ul>
+        <h2>Permissões do Android</h2>
+        <ul>
+          <li>Câmera: só para ler QR codes. As imagens não são guardadas nem enviadas.</li>
+          <li>Notificações: o resumo diário e os alertas são gerados no próprio aparelho.</li>
+          <li>
+            Texto selecionado ou compartilhado com "Checar com o Salvio": usado só para achar um endereço ou um nome de
+            token.
+          </li>
+        </ul>
+        <h2>Crianças</h2>
+        <ul>
+          <li>O Salvio não é voltado a menores de 18 anos.</li>
+        </ul>
+        <h2>Mudanças e contato</h2>
+        <ul>
+          <li>
+            Se esta política mudar, a data abaixo muda junto. Dúvidas ou pedidos: abra uma issue em
+            <a href="https://github.com/Jbnado/salvio/issues">github.com/Jbnado/salvio</a>.
+          </li>
+        </ul>
+        <p class="doc-date mono">Atualizado em 13 de dezembro de 2026</p>
+        <p><a href="/">← Voltar ao início</a></p>
+      </article>
+    </main>
+
+    <footer class="footer" data-theme="dark">
+      <div>
+        <p>
+          Não é conselho financeiro. Preços e dados de risco podem atrasar ou estar errados.
+          <a class="mono" href="https://www.coingecko.com/en/api">Powered by Coingecko API</a>
+        </p>
+        <p><a href="/privacy/">Privacidade</a> · <a href="/terms/">Termos</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -32,6 +32,34 @@ describe('landing page', () => {
     }
   })
 
+  it('serves the privacy policy and the terms in both languages, linked from the footer', async () => {
+    const pages: [string, string][] = [
+      ['/privacy/', 'Política de privacidade'],
+      ['/terms/', 'Termos de uso'],
+      ['/en/privacy/', 'Privacy policy'],
+      ['/en/terms/', 'Terms of use'],
+    ]
+    for (const [path, title] of pages) {
+      const res = await web.request(path, {}, makeEnv())
+      expect(res.status, path).toBe(200)
+      expect(await res.text(), path).toContain(`<h1>${title}</h1>`)
+    }
+    const pt = await (await web.request('/', {}, makeEnv())).text()
+    expect(pt).toContain('href="/privacy/"')
+    expect(pt).toContain('href="/terms/"')
+    const en = await (await web.request('/en/', {}, makeEnv())).text()
+    expect(en).toContain('href="/en/privacy/"')
+    expect(en).toContain('href="/en/terms/"')
+  })
+
+  it('sends the legal pages without a trailing slash to the one with it', async () => {
+    for (const path of ['/privacy', '/terms', '/en/privacy', '/en/terms']) {
+      const res = await web.request(path, { redirect: 'manual' }, makeEnv())
+      expect(res.status, path).toBe(301)
+      expect(res.headers.get('location')).toBe(`${path}/`)
+    }
+  })
+
   it('keeps the API and the app link answering', async () => {
     expect((await web.request('/health', {}, makeEnv())).status).toBe(200)
     expect((await web.request('/.well-known/assetlinks.json', {}, makeEnv())).status).toBe(200)
