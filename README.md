@@ -382,7 +382,7 @@ Deep link for testing the scanner: `adb shell am start -d "salvio://scan?address
 salvio/
 ├─ app/        # Expo app: src/features (screens), src/lib (pure logic + tests), src/widget, src/background
 ├─ server/     # Hono API: src/ (routes, Coingecko client, cache), site/ (landing page), test/
-└─ docs/       # superpowers/ (spec + plan), submission/ (checklist), media/ (README images)
+└─ docs/       # submission/ (checklist, video script), dapp-store/ (listing), media/ (README images)
 ```
 
 <p align="right">(<a href="#readme-top">Back to top</a>)</p>
