@@ -37,3 +37,12 @@ export async function dryRunSwap(
   ])
   return { err: sim.value.err, solBefore, solAfter: sim.value.accounts?.[0]?.lamports ?? null }
 }
+
+/**
+ * The least the swap can deliver, in the output token's smallest unit: the quoted amount less the slippage the user
+ * accepted. Below this the transaction fails on chain instead of delivering less. Null when the quote is unreadable.
+ */
+export function minReceived(outAmount: string, slippageBps: number): number | null {
+  if (!/^\d+$/.test(outAmount)) return null
+  return Number((BigInt(outAmount) * BigInt(10_000 - slippageBps)) / 10_000n)
+}

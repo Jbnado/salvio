@@ -175,6 +175,7 @@
   "swap.slippage": "Max slippage",
   "swap.getQuote": "Get quote",
   "swap.youGet": "You get about {amount} {symbol}",
+  "swap.minReceived": "At least {amount} {symbol}. If the price moves past that, the swap is cancelled and you keep your money.",
   "swap.route": "Best route found by Jupiter: {route}",
   "swap.impact": "Price impact: {pct}%",
   "swap.needSol": "You need SOL for this.",

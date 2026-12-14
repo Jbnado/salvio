@@ -175,6 +175,7 @@
   "swap.slippage": "Slippage máximo",
   "swap.getQuote": "Ver cotação",
   "swap.youGet": "Você recebe uns {amount} {symbol}",
+  "swap.minReceived": "No mínimo {amount} {symbol}. Se o preço piorar além disso, a troca é cancelada e você não perde o valor.",
   "swap.route": "Melhor rota achada pelo Jupiter: {route}",
   "swap.impact": "Impacto no preço: {pct}%",
   "swap.needSol": "Você precisa de SOL para isso.",

@@ -5,8 +5,8 @@ import { DEVNET, MAINNET } from './networks'
 
 export { DEVNET, MAINNET, explorerTx } from './networks'
 
-/** MWA identity shown in the wallet's approval sheet. */
-export const IDENTITY = { name: 'Salvio', uri: 'https://salvio.jbnado.dev' }
+/** MWA identity shown in the wallet's approval sheet. The icon is a path relative to `uri`, as the protocol requires. */
+export const IDENTITY = { name: 'Salvio', uri: 'https://salvio.jbnado.dev', icon: 'img/icon.png' }
 
 // Separate authorization caches: a devnet authorization must never be reused for mainnet signing.
 const devnetCache = authCache('salvio:mwa:devnet')

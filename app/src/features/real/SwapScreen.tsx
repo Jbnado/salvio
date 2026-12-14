@@ -20,7 +20,7 @@ import { resolveSwapOutput, riskGate, swapPreset } from '../../lib/gates'
 import { scoreRisk } from '../../lib/risk'
 import { confirmOrThrow, toRawAmount } from '../../lib/tx'
 import { classifyTxError, connectErrorKey, txErrorKey } from '../../lib/txErrors'
-import { dryRunSwap, judgeSwapSimulation } from '../../lib/swapGuard'
+import { dryRunSwap, judgeSwapSimulation, minReceived } from '../../lib/swapGuard'
 import type { SwapQuote } from '../../lib/types'
 import { Banner, Body, Button, Card, Row, Screen, Small, Title } from '../../ui/kit'
 import { colors, family, radius } from '../../ui/theme'
@@ -153,6 +153,8 @@ export function SwapScreen() {
 
   const outSymbol = OUTPUTS.find((o) => o.mint === output)?.symbol ?? outRisk.data?.symbol ?? '?'
   const outUi = quote && typeof outDecimals.data === 'number' ? Number(quote.outAmount) / 10 ** outDecimals.data : null
+  const minRaw = quote ? minReceived(quote.outAmount, quote.slippageBps) : null
+  const minUi = minRaw !== null && typeof outDecimals.data === 'number' ? minRaw / 10 ** outDecimals.data : null
 
   if (signature) {
     return (
@@ -257,6 +259,7 @@ export function SwapScreen() {
           <Body style={styles.bold}>
             {t('swap.youGet', { amount: outUi === null ? '…' : formatAmount(outUi), symbol: outSymbol })}
           </Body>
+          {minUi !== null && <Small>{t('swap.minReceived', { amount: formatAmount(minUi), symbol: outSymbol })}</Small>}
           <Small>{t('swap.route', { route: quote.routeLabel || 'Jupiter' })}</Small>
           <Small>{t('swap.impact', { pct: quote.priceImpactPct })}</Small>
         </Card>

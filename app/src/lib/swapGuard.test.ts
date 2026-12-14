@@ -1,4 +1,4 @@
-import { judgeSwapSimulation, MAX_EXTRA_LAMPORTS } from './swapGuard'
+import { judgeSwapSimulation, MAX_EXTRA_LAMPORTS, minReceived } from './swapGuard'
 
 const IN = 100_000_000 // 0.1 SOL
 const before = 1_000_000_000
@@ -28,5 +28,18 @@ describe('judgeSwapSimulation', () => {
   it('is unknown, never a block, when the dry run did not return the wallet balance', () => {
     expect(judgeSwapSimulation({ err: null, solBefore: before, solAfter: null }, IN)).toBe('unknown')
     expect(judgeSwapSimulation(null, IN)).toBe('unknown')
+  })
+})
+
+describe('minReceived', () => {
+  it('is the quoted amount less the slippage the user accepted, rounded down', () => {
+    expect(minReceived('1000000', 50)).toBe(995000)
+    expect(minReceived('999', 100)).toBe(989)
+    expect(minReceived('1000000', 0)).toBe(1000000)
+  })
+
+  it('is null when the quote amount is not a whole number', () => {
+    expect(minReceived('abc', 50)).toBeNull()
+    expect(minReceived('', 50)).toBeNull()
   })
 })
