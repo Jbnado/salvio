@@ -49,13 +49,3 @@ First public release: hands-on Devnet lessons, the token risk check, and a mainn
 | Icon | [`icon-512.png`](icon-512.png) | 512 × 512 |
 | Banner | [`banner-1200x600.png`](banner-1200x600.png) | 1200 × 600 |
 | Screenshots | [`screenshots/`](screenshots) | at least 4, 1080 px or more on each side, same orientation and aspect ratio |
-
-## Release checklist
-
-- [ ] Build a release APK, not an AAB: `./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a`
-- [ ] `apksigner verify --print-certs` shows `CN=Salvio`, not `CN=Android Debug`, and the SHA-256 published in
-      `/.well-known/assetlinks.json`
-- [ ] `expo.version` and `expo.android.versionCode` in `app/app.json` are higher than the last release
-- [ ] The release keystore is used only for Salvio (never a Google Play key) and is backed up outside the repository
-- [ ] Publisher keypair created by the developer, registered on the portal, App NFT minted
-- [ ] `dapp-store --apk-file <apk> --keypair <publisher.json> --whats-new "..."`

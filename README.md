@@ -4,7 +4,7 @@
 <br />
 <div align="center">
   <a href="https://github.com/Jbnado/salvio">
-    <img src="docs/media/logo.png" alt="Salvio" width="96" />
+    <img src=".github/media/logo.png" alt="Salvio" width="96" />
   </a>
 
   <h1 align="center">Salvio</h1>
@@ -41,7 +41,7 @@
 > Hackathon entry for **Long Tail (Coingecko API × Superteam) → Seeker Mobile Apps**. A new project, built from Dec 5, 2026. Lessons run on **Devnet** with practice SOL; the Wallet tab runs on **Mainnet**, and your own wallet app signs every transaction. Not financial advice.
 
 <div align="center">
-  <img src="docs/media/hero.jpg" alt="Salvio: the lessons, a token's verdict with its chart and live signals, and the Trap or not? challenge" width="760">
+  <img src=".github/media/hero.jpg" alt="Salvio: the lessons, a token's verdict with its chart and live signals, and the Trap or not? challenge" width="760">
 </div>
 
 <p align="center">
@@ -122,9 +122,9 @@ Most people get into crypto through a link: a token someone posted, a wallet the
 </td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/media/learn.png" alt="The lesson path" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/lesson.png" alt="Lesson 1: connect your wallet and sign a message" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/quiz.png" alt="Trap or not? with a token trending right now" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/learn.png" alt="The lesson path" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/lesson.png" alt="Lesson 1: connect your wallet and sign a message" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/quiz.png" alt="Trap or not? with a token trending right now" width="100%"></td>
 </tr>
 </table>
 
@@ -140,9 +140,9 @@ Most people get into crypto through a link: a token someone posted, a wallet the
 </td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/media/explore.png" alt="Explore: search, scan a QR, most searched now" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/report.png" alt="A token's verdict, buy button and price chart" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/signals.png" alt="Live signals and the Coingecko attribution" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/explore.png" alt="Explore: search, scan a QR, most searched now" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/report.png" alt="A token's verdict, buy button and price chart" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/signals.png" alt="Live signals and the Coingecko attribution" width="100%"></td>
 </tr>
 </table>
 
@@ -165,9 +165,9 @@ Most people get into crypto through a link: a token someone posted, a wallet the
 </td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="docs/media/wallet.png" alt="The Wallet tab before connecting" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/widget-watchlist.png" alt="Watchlist widget on the Android home screen" width="100%"></td>
-<td width="33%" valign="top"><img src="docs/media/widget-rising.png" alt="Rising on Solana widget on the Android home screen" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/wallet.png" alt="The Wallet tab before connecting" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/widget-watchlist.png" alt="Watchlist widget on the Android home screen" width="100%"></td>
+<td width="33%" valign="top"><img src=".github/media/widget-rising.png" alt="Rising on Solana widget on the Android home screen" width="100%"></td>
 </tr>
 </table>
 
@@ -382,7 +382,7 @@ Deep link for testing the scanner: `adb shell am start -d "salvio://scan?address
 salvio/
 ├─ app/        # Expo app: src/features (screens), src/lib (pure logic + tests), src/widget, src/background
 ├─ server/     # Hono API: src/ (routes, Coingecko client, cache), site/ (landing page), test/
-└─ docs/       # submission/ (checklist, video script), dapp-store/ (listing), media/ (README images)
+└─ dapp-store/  # Solana dApp Store listing: text, icon, banner, screenshots
 ```
 
 <p align="right">(<a href="#readme-top">Back to top</a>)</p>
