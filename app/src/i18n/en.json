@@ -92,7 +92,7 @@
   "home.tokens.less": "See less",
   "home.tokens.hidden": "{count} suspicious tokens hidden. See them in the check-up.",
   "home.learn.next": "Next: {n}. {title}",
-  "home.learn.challenge": "Trap or not? Today's challenge with the most searched tokens.",
+  "home.learn.challenge": "Trap or not? Today's challenge with the tokens trending now.",
   "home.learn.all": "See all lessons",
   "tab.learn": "Learn",
   "tab.scan": "Scan",
