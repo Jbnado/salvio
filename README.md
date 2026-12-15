@@ -24,7 +24,7 @@
     ·
     <a href="https://salvio.jbnado.dev" target="_blank"><strong>🌐 salvio.jbnado.dev</strong></a>
     ·
-    <strong>🎥 Demo video:</strong> <em>link added at submission</em>
+    <a href="https://youtu.be/V_Mf04O47VQ" target="_blank"><strong>🎥 Demo video</strong></a>
   </p>
 
   <p align="center">
