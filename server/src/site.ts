@@ -1,8 +1,8 @@
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono, type Env as HonoEnv } from 'hono'
 
-/** Where "Baixar APK" goes: the latest GitHub release, which carries the signed APK. */
-export const DOWNLOAD_URL = 'https://github.com/Jbnado/salvio/releases/latest'
+/** Where "Baixar APK" goes: the signed APK of the current GitHub release, as a direct download. */
+export const DOWNLOAD_URL = 'https://github.com/Jbnado/salvio/releases/download/v0.3.0/salvio-0.3.0.apk'
 
 /**
  * The VPS front door: the API first, then the landing page (pt-BR at /, en at /en/) and its privacy and terms pages from `root` (relative to the working directory) for
